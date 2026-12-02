@@ -3,9 +3,7 @@ import {
   CheckCircle2,
   Edit3,
   Plus,
-  RotateCcw,
   Save,
-  Settings,
   ShieldCheck,
   Trash2,
   Users,
@@ -14,11 +12,18 @@ import {
 import { ALL_PERMISSIONS, type PermissionCode } from '../../domain/authSchema';
 import { useAuthStore } from '../../store/useAuthStore';
 import {
+  confirmDialog,
+  promptDialog,
+  toast,
+  useFeedbackStore,
+} from '../../store/useFeedbackStore';
+import {
   useRbacStore,
   type DynamicRoleDefinition,
   type RbacUserRecord,
 } from '../../store/useRbacStore';
 import { useHasPerm } from '../components/AuthGuard';
+import { GlassSelect } from '../components/GlassSelect';
 
 const PERM_GROUPS: { title: string; items: { code: PermissionCode; label: string }[] }[] = [
   {
@@ -67,6 +72,18 @@ export const ConsoleUsersPage: FC = () => {
   const [editing, setEditing] = useState<Omit<RbacUserRecord, 'updatedAt'> | null>(null);
   const [stationText, setStationText] = useState('');
 
+  useEffect(() => {
+    if (!editing) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !useFeedbackStore.getState().activeDialog) {
+        e.preventDefault();
+        setEditing(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editing]);
+
   const openCreate = () => {
     setStationText('');
     setEditing({
@@ -87,18 +104,38 @@ export const ConsoleUsersPage: FC = () => {
   };
 
   const handleSave = () => {
-    if (!editing || !editing.username.trim() || !editing.displayName.trim()) return;
+    if (!editing) return;
+    const username = editing.username.trim();
+    const displayName = editing.displayName.trim();
+    if (!username || !displayName) {
+      toast.warning('请填写完整的登录账号与显示姓名');
+      return;
+    }
+    const isExisting = users.some((u) => u.id === editing.id);
     const codes = stationText
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
     upsertUser({
       ...editing,
-      username: editing.username.trim(),
-      displayName: editing.displayName.trim(),
+      username,
+      displayName,
       allowedStationCodes: codes,
     });
     setEditing(null);
+    toast.success(isExisting ? `已保存用户「${displayName}」` : `已新增用户「${displayName}」`);
+  };
+
+  const handleDeleteUser = async (u: RbacUserRecord) => {
+    const confirmed = await confirmDialog({
+      title: '删除平台用户',
+      message: `确定永久删除用户「${u.displayName}（${u.username}）」吗？删除后该账号将无法登录平台。`,
+      confirmText: '确认删除',
+      danger: true,
+    });
+    if (!confirmed) return;
+    deleteUser(u.id);
+    toast.success(`已删除用户「${u.displayName}」`);
   };
 
   return (
@@ -117,7 +154,7 @@ export const ConsoleUsersPage: FC = () => {
           <button
             type="button"
             onClick={openCreate}
-            className="h-9 px-4 rounded-xl bg-accent text-slate-950 font-semibold flex items-center gap-1.5"
+            className="h-9 px-4 rounded-xl bg-accent text-accent-fg font-semibold flex items-center gap-1.5 shadow-sm hover:brightness-110 transition"
           >
             <Plus className="w-4 h-4" /> 新增用户
           </button>
@@ -180,7 +217,7 @@ export const ConsoleUsersPage: FC = () => {
                         {u.username !== 'admin' ? (
                           <button
                             type="button"
-                            onClick={() => deleteUser(u.id)}
+                            onClick={() => void handleDeleteUser(u)}
                             className="text-red-400 hover:underline inline-flex items-center gap-0.5"
                           >
                             <Trash2 className="w-3 h-3" /> 删除
@@ -197,7 +234,12 @@ export const ConsoleUsersPage: FC = () => {
       </div>
 
       {editing ? (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditing(null);
+          }}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <div className="w-full max-w-md studio-glass rounded-2xl border border-border-strong p-5 space-y-3.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-text-primary">
@@ -237,21 +279,15 @@ export const ConsoleUsersPage: FC = () => {
                   className="w-full h-8 px-2.5 rounded-lg bg-bg-canvas border border-border-subtle font-mono text-text-primary"
                 />
               </label>
-              <label className="space-y-1">
+              <div className="space-y-1">
                 <span className="text-text-muted">所属角色</span>
-                <select
+                <GlassSelect
                   value={editing.roleId}
                   disabled={editing.username === 'admin'}
-                  onChange={(e) => setEditing({ ...editing, roleId: e.target.value })}
-                  className="w-full h-8 px-2 rounded-lg bg-bg-canvas border border-border-subtle text-text-primary"
-                >
-                  {roles.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onChange={(val) => setEditing({ ...editing, roleId: val })}
+                  options={roles.map((r) => ({ value: r.id, label: r.name }))}
+                />
+              </div>
             </div>
 
             <label className="block space-y-1">
@@ -284,7 +320,7 @@ export const ConsoleUsersPage: FC = () => {
               <button
                 type="button"
                 onClick={handleSave}
-                className="h-8 px-4 rounded-lg bg-accent text-slate-950 font-semibold"
+                className="h-8 px-4 rounded-lg bg-accent text-accent-fg font-semibold shadow-sm hover:brightness-110 transition"
               >
                 保存用户
               </button>
@@ -327,11 +363,18 @@ export const ConsoleRolesPage: FC = () => {
     setRolePermissions(selectedRole.id, draftPerms);
     syncRolePermissions(selectedRole.id, draftPerms);
     setSavedTip(true);
+    toast.success(`已保存角色「${selectedRole.name}」的权限配置并实时生效`);
     window.setTimeout(() => setSavedTip(false), 2000);
   };
 
-  const handleCreateRole = () => {
-    const name = window.prompt('输入新角色名称：', '工艺审核专员');
+  const handleCreateRole = async () => {
+    const name = await promptDialog({
+      title: '新增角色',
+      message: '创建自定义 RBAC 权限角色，创建后可在右侧配置菜单与操作权限。',
+      defaultValue: '工艺审核专员',
+      placeholder: '请输入新角色名称',
+      confirmText: '创建角色',
+    });
     if (!name || !name.trim()) return;
     const role: DynamicRoleDefinition = {
       id: `role-${Date.now().toString(36)}`,
@@ -343,6 +386,20 @@ export const ConsoleRolesPage: FC = () => {
     };
     upsertRole(role);
     setSelectedId(role.id);
+    toast.success(`已新增角色「${role.name}」`);
+  };
+
+  const handleDeleteRole = async (r: DynamicRoleDefinition) => {
+    const confirmed = await confirmDialog({
+      title: '删除自定义角色',
+      message: `确定删除角色「${r.name}」吗？删除后该角色配置不可恢复。`,
+      confirmText: '确认删除',
+      danger: true,
+    });
+    if (!confirmed) return;
+    deleteRole(r.id);
+    if (selectedId === r.id) setSelectedId('admin');
+    toast.success(`已删除角色「${r.name}」`);
   };
 
   return (
@@ -359,8 +416,8 @@ export const ConsoleRolesPage: FC = () => {
         {canWrite ? (
           <button
             type="button"
-            onClick={handleCreateRole}
-            className="h-9 px-4 rounded-xl bg-accent text-slate-950 font-semibold flex items-center gap-1.5"
+            onClick={() => void handleCreateRole()}
+            className="h-9 px-4 rounded-xl bg-accent text-accent-fg font-semibold flex items-center gap-1.5 shadow-sm hover:brightness-110 transition"
           >
             <Plus className="w-4 h-4" /> 新增角色
           </button>
@@ -391,8 +448,7 @@ export const ConsoleRolesPage: FC = () => {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    deleteRole(r.id);
-                    setSelectedId('admin');
+                    void handleDeleteRole(r);
                   }}
                   className="text-[11px] text-red-400 hover:underline pt-1"
                 >
@@ -433,7 +489,7 @@ export const ConsoleRolesPage: FC = () => {
                 <button
                   type="button"
                   onClick={handleSaveMatrix}
-                  className="h-8 px-4 rounded-lg bg-accent text-slate-950 font-semibold flex items-center gap-1"
+                  className="h-8 px-4 rounded-lg bg-accent text-accent-fg font-semibold flex items-center gap-1 shadow-sm hover:brightness-110 transition"
                 >
                   <Save className="w-3.5 h-3.5" /> 保存权限并实时生效
                 </button>
@@ -482,133 +538,6 @@ export const ConsoleRolesPage: FC = () => {
             ))}
           </div>
         </div>
-      </div>
-    </div>
-  );
-};
-
-export const ConsoleSettingsPage: FC = () => {
-  const systemConfig = useRbacStore((s) => s.systemConfig);
-  const updateSystemConfig = useRbacStore((s) => s.updateSystemConfig);
-  const resetRbacDefaults = useRbacStore((s) => s.resetRbacDefaults);
-  const authSettings = useAuthStore((s) => s.settings);
-  const updateAuthSettings = useAuthStore((s) => s.updateSettings);
-  const canWrite = useHasPerm('system:setting:write');
-
-  const [savedTip, setSavedTip] = useState(false);
-
-  return (
-    <div className="p-6 max-w-4xl mx-auto space-y-5 text-xs">
-      <div>
-        <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
-          <Settings className="w-5 h-5 text-amber-400" /> 系统设置与认证配置
-        </h1>
-        <p className="text-xs text-text-muted mt-0.5">
-          自定义平台品牌展示、发布安全默认策略与 JWT/SSO 后端认证对接开关
-        </p>
-      </div>
-
-      <div className="p-5 rounded-2xl border border-border-subtle bg-bg-panel space-y-4">
-        <div className="font-semibold text-accent">品牌与安全策略（实时同步到顶栏与登录页）</div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="space-y-1">
-            <span className="text-text-muted">平台主标题名称</span>
-            <input
-              disabled={!canWrite}
-              value={systemConfig.brandName}
-              onChange={(e) => updateSystemConfig({ brandName: e.target.value })}
-              className="w-full h-8 px-2.5 rounded-lg bg-bg-canvas border border-border-subtle text-text-primary"
-            />
-          </label>
-          <label className="space-y-1">
-            <span className="text-text-muted">平台副标题说明</span>
-            <input
-              disabled={!canWrite}
-              value={systemConfig.brandSubtitle}
-              onChange={(e) => updateSystemConfig({ brandSubtitle: e.target.value })}
-              className="w-full h-8 px-2.5 rounded-lg bg-bg-canvas border border-border-subtle text-text-primary"
-            />
-          </label>
-        </div>
-
-        <div className="flex flex-wrap gap-4 pt-1">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              disabled={!canWrite}
-              checked={systemConfig.allowDemoQuickLogin}
-              onChange={(e) => updateSystemConfig({ allowDemoQuickLogin: e.target.checked })}
-              className="accent-sky-400"
-            />
-            <span>在登录页展示「演示角色快捷体验」入口</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              disabled={!canWrite}
-              checked={systemConfig.requirePublishTokenByDefault}
-              onChange={(e) => updateSystemConfig({ requirePublishTokenByDefault: e.target.checked })}
-              className="accent-sky-400"
-            />
-            <span>发布大屏默认开启 shareToken 防盗链校验</span>
-          </label>
-        </div>
-      </div>
-
-      <div className="p-5 rounded-2xl border border-border-subtle bg-bg-panel space-y-4">
-        <div className="font-semibold text-accent">后端统一认证源配置（预留 JWT / SCADA SSO）</div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            disabled={!canWrite}
-            onClick={() => updateAuthSettings({ authMode: 'local-mock' })}
-            className={`px-3.5 py-1.5 rounded-lg border ${
-              authSettings.authMode === 'local-mock'
-                ? 'bg-accent text-slate-950 border-transparent font-semibold'
-                : 'border-border-subtle text-text-secondary'
-            }`}
-          >
-            本地演示 RBAC 认证 (local-mock)
-          </button>
-          <button
-            type="button"
-            disabled={!canWrite}
-            onClick={() => updateAuthSettings({ authMode: 'remote-api' })}
-            className={`px-3.5 py-1.5 rounded-lg border ${
-              authSettings.authMode === 'remote-api'
-                ? 'bg-accent text-slate-950 border-transparent font-semibold'
-                : 'border-border-subtle text-text-secondary'
-            }`}
-          >
-            远程后端 JWT 接口 (remote-api)
-          </button>
-        </div>
-        <label className="block space-y-1">
-          <span className="text-text-muted">远程认证网关 Base URL</span>
-          <input
-            disabled={!canWrite}
-            value={authSettings.apiBaseUrl}
-            onChange={(e) => updateAuthSettings({ apiBaseUrl: e.target.value })}
-            className="w-full h-8 px-2.5 rounded-lg bg-bg-canvas border border-border-subtle font-mono text-text-primary"
-          />
-        </label>
-
-        {canWrite ? (
-          <div className="flex items-center justify-between pt-2 border-t border-border-subtle">
-            <button
-              type="button"
-              onClick={() => {
-                resetRbacDefaults();
-                setSavedTip(true);
-                window.setTimeout(() => setSavedTip(false), 2000);
-              }}
-              className="h-8 px-3 rounded-lg border border-border-subtle text-text-muted hover:text-text-primary flex items-center gap-1"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> 恢复出厂默认用户与角色
-            </button>
-            {savedTip ? <span className="text-emerald-400">已恢复默认用户与权限配置</span> : null}
-          </div>
-        ) : null}
       </div>
     </div>
   );

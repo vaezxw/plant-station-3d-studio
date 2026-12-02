@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react';
 import { ArrowLeft, LogOut, ShieldAlert } from 'lucide-react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { resolveFirstAccessiblePath } from '../../domain/navigation';
 import type { PermissionCode } from '../../domain/authSchema';
 import { useAuthStore } from '../../store/useAuthStore';
 
@@ -67,7 +68,7 @@ export const ForbiddenPage: FC = () => {
           </div>
         </div>
 
-        <p className="text-xs leading-relaxed text-text-secondary bg-bg-canvas/60 rounded-xl p-3.5 border border-border-subtle">
+        <p className="text-xs leading-relaxed text-text-secondary bg-bg-canvas rounded-xl p-3.5 border border-border-subtle">
           您的当前账号（<span className="font-mono text-accent">{session?.user.username ?? '-'}</span>
           ）未获授权访问该功能模块。可返回首页继续查看已授权大屏，或切换为管理员账号重新登录。
         </p>
@@ -75,8 +76,10 @@ export const ForbiddenPage: FC = () => {
         <div className="flex items-center justify-end gap-2.5 pt-1">
           <button
             type="button"
-            onClick={() => navigate('/console/home', { replace: true })}
-            className="h-9 px-4 rounded-xl bg-accent text-slate-950 text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition"
+            onClick={() =>
+              navigate(resolveFirstAccessiblePath(session?.user.permissions ?? []), { replace: true })
+            }
+            className="h-9 px-4 rounded-xl bg-accent text-accent-fg text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> 返回首页总览
           </button>

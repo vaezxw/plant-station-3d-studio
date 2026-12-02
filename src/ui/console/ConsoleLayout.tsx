@@ -1,4 +1,13 @@
-import { useEffect, useState, type FC } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FC,
+} from 'react';
+import { createPortal } from 'react-dom';
 import {
   Activity,
   Box,
@@ -24,14 +33,16 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   CONSOLE_NAV_GROUPS,
   findNavItemByPath,
+  resolveFirstAccessiblePath,
   type NavIconKey,
 } from '../../domain/navigation';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useCardTemplateStore } from '../../store/useCardTemplateStore';
-import { useEditorStore } from '../../store/useEditorStore';
+import { useEffectiveTheme } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { usePublishStore } from '../../store/usePublishStore';
 import { useRbacStore } from '../../store/useRbacStore';
+import BrandLogoMark from '../components/BrandLogoMark';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 
 const ICON_MAP: Record<NavIconKey, typeof Home> = {
@@ -54,25 +65,87 @@ const ConsoleLayout: FC = () => {
 
   const [collapsed, setCollapsed] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [userMenuStyle, setUserMenuStyle] = useState<CSSProperties>({});
   const [searchKeyword, setSearchKeyword] = useState('');
+  const userMenuRootRef = useRef<HTMLDivElement>(null);
+  const userMenuBtnRef = useRef<HTMLButtonElement>(null);
+  const userMenuPopupRef = useRef<HTMLDivElement>(null);
 
   const session = useAuthStore((s) => s.session);
   const hasPerm = useAuthStore((s) => s.hasPerm);
   const logout = useAuthStore((s) => s.logout);
   const systemConfig = useRbacStore((s) => s.systemConfig);
 
-  const themeId = useEditorStore((s) => s.themeId);
-  const isLiquidGlass = themeId === 'liquid-glass' || themeId === 'ios-liquid-glass';
+  const activeTheme = useEffectiveTheme();
+  const isLiquidGlass = activeTheme.id === 'liquid-glass' || activeTheme.id === 'ios-liquid-glass';
 
   const hydrateFromStorage = useProjectStore((s) => s.hydrateFromStorage);
+  const activeProject = useProjectStore((s) => s.project);
   const hydrateTemplates = useCardTemplateStore((s) => s.hydrateTemplates);
   const refreshPublishedList = usePublishStore((s) => s.refreshList);
 
   useEffect(() => {
-    void hydrateFromStorage();
-    void hydrateTemplates();
-    void refreshPublishedList();
-  }, [hydrateFromStorage, hydrateTemplates, refreshPublishedList]);
+    void useAuthStore.getState().refreshProfile();
+    if (hasPerm('menu:projects') || hasPerm('project:edit')) {
+      void hydrateFromStorage();
+    }
+    if (hasPerm('menu:card-templates') || hasPerm('card_template:manage')) {
+      void hydrateTemplates();
+    }
+    if (hasPerm('menu:releases') || hasPerm('scene:publish')) {
+      void refreshPublishedList();
+    }
+    if (hasPerm('menu:system:users') || hasPerm('menu:system:roles') || hasPerm('menu:system:settings')) {
+      void useRbacStore.getState().hydrateFromBackend();
+    }
+  }, [hasPerm, hydrateFromStorage, hydrateTemplates, refreshPublishedList]);
+
+  const updateUserMenuPos = useCallback(() => {
+    const btn = userMenuBtnRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const width = Math.min(240, window.innerWidth - 16);
+    const right = Math.max(8, window.innerWidth - rect.right);
+    const clampedRight = Math.min(right, Math.max(8, window.innerWidth - width - 8));
+    setUserMenuStyle({
+      position: 'fixed',
+      top: rect.bottom + 8,
+      right: clampedRight,
+      width,
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!userMenuOpen) return;
+    updateUserMenuPos();
+  }, [userMenuOpen, updateUserMenuPos]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        userMenuRootRef.current?.contains(target) ||
+        userMenuPopupRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setUserMenuOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setUserMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', updateUserMenuPos);
+    window.addEventListener('scroll', updateUserMenuPos, true);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', updateUserMenuPos);
+      window.removeEventListener('scroll', updateUserMenuPos, true);
+    };
+  }, [userMenuOpen, updateUserMenuPos]);
 
   const currentNav = findNavItemByPath(location.pathname);
 
@@ -134,13 +207,11 @@ const ConsoleLayout: FC = () => {
         >
           <button
             type="button"
-            onClick={() => navigate('/console/home')}
+            onClick={() => navigate(resolveFirstAccessiblePath(session?.user.permissions ?? []))}
             className={`flex items-center min-w-0 text-left ${collapsed ? 'justify-center' : 'gap-2.5'}`}
             title={collapsed ? `${systemConfig.brandName} · 返回首页总览` : undefined}
           >
-            <div className="w-8 h-8 rounded-lg bg-accent-soft border border-border-strong flex items-center justify-center text-accent font-mono font-bold text-xs shrink-0 shadow-sm">
-              3D
-            </div>
+            <BrandLogoMark size="md" />
             {!collapsed ? (
               <div className="min-w-0">
                 <div className="text-sm font-bold text-text-primary truncate">{systemConfig.brandName}</div>
@@ -210,41 +281,60 @@ const ConsoleLayout: FC = () => {
           })}
         </nav>
 
-        {/* 左下当前角色指示卡 */}
-        <div className="p-2.5 border-t border-border-subtle shrink-0 space-y-2">
+        {/* 左下当前工作区快捷卡 / 引擎运行态 */}
+        <div className="p-2.5 border-t border-border-subtle shrink-0">
           {collapsed ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setCollapsed(false)}
-                className="w-10 h-8 mx-auto rounded-xl border border-border-subtle bg-bg-canvas hover:bg-bg-hover text-text-muted hover:text-accent flex items-center justify-center transition"
-                title="展开菜单栏"
-              >
-                <PanelLeftOpen className="w-4 h-4" />
-              </button>
-              <div
-                className="w-10 h-10 mx-auto rounded-xl bg-accent-soft border border-border-strong flex items-center justify-center text-accent text-xs font-bold"
-                title={`${session?.user.displayName ?? ''} (${session?.user.roleName ?? ''})`}
-              >
-                {session?.user.displayName.slice(0, 1) ?? 'U'}
-              </div>
-            </>
-          ) : (
-            <div className="p-2.5 rounded-xl bg-bg-canvas border border-border-subtle space-y-1">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-text-primary truncate">{session?.user.roleName}</span>
-                <span className="px-1.5 py-0.5 rounded bg-accent-soft text-accent font-mono text-[10px]">
-                  {session?.user.permissions.length ?? 0} 权限
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              className="w-10 h-9 mx-auto rounded-xl border border-border-subtle bg-bg-canvas hover:bg-bg-hover hover:border-border-strong text-text-muted hover:text-accent flex items-center justify-center transition"
+              title="展开菜单栏"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          ) : hasPerm('project:edit') ? (
+            <button
+              type="button"
+              onClick={() => navigate(`/editor/${encodeURIComponent(activeProject.id)}`)}
+              title="点击进入当前工程 3D 工作台"
+              className="group w-full p-2.5 rounded-xl bg-bg-canvas border border-border-subtle hover:border-border-strong hover:bg-bg-hover text-left space-y-1.5 transition"
+            >
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="inline-flex items-center gap-1.5 text-text-muted font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  当前工作区
+                </span>
+                <span className="px-1.5 py-0.5 rounded-md bg-accent-soft text-accent font-mono">
+                  {activeProject.nodes.length} 设备
                 </span>
               </div>
-              <div className="text-[10px] text-text-muted truncate">{session?.user.department}</div>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-xs font-semibold text-text-primary truncate group-hover:text-accent transition">
+                  {activeProject.name}
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-text-muted group-hover:text-accent shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </div>
+              <div className="text-[10px] text-text-muted truncate font-mono">
+                {activeProject.stationCode || '草稿未绑定站区'} · {activeProject.pipes.length} 管线
+              </div>
+            </button>
+          ) : (
+            <div className="p-2.5 rounded-xl bg-bg-canvas border border-border-subtle space-y-1">
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="inline-flex items-center gap-1.5 text-text-primary font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  3D 孪生引擎
+                </span>
+                <span className="text-emerald-400 font-mono">在线</span>
+              </div>
+              <div className="text-[10px] text-text-muted truncate">Three.js 实时渲染运行中</div>
             </div>
           )}
         </div>
       </aside>
 
-      {/* 右侧主容器 */}
-      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden relative z-10">
+      {/* 右侧主容器（不创建多余 z-index 层叠上下文，确保 main 内部 z-50 模态框能覆盖侧边栏） */}
+      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden relative">
         {/* 顶部悬浮穿透导航条（内容向下滚动时可流经其背面实时磨砂折射） */}
         <header
           className={`h-14 px-5 bg-bg-elevated backdrop-blur-md flex items-center justify-between gap-4 shrink-0 z-40 ${
@@ -307,11 +397,14 @@ const ConsoleLayout: FC = () => {
             ) : null}
 
             {/* 用户头像菜单 */}
-            <div className="relative">
+            <div ref={userMenuRootRef} className="relative">
               <button
+                ref={userMenuBtnRef}
                 type="button"
+                aria-haspopup="menu"
+                aria-expanded={userMenuOpen}
                 onClick={() => setUserMenuOpen((v) => !v)}
-                className="h-8 pl-1.5 pr-2.5 rounded-lg border border-border-subtle bg-bg-canvas hover:bg-bg-hover flex items-center gap-2 transition"
+                className="h-8 pl-1.5 pr-2.5 rounded-lg border border-border-subtle bg-bg-canvas hover:bg-bg-hover hover:border-border-strong flex items-center gap-2 transition"
               >
                 <span className="w-6 h-6 rounded-md bg-accent text-accent-fg font-bold text-xs flex items-center justify-center">
                   {session?.user.displayName.slice(0, 1) ?? 'U'}
@@ -319,37 +412,53 @@ const ConsoleLayout: FC = () => {
                 <span className="text-xs font-medium text-text-primary hidden sm:inline">
                   {session?.user.displayName ?? '未登录'}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-text-muted transition-transform duration-200 ${
+                    userMenuOpen ? 'rotate-180 text-accent' : ''
+                  }`}
+                />
               </button>
 
-              {userMenuOpen ? (
-                <>
-                  <div
-                    className="fixed inset-0 z-30"
-                    onClick={() => setUserMenuOpen(false)}
-                  />
-                  <div className="absolute right-0 mt-1.5 w-56 rounded-xl studio-glass border border-border-strong shadow-2xl p-2 z-40 space-y-1 text-xs">
-                    <div className="px-2.5 py-2 border-b border-border-subtle space-y-0.5">
-                      <div className="font-semibold text-text-primary">{session?.user.displayName}</div>
-                      <div className="text-[11px] font-mono text-accent">
-                        @{session?.user.username} · {session?.user.roleName}
-                      </div>
-                      <div className="text-[10px] text-text-muted">{session?.user.department}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        void logout().then(() => navigate('/login', { replace: true }));
-                      }}
-                      className="w-full px-2.5 py-2 rounded-lg text-left text-red-400 hover:bg-red-500/15 flex items-center gap-2 transition"
+              {userMenuOpen && typeof document !== 'undefined'
+                ? createPortal(
+                    <div
+                      ref={userMenuPopupRef}
+                      role="menu"
+                      style={userMenuStyle}
+                      className="studio-popover rounded-2xl border p-2 z-[120] space-y-1.5 text-xs overflow-hidden"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>退出登录 / 切换角色</span>
-                    </button>
-                  </div>
-                </>
-              ) : null}
+                      <div className="p-2.5 rounded-xl bg-bg-canvas/90 border border-border-subtle flex items-start gap-2.5">
+                        <span className="w-8 h-8 rounded-lg bg-accent text-accent-fg font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                          {session?.user.displayName.slice(0, 1) ?? 'U'}
+                        </span>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="font-semibold text-text-primary truncate">
+                            {session?.user.displayName}
+                          </div>
+                          <div className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-accent-soft border border-border-strong text-[10px] font-mono font-medium text-accent max-w-full truncate">
+                            @{session?.user.username} · {session?.user.roleName}
+                          </div>
+                          <div className="text-[10px] text-text-secondary truncate">
+                            {session?.user.department}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          void logout().then(() => navigate('/login', { replace: true }));
+                        }}
+                        className="w-full px-2.5 py-2 rounded-xl text-left font-medium text-red-400 hover:bg-red-500/15 border border-transparent hover:border-red-500/30 flex items-center gap-2 transition"
+                      >
+                        <LogOut className="w-3.5 h-3.5 shrink-0" />
+                        <span>退出登录 / 切换角色</span>
+                      </button>
+                    </div>,
+                    document.body,
+                  )
+                : null}
             </div>
           </div>
         </header>

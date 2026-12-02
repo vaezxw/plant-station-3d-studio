@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, type FC } from 'react';
+import { useEffect, useRef, type FC } from 'react';
 import * as THREE from 'three';
 import type { CatalogKind } from '../../domain/catalog';
-import { resolveThemeById } from '../../domain/themes';
 import {
   disposeAssetObject,
   instantiateAssetObject,
@@ -9,7 +8,7 @@ import {
   subscribeAssets,
 } from '../../engine/AssetManager';
 import { createIndustrialEnvTexture } from '../../engine/MaterialLibrary';
-import { useEditorStore } from '../../store/useEditorStore';
+import { useEffectiveTheme } from '../../store/useEditorStore';
 
 type SceneThemeHandles = {
   scene: THREE.Scene;
@@ -27,12 +26,7 @@ const LoginHero3DCanvas: FC = () => {
   const hostRef = useRef<HTMLDivElement>(null);
   const handlesRef = useRef<SceneThemeHandles | null>(null);
 
-  const themeId = useEditorStore((s) => s.themeId);
-  const customThemes = useEditorStore((s) => s.customThemes);
-  const activeTheme = useMemo(
-    () => resolveThemeById(themeId, customThemes),
-    [themeId, customThemes],
-  );
+  const activeTheme = useEffectiveTheme();
   const initialThemeRef = useRef(activeTheme);
 
   useEffect(() => {

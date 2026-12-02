@@ -26,10 +26,11 @@ import {
   type SceneActionConfig,
   type ThresholdRule,
 } from '../../domain/schema';
-import { BUILTIN_CARD_TEMPLATES, useCardTemplateStore } from '../../store/useCardTemplateStore';
+import { useCardTemplateStore } from '../../store/useCardTemplateStore';
 import { useEditorStore, type DashboardRightTab } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { POINT_CATALOG, useTelemetryStore } from '../../store/useTelemetryStore';
+import { GlassSelect } from '../components/GlassSelect';
 import { DASHBOARD_ICON_MAP } from './iconRegistry';
 
 const COLOR_SWATCHES = ['#f1f5f9', '#38bdf8', '#22d3ee', '#34d399', '#f59e0b', '#ef4444', '#a78bfa'];
@@ -76,6 +77,7 @@ const DashboardInspector: FC = () => {
   const setDashboardWidgets = useProjectStore((s) => s.setDashboardWidgets);
   const setKindTemplateMapping = useProjectStore((s) => s.setKindTemplateMapping);
 
+  const builtinTemplates = useCardTemplateStore((s) => s.builtinTemplates);
   const customTemplates = useCardTemplateStore((s) => s.customTemplates);
   const saveWidgetAsTemplate = useCardTemplateStore((s) => s.saveWidgetAsTemplate);
 
@@ -110,7 +112,7 @@ const DashboardInspector: FC = () => {
   const widget = widgets.find((w) => w.id === selectedWidgetId);
   const element = widget?.elements?.find((el) => el.id === selectedElementId);
   const dataSources = project.dataSources ?? createDefaultDataSources();
-  const allTemplates = [...customTemplates, ...BUILTIN_CARD_TEMPLATES];
+  const allTemplates = [...customTemplates, ...builtinTemplates];
   const seenPointIds = new Set<string>();
   const allPoints: { id: string; label: string }[] = [];
   for (const bp of bridgeCatalog) {
@@ -143,12 +145,12 @@ const DashboardInspector: FC = () => {
     const curType = action?.type ?? 'none';
     return (
       <div className="space-y-2">
-        <label className="block space-y-1">
-          <span className="text-[11px] text-text-muted">点击后 3D 场景联动动作</span>
-          <select
+        <div className="space-y-1">
+          <span className="block text-[11px] text-text-muted">点击后 3D 场景联动动作</span>
+          <GlassSelect<SceneActionConfig['type']>
+            size="sm"
             value={curType}
-            onChange={(e) => {
-              const t = e.target.value as SceneActionConfig['type'];
+            onChange={(t) => {
               if (t === 'none') onUpdate({ type: 'none' });
               else if (t === 'focus-node')
                 onUpdate({ type: 'focus-node', nodeId: project.nodes[0]?.id ?? '' });
@@ -163,105 +165,99 @@ const DashboardInspector: FC = () => {
                 onUpdate({ type: 'toggle-turbojet', nodeId: tj?.id ?? '', mode: 'explode' });
               }
             }}
-            className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-          >
-            <option value="none">无动作</option>
-            <option value="focus-node">聚焦并选中指定 3D 设备</option>
-            <option value="fly-bookmark">飞往指定 3D 视角书签</option>
-            <option value="highlight-section">高亮并聚焦所属工段</option>
-            <option value="highlight-pipe">高亮工艺管路</option>
-            <option value="toggle-turbojet">控制涡喷透平（拆解/旋转/剖切）</option>
-          </select>
-        </label>
+            options={[
+              { value: 'none', label: '无动作' },
+              { value: 'focus-node', label: '聚焦并选中指定 3D 设备' },
+              { value: 'fly-bookmark', label: '飞往指定 3D 视角书签' },
+              { value: 'highlight-section', label: '高亮并聚焦所属工段' },
+              { value: 'highlight-pipe', label: '高亮工艺管路' },
+              { value: 'toggle-turbojet', label: '控制涡喷透平（拆解/旋转/剖切）' },
+            ]}
+          />
+        </div>
 
         {action?.type === 'focus-node' ? (
-          <select
+          <GlassSelect
+            size="sm"
             value={action.nodeId}
-            onChange={(e) => onUpdate({ type: 'focus-node', nodeId: e.target.value })}
-            className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-          >
-            {project.nodes.map((n) => (
-              <option key={n.id} value={n.id}>
-                {n.tag} · {n.name}
-              </option>
-            ))}
-          </select>
+            placeholder="请选择 3D 设备"
+            onChange={(v) => onUpdate({ type: 'focus-node', nodeId: v })}
+            options={project.nodes.map((n) => ({
+              value: n.id,
+              label: `${n.tag} · ${n.name}`,
+            }))}
+          />
         ) : null}
 
         {action?.type === 'fly-bookmark' ? (
-          <select
+          <GlassSelect
+            size="sm"
             value={action.bookmarkId}
-            onChange={(e) => onUpdate({ type: 'fly-bookmark', bookmarkId: e.target.value })}
-            className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-          >
-            {project.bookmarks.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+            placeholder="请选择视角书签"
+            onChange={(v) => onUpdate({ type: 'fly-bookmark', bookmarkId: v })}
+            options={project.bookmarks.map((b) => ({
+              value: b.id,
+              label: b.name,
+            }))}
+          />
         ) : null}
 
         {action?.type === 'highlight-section' ? (
-          <select
+          <GlassSelect
+            size="sm"
             value={action.section}
-            onChange={(e) => onUpdate({ type: 'highlight-section', section: e.target.value })}
-            className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-          >
-            {uniqueSections.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+            placeholder="请选择所属工段"
+            onChange={(v) => onUpdate({ type: 'highlight-section', section: v })}
+            options={uniqueSections.map((s) => ({
+              value: s,
+              label: s,
+            }))}
+          />
         ) : null}
 
         {action?.type === 'highlight-pipe' ? (
-          <select
+          <GlassSelect
+            size="sm"
             value={action.pipeId}
-            onChange={(e) => onUpdate({ type: 'highlight-pipe', pipeId: e.target.value })}
-            className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-          >
-            {project.pipes.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.id} ({p.medium.toUpperCase()})
-              </option>
-            ))}
-          </select>
+            placeholder="请选择工艺管路"
+            onChange={(v) => onUpdate({ type: 'highlight-pipe', pipeId: v })}
+            options={project.pipes.map((p) => ({
+              value: p.id,
+              label: `${p.id} (${p.medium.toUpperCase()})`,
+            }))}
+          />
         ) : null}
 
         {action?.type === 'toggle-turbojet' ? (
           <div className="grid grid-cols-2 gap-1.5">
-            <select
+            <GlassSelect
+              size="sm"
               value={action.nodeId}
-              onChange={(e) =>
-                onUpdate({ type: 'toggle-turbojet', nodeId: e.target.value, mode: action.mode })
-              }
-              className="h-7 px-1.5 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-            >
-              {project.nodes
+              placeholder="选择涡喷设备"
+              onChange={(v) => onUpdate({ type: 'toggle-turbojet', nodeId: v, mode: action.mode })}
+              options={project.nodes
                 .filter((n) => n.kind === 'TURBOJET')
-                .map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.tag}
-                  </option>
-                ))}
-            </select>
-            <select
+                .map((n) => ({
+                  value: n.id,
+                  label: n.tag,
+                }))}
+            />
+            <GlassSelect<'spin' | 'explode' | 'cutaway'>
+              size="sm"
               value={action.mode}
-              onChange={(e) =>
+              onChange={(mode) =>
                 onUpdate({
                   type: 'toggle-turbojet',
                   nodeId: action.nodeId,
-                  mode: e.target.value as 'spin' | 'explode' | 'cutaway',
+                  mode,
                 })
               }
-              className="h-7 px-1.5 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-            >
-              <option value="spin">切换运转</option>
-              <option value="explode">切换爆炸视图</option>
-              <option value="cutaway">切换剖切</option>
-            </select>
+              options={[
+                { value: 'spin', label: '切换运转' },
+                { value: 'explode', label: '切换爆炸视图' },
+                { value: 'cutaway', label: '切换剖切' },
+              ]}
+            />
           </div>
         ) : null}
       </div>
@@ -462,24 +458,25 @@ const DashboardInspector: FC = () => {
                           className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle font-mono text-text-primary"
                         />
                       </label>
-                      <label className="space-y-1">
-                        <span className="text-[11px] text-text-muted">字体家族</span>
-                        <select
+                      <div className="space-y-1">
+                        <span className="block text-[11px] text-text-muted">字体家族</span>
+                        <GlassSelect<'sans' | 'mono'>
+                          size="sm"
                           value={element.style.fontFamily ?? 'sans'}
-                          onChange={(e) =>
+                          onChange={(fontFamily) =>
                             updateCardElement(
                               widget.id,
                               element.id,
-                              { style: { ...element.style, fontFamily: e.target.value as 'sans' | 'mono' } },
+                              { style: { ...element.style, fontFamily } },
                               true,
                             )
                           }
-                          className="w-full h-7 px-1.5 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-                        >
-                          <option value="sans">标准黑体</option>
-                          <option value="mono">等宽数字 Mono</option>
-                        </select>
-                      </label>
+                          options={[
+                            { value: 'sans', label: '标准黑体' },
+                            { value: 'mono', label: '等宽数字 Mono' },
+                          ]}
+                        />
+                      </div>
                     </div>
 
                     <div className="space-y-1">
@@ -497,8 +494,10 @@ const DashboardInspector: FC = () => {
                                 true,
                               )
                             }
-                            className={`w-5 h-5 rounded-full border ${
-                              element.style.color === c ? 'border-white scale-110' : 'border-white/20'
+                            className={`w-5 h-5 rounded-full border transition ${
+                              element.style.color === c
+                                ? 'border-text-primary ring-2 ring-accent/50 scale-110'
+                                : 'border-border-subtle'
                             }`}
                             style={{ background: c }}
                           />
@@ -510,52 +509,50 @@ const DashboardInspector: FC = () => {
               </>
             ) : dashboardRightTab === 'data' ? (
               <>
-                <label className="block space-y-1">
-                  <span className="text-[11px] text-text-muted">数据绑定方式</span>
-                  <select
+                <div className="space-y-1">
+                  <span className="block text-[11px] text-text-muted">数据绑定方式</span>
+                  <GlassSelect<ElementDataBinding['mode']>
+                    size="sm"
                     value={element.binding?.mode ?? 'static'}
-                    onChange={(e) =>
-                      updateElBinding({ mode: e.target.value as ElementDataBinding['mode'] })
-                    }
-                    className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-                  >
-                    <option value="static">静态展示（不绑定测点）</option>
-                    <option value="point">绑定具体测点（内置/外部点号）</option>
-                    <option value="device-slot">关联 3D 设备动态槽位</option>
-                  </select>
-                </label>
+                    onChange={(mode) => updateElBinding({ mode })}
+                    options={[
+                      { value: 'static', label: '静态展示（不绑定测点）' },
+                      { value: 'point', label: '绑定具体测点（内置/外部点号）' },
+                      { value: 'device-slot', label: '关联 3D 设备动态槽位' },
+                    ]}
+                  />
+                </div>
 
                 {element.binding?.mode === 'point' ? (
                   <div className="space-y-2">
-                    <label className="block space-y-1">
-                      <span className="text-[11px] text-text-muted">所属数据源</span>
-                      <select
+                    <div className="space-y-1">
+                      <span className="block text-[11px] text-text-muted">所属数据源</span>
+                      <GlassSelect
+                        size="sm"
                         value={element.binding.dataSourceId ?? 'builtin-sim'}
-                        onChange={(e) => updateElBinding({ dataSourceId: e.target.value })}
-                        className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-                      >
-                        {dataSources.map((ds) => (
-                          <option key={ds.id} value={ds.id}>
-                            {ds.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block space-y-1">
-                      <span className="text-[11px] text-text-muted">从点表字典快选</span>
-                      <select
+                        onChange={(dataSourceId) => updateElBinding({ dataSourceId })}
+                        options={dataSources.map((ds) => ({
+                          value: ds.id,
+                          label: ds.name,
+                        }))}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="block text-[11px] text-text-muted">从点表字典快选</span>
+                      <GlassSelect
+                        size="sm"
                         value={element.binding.pointKey ?? ''}
-                        onChange={(e) => updateElBinding({ pointKey: e.target.value })}
-                        className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary"
-                      >
-                        <option value="">-- 选择测点或下方手填 --</option>
-                        {allPoints.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        placeholder="-- 选择测点或下方手填 --"
+                        onChange={(pointKey) => updateElBinding({ pointKey })}
+                        options={[
+                          { value: '', label: '-- 选择测点或下方手填 --' },
+                          ...allPoints.map((p) => ({
+                            value: p.id,
+                            label: p.label,
+                          })),
+                        ]}
+                      />
+                    </div>
                     <label className="block space-y-1">
                       <span className="text-[11px] text-text-muted">点位 Key（支持手填外部接口点号）</span>
                       <input
@@ -570,45 +567,47 @@ const DashboardInspector: FC = () => {
 
                 {element.binding?.mode === 'device-slot' ? (
                   <div className="p-2.5 rounded-lg bg-bg-canvas/60 border border-border-subtle space-y-2">
-                    <label className="block space-y-1">
-                      <span className="text-[11px] text-text-muted">目标来源</span>
-                      <select
+                    <div className="space-y-1">
+                      <span className="block text-[11px] text-text-muted">目标来源</span>
+                      <GlassSelect<'bound-node' | 'selected-node'>
+                        size="sm"
                         value={element.binding.deviceSlot?.target ?? 'bound-node'}
-                        onChange={(e) =>
+                        onChange={(target) =>
                           updateElBinding({
                             deviceSlot: {
                               ...element.binding?.deviceSlot,
-                              target: e.target.value as 'bound-node' | 'selected-node',
+                              target,
                             },
                           })
                         }
-                        className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary"
-                      >
-                        <option value="bound-node">随本卡片关联设备</option>
-                        <option value="selected-node">实时跟随 3D 选中设备</option>
-                      </select>
-                    </label>
-                    <label className="block space-y-1">
-                      <span className="text-[11px] text-text-muted">读取设备字段</span>
-                      <select
+                        options={[
+                          { value: 'bound-node', label: '随本卡片关联设备' },
+                          { value: 'selected-node', label: '实时跟随 3D 选中设备' },
+                        ]}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="block text-[11px] text-text-muted">读取设备字段</span>
+                      <GlassSelect<'tag' | 'name' | 'section' | 'metric'>
+                        size="sm"
                         value={element.binding.deviceSlot?.prop ?? 'metric'}
-                        onChange={(e) =>
+                        onChange={(prop) =>
                           updateElBinding({
                             deviceSlot: {
                               target: element.binding?.deviceSlot?.target ?? 'bound-node',
-                              prop: e.target.value as 'tag' | 'name' | 'section' | 'metric',
+                              prop,
                               metricIndex: element.binding?.deviceSlot?.metricIndex ?? 0,
                             },
                           })
                         }
-                        className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary"
-                      >
-                        <option value="metric">设备绑定的实时测点值</option>
-                        <option value="tag">设备位号 (Tag)</option>
-                        <option value="name">设备名称</option>
-                        <option value="section">所属工段</option>
-                      </select>
-                    </label>
+                        options={[
+                          { value: 'metric', label: '设备绑定的实时测点值' },
+                          { value: 'tag', label: '设备位号 (Tag)' },
+                          { value: 'name', label: '设备名称' },
+                          { value: 'section', label: '所属工段' },
+                        ]}
+                      />
+                    </div>
                     {(element.binding.deviceSlot?.prop ?? 'metric') === 'metric' ? (
                       <label className="block space-y-1">
                         <span className="text-[11px] text-text-muted">第 N 个关联测点槽位 (0 起)</span>
@@ -699,21 +698,20 @@ const DashboardInspector: FC = () => {
                       </div>
                       {(element.binding.thresholds ?? []).map((rule, idx) => (
                         <div key={idx} className="flex items-center gap-1">
-                          <select
+                          <GlassSelect<ThresholdRule['operator']>
+                            size="sm"
+                            className="w-16 shrink-0 font-mono"
                             value={rule.operator}
-                            onChange={(e) => {
+                            onChange={(operator) => {
                               const list = [...(element.binding?.thresholds ?? [])];
-                              list[idx] = { ...rule, operator: e.target.value as ThresholdRule['operator'] };
+                              list[idx] = { ...rule, operator };
                               updateElBinding({ thresholds: list });
                             }}
-                            className="h-6 px-1 rounded bg-bg-canvas border border-border-subtle font-mono text-[10px]"
-                          >
-                            {['>', '>=', '<', '<=', '=='].map((op) => (
-                              <option key={op} value={op}>
-                                {op}
-                              </option>
-                            ))}
-                          </select>
+                            options={(['>', '>=', '<', '<=', '=='] as const).map((op) => ({
+                              value: op,
+                              label: op,
+                            }))}
+                          />
                           <input
                             type="number"
                             value={rule.value}
@@ -722,7 +720,7 @@ const DashboardInspector: FC = () => {
                               list[idx] = { ...rule, value: Number(e.target.value) };
                               updateElBinding({ thresholds: list }, false);
                             }}
-                            className="w-16 h-6 px-1 rounded bg-bg-canvas border border-border-subtle font-mono text-[10px]"
+                            className="w-16 h-7 px-1.5 rounded bg-bg-canvas border border-border-subtle font-mono text-[10px] text-text-primary"
                           />
                           <input
                             type="color"
@@ -757,11 +755,13 @@ const DashboardInspector: FC = () => {
                     <span className="text-[11px] text-text-muted">图表绑定数据系列</span>
                     {(element.props.seriesPointIds ?? []).map((pid, idx) => (
                       <div key={`${pid}-${idx}`} className="flex items-center gap-1">
-                        <select
+                        <GlassSelect
+                          size="sm"
+                          className="flex-1 min-w-0"
                           value={pid}
-                          onChange={(e) => {
+                          onChange={(v) => {
                             const next = [...(element.props.seriesPointIds ?? [])];
-                            next[idx] = e.target.value;
+                            next[idx] = v;
                             updateCardElement(
                               widget.id,
                               element.id,
@@ -769,14 +769,11 @@ const DashboardInspector: FC = () => {
                               true,
                             );
                           }}
-                          className="flex-1 h-7 px-1.5 rounded bg-bg-canvas border border-border-subtle text-[11px]"
-                        >
-                          {allPoints.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.label}
-                            </option>
-                          ))}
-                        </select>
+                          options={allPoints.map((p) => ({
+                            value: p.id,
+                            label: p.label,
+                          }))}
+                        />
                         <button
                           type="button"
                           onClick={() => {
@@ -962,7 +959,7 @@ const DashboardInspector: FC = () => {
                     true,
                   )
                 }
-                className="w-full h-7 rounded bg-accent text-slate-950 font-semibold text-[11px]"
+                className="w-full h-7 rounded bg-accent text-accent-fg font-semibold text-[11px]"
               >
                 转为可自由编辑自定义卡片
               </button>
@@ -1041,32 +1038,32 @@ const DashboardInspector: FC = () => {
             <div className="text-[11px] font-semibold text-accent uppercase tracking-wider flex items-center gap-1">
               <Link2 className="w-3.5 h-3.5" /> 关联 3D 设备场景
             </div>
-            <label className="block space-y-1">
-              <span className="text-[11px] text-text-muted">固定关联 3D 设备</span>
-              <select
+            <div className="space-y-1">
+              <span className="block text-[11px] text-text-muted">固定关联 3D 设备</span>
+              <GlassSelect
+                size="sm"
                 value={widget.sceneBinding?.targetNodeId ?? ''}
-                onChange={(e) =>
+                onChange={(v) =>
                   updateDashboardWidget(
                     widget.id,
                     {
                       sceneBinding: {
                         ...widget.sceneBinding,
-                        targetNodeId: e.target.value || undefined,
+                        targetNodeId: v || undefined,
                       },
                     },
                     true,
                   )
                 }
-                className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary"
-              >
-                <option value="">不固定（可通过跟随选中响应任意设备）</option>
-                {project.nodes.map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.tag} · {n.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={[
+                  { value: '', label: '不固定（可通过跟随选中响应任意设备）' },
+                  ...project.nodes.map((n) => ({
+                    value: n.id,
+                    label: `${n.tag} · ${n.name}`,
+                  })),
+                ]}
+              />
+            </div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-text-muted">跟随当前 3D 选中设备</span>
               <button
@@ -1125,31 +1122,30 @@ const DashboardInspector: FC = () => {
                     className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary"
                   />
                   <div className="grid grid-cols-2 gap-1.5">
-                    <select
+                    <GlassSelect<CardTemplateSchema['category']>
+                      size="sm"
                       value={tplCategory}
-                      onChange={(e) =>
-                        setTplCategory(e.target.value as CardTemplateSchema['category'])
-                      }
-                      className="h-7 px-1.5 rounded bg-bg-elevated border border-border-subtle text-[11px]"
-                    >
-                      <option value="equipment">设备监视</option>
-                      <option value="kpi">KPI 指标</option>
-                      <option value="chart">趋势图表</option>
-                      <option value="alarm">安全报警</option>
-                      <option value="custom">通用自定义</option>
-                    </select>
-                    <select
+                      onChange={setTplCategory}
+                      options={[
+                        { value: 'equipment', label: '设备监视' },
+                        { value: 'kpi', label: 'KPI 指标' },
+                        { value: 'chart', label: '趋势图表' },
+                        { value: 'alarm', label: '安全报警' },
+                        { value: 'custom', label: '通用自定义' },
+                      ]}
+                    />
+                    <GlassSelect<CatalogKind | ''>
+                      size="sm"
                       value={tplKind}
-                      onChange={(e) => setTplKind(e.target.value as CatalogKind | '')}
-                      className="h-7 px-1.5 rounded bg-bg-elevated border border-border-subtle text-[11px]"
-                    >
-                      <option value="">不限 3D 机型</option>
-                      {STUDIO_CATALOG.map((item) => (
-                        <option key={item.kind} value={item.kind}>
-                          {item.labelZh}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setTplKind}
+                      options={[
+                        { value: '', label: '不限 3D 机型' },
+                        ...STUDIO_CATALOG.map((item) => ({
+                          value: item.kind,
+                          label: item.labelZh,
+                        })),
+                      ]}
+                    />
                   </div>
                   <div className="flex gap-1.5">
                     <button
@@ -1164,7 +1160,7 @@ const DashboardInspector: FC = () => {
                         setTplSavedTip(true);
                         window.setTimeout(() => setTplSavedTip(false), 2500);
                       }}
-                      className="flex-1 h-7 rounded bg-accent text-slate-950 font-semibold"
+                      className="flex-1 h-7 rounded bg-accent text-accent-fg font-semibold"
                     >
                       确认保存模板
                     </button>
@@ -1235,23 +1231,21 @@ const DashboardInspector: FC = () => {
               {(['WATER_PUMP', 'TANK', 'HEAT_EXCHANGER', 'HENG_GUANG_SKID'] as CatalogKind[]).map((k) => {
                 const cat = STUDIO_CATALOG.find((c) => c.kind === k);
                 return (
-                  <label key={k} className="block space-y-0.5">
-                    <span className="text-[11px] text-text-secondary">{cat?.labelZh ?? k}</span>
-                    <select
+                  <div key={k} className="space-y-0.5">
+                    <span className="block text-[11px] text-text-secondary">{cat?.labelZh ?? k}</span>
+                    <GlassSelect
+                      size="sm"
                       value={project.kindTemplateMap?.[k] ?? ''}
-                      onChange={(e) =>
-                        setKindTemplateMapping(k, e.target.value || undefined)
-                      }
-                      className="w-full h-7 px-1.5 rounded bg-bg-elevated border border-border-subtle text-[11px] text-text-primary"
-                    >
-                      <option value="">默认 / 智能匹配</option>
-                      {allTemplates.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      onChange={(v) => setKindTemplateMapping(k, v || undefined)}
+                      options={[
+                        { value: '', label: '默认 / 智能匹配' },
+                        ...allTemplates.map((t) => ({
+                          value: t.id,
+                          label: t.name,
+                        })),
+                      ]}
+                    />
+                  </div>
                 );
               })}
             </div>
@@ -1273,7 +1267,7 @@ const DashboardInspector: FC = () => {
                   onClick={() => setDashboardTemplate(id)}
                   className={`h-7 rounded border text-[11px] ${
                     project.dashboardTemplate === id
-                      ? 'bg-accent text-slate-950 font-semibold border-accent'
+                      ? 'bg-accent text-accent-fg font-semibold border-accent'
                       : 'bg-bg-canvas border-border-subtle text-text-secondary'
                   }`}
                 >

@@ -31,8 +31,9 @@ import {
   type CardTemplateSchema,
   type DashboardWidgetConfig,
 } from '../../domain/schema';
-import { BUILTIN_CARD_TEMPLATES, useCardTemplateStore } from '../../store/useCardTemplateStore';
+import { useCardTemplateStore } from '../../store/useCardTemplateStore';
 import { useEditorStore } from '../../store/useEditorStore';
+import { toast } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
 
 const ELEMENT_PALETTE: {
@@ -64,6 +65,7 @@ const DashboardLeftPanel: FC = () => {
   const duplicateDashboardWidget = useProjectStore((s) => s.duplicateDashboardWidget);
   const removeDashboardWidget = useProjectStore((s) => s.removeDashboardWidget);
 
+  const builtinTemplates = useCardTemplateStore((s) => s.builtinTemplates);
   const customTemplates = useCardTemplateStore((s) => s.customTemplates);
   const importTemplates = useCardTemplateStore((s) => s.importTemplates);
   const deleteTemplate = useCardTemplateStore((s) => s.deleteTemplate);
@@ -156,7 +158,7 @@ const DashboardLeftPanel: FC = () => {
   };
 
   const handleExportTemplates = () => {
-    const data = customTemplates.length > 0 ? customTemplates : BUILTIN_CARD_TEMPLATES;
+    const data = customTemplates.length > 0 ? customTemplates : builtinTemplates;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -164,6 +166,7 @@ const DashboardLeftPanel: FC = () => {
     a.download = 'dashboard-card-templates.json';
     a.click();
     URL.revokeObjectURL(url);
+    toast.success('已导出组件模板 JSON');
   };
 
   const handleImportTemplates = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -172,18 +175,20 @@ const DashboardLeftPanel: FC = () => {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as CardTemplateSchema | CardTemplateSchema[];
-      await importTemplates(Array.isArray(parsed) ? parsed : [parsed]);
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      await importTemplates(items);
+      toast.success(`已导入 ${items.length} 个组件模板`);
     } catch {
-      window.alert('组件模板 JSON 格式无效');
+      toast.error('组件模板 JSON 格式无效');
     }
   };
 
-  const allTemplates = [...customTemplates, ...BUILTIN_CARD_TEMPLATES];
+  const allTemplates = [...customTemplates, ...builtinTemplates];
 
   return (
     <aside className="pointer-events-auto w-56 xl:w-64 h-full studio-glass rounded-xl border border-border-subtle flex flex-col overflow-hidden shadow-2xl select-none shrink-0">
       <div className="h-9 px-2 border-b border-border-subtle flex items-center justify-between gap-1 shrink-0">
-        <div className="flex items-center gap-0.5 bg-bg-canvas/70 p-0.5 rounded-md border border-border-subtle">
+        <div className="flex items-center gap-0.5 bg-bg-canvas p-0.5 rounded-md border border-border-subtle">
           {(
             [
               ['elements', '物料', LayoutGrid],
@@ -224,7 +229,7 @@ const DashboardLeftPanel: FC = () => {
               const created = addCustomCardWidget('新建监视卡片', [first], { w: 6, h: 6 });
               setSelectedWidgetId(created.id);
             }}
-            className="w-full h-8 rounded-lg border border-border-strong bg-accent-soft hover:bg-accent hover:text-slate-950 text-accent font-semibold flex items-center justify-center gap-1.5 transition"
+            className="w-full h-8 rounded-lg border border-border-strong bg-accent-soft hover:bg-accent hover:text-accent-fg text-accent font-semibold flex items-center justify-center gap-1.5 transition"
           >
             <Plus className="w-3.5 h-3.5" /> 新建空白可配置卡片
           </button>
@@ -244,7 +249,7 @@ const DashboardLeftPanel: FC = () => {
                     type="button"
                     onPointerDown={(e) => startElementDrag(item.type, item.label, e)}
                     title={item.desc}
-                    className="p-2 rounded-lg border border-border-subtle bg-bg-canvas/65 hover:bg-bg-hover hover:border-border-strong text-left flex flex-col gap-1 transition cursor-grab active:cursor-grabbing"
+                    className="p-2 rounded-lg border border-border-subtle bg-bg-canvas hover:bg-bg-hover hover:border-border-strong text-left flex flex-col gap-1 transition cursor-grab active:cursor-grabbing"
                   >
                     <div className="flex items-center gap-1.5 text-text-primary font-medium text-[11px]">
                       <Icon className="w-3.5 h-3.5 text-accent shrink-0" />
@@ -356,7 +361,7 @@ const DashboardLeftPanel: FC = () => {
                       const created = addWidgetFromTemplate(tpl, selectedNodeId ?? undefined);
                       setSelectedWidgetId(created.id);
                     }}
-                    className="flex-1 h-6 rounded bg-accent-soft hover:bg-accent hover:text-slate-950 border border-border-strong text-[11px] text-accent font-medium transition"
+                    className="flex-1 h-6 rounded bg-accent-soft hover:bg-accent hover:text-accent-fg border border-border-strong text-[11px] text-accent font-medium transition"
                   >
                     + 放置到大屏
                   </button>

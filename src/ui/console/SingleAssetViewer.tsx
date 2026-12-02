@@ -14,6 +14,8 @@ import {
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getCatalogItem, type CatalogKind } from '../../domain/catalog';
+import type { StudioTheme } from '../../domain/themes';
+import { getEffectiveTheme, useEffectiveTheme } from '../../store/useEditorStore';
 import {
   disposeAssetObject,
   extractObjectPorts,
@@ -26,6 +28,7 @@ import { createIndustrialEnvTexture } from '../../engine/MaterialLibrary';
 type Props = {
   kind: CatalogKind | 'CUSTOM_GLB';
   customGlbId?: string;
+  customGlbUrl?: string;
   customName?: string;
   onClose: () => void;
   onCreateProjectWithAsset?: () => void;
@@ -34,12 +37,16 @@ type Props = {
 const SingleAssetViewer: FC<Props> = ({
   kind,
   customGlbId,
+  customGlbUrl,
   customName,
   onClose,
   onCreateProjectWithAsset,
 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const camActionRef = useRef<((view: 'iso' | 'top' | 'front') => void) | null>(null);
+  const themeSyncRef = useRef<((t: StudioTheme) => void) | null>(null);
+
+  const activeTheme = useEffectiveTheme();
 
   const [autoRotate, setAutoRotate] = useState(true);
   const [showPedestal, setShowPedestal] = useState(true);
@@ -65,11 +72,13 @@ const SingleAssetViewer: FC<Props> = ({
     if (!host) return;
     preloadAllAssets();
 
+    const initTheme = getEffectiveTheme();
+
     const w = Math.max(1, host.clientWidth);
     const h = Math.max(1, host.clientHeight);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070c18);
-    scene.fog = new THREE.FogExp2(0x070c18, 0.025);
+    scene.background = new THREE.Color(initTheme.scene3d.background);
+    scene.fog = new THREE.FogExp2(initTheme.scene3d.fogColor, Math.max(0.014, initTheme.scene3d.fogDensity));
 
     const camera = new THREE.PerspectiveCamera(40, w / h, 0.05, 120);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -87,31 +96,31 @@ const SingleAssetViewer: FC<Props> = ({
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envRT = createIndustrialEnvTexture(renderer, pmrem);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 1.15;
+    scene.environmentIntensity = Math.max(1.12, initTheme.scene3d.envIntensity);
 
     scene.add(new THREE.HemisphereLight(0xdbeafe, 0x162030, 0.6));
     const keyLight = new THREE.DirectionalLight(0xf8fafc, 2.2);
     keyLight.position.set(6, 11, 7);
     keyLight.castShadow = true;
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
+    const rimLight = new THREE.DirectionalLight(initTheme.tokens.accent, 1.0);
     rimLight.position.set(-7, 5, -6);
     scene.add(rimLight);
     const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
     fillLight.position.set(-6, 2, 7);
     scene.add(fillLight);
 
-    // 工业圆形展台 + 网格
+    // 工业圆形展台 + 网格（随当前主题适配明暗与强调色）
     const pedestalGroup = new THREE.Group();
-    const grid = new THREE.GridHelper(18, 18, 0x243b61, 0x132038);
+    let grid = new THREE.GridHelper(18, 18, initTheme.scene3d.gridPrimary, initTheme.scene3d.gridSecondary);
     grid.position.y = -0.01;
     pedestalGroup.add(grid);
 
     const baseGeo = new THREE.CylinderGeometry(2.2, 2.35, 0.12, 48);
     const baseMat = new THREE.MeshStandardMaterial({
-      color: 0x111827,
-      metalness: 0.72,
-      roughness: 0.36,
+      color: initTheme.mode === 'light' ? initTheme.scene3d.groundColor : 0x111827,
+      metalness: initTheme.mode === 'light' ? 0.32 : 0.72,
+      roughness: initTheme.mode === 'light' ? 0.52 : 0.36,
     });
     const baseMesh = new THREE.Mesh(baseGeo, baseMat);
     baseMesh.position.y = -0.07;
@@ -119,12 +128,28 @@ const SingleAssetViewer: FC<Props> = ({
     pedestalGroup.add(baseMesh);
 
     const ringGeo = new THREE.RingGeometry(2.22, 2.27, 64);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({ color: initTheme.tokens.accent, side: THREE.DoubleSide });
     const ringMesh = new THREE.Mesh(ringGeo, ringMat);
     ringMesh.rotation.x = -Math.PI / 2;
     ringMesh.position.y = -0.004;
     pedestalGroup.add(ringMesh);
     scene.add(pedestalGroup);
+
+    themeSyncRef.current = (t) => {
+      scene.background = new THREE.Color(t.scene3d.background);
+      scene.fog = new THREE.FogExp2(t.scene3d.fogColor, Math.max(0.014, t.scene3d.fogDensity));
+      scene.environmentIntensity = Math.max(1.12, t.scene3d.envIntensity);
+      rimLight.color.set(t.tokens.accent);
+      ringMat.color.set(t.tokens.accent);
+      baseMat.color.set(t.mode === 'light' ? t.scene3d.groundColor : '#111827');
+      baseMat.metalness = t.mode === 'light' ? 0.32 : 0.72;
+      baseMat.roughness = t.mode === 'light' ? 0.52 : 0.36;
+      pedestalGroup.remove(grid);
+      grid.dispose();
+      grid = new THREE.GridHelper(18, 18, t.scene3d.gridPrimary, t.scene3d.gridSecondary);
+      grid.position.y = -0.01;
+      pedestalGroup.add(grid);
+    };
 
     const orbit = new OrbitControls(camera, renderer.domElement);
     orbit.enableDamping = true;
@@ -164,6 +189,7 @@ const SingleAssetViewer: FC<Props> = ({
         nodeId: '__single_preview__',
         tag: itemMeta?.tagPrefix ?? 'EQ',
         customGlbId,
+        customGlbUrl,
         labelText: displayTitle,
         section: itemMeta?.defaultSection ?? '独立检视',
       });
@@ -275,6 +301,7 @@ const SingleAssetViewer: FC<Props> = ({
     return () => {
       disposed = true;
       camActionRef.current = null;
+      themeSyncRef.current = null;
       cancelAnimationFrame(raf);
       unsubAssets();
       ro.disconnect();
@@ -293,7 +320,11 @@ const SingleAssetViewer: FC<Props> = ({
         host.removeChild(renderer.domElement);
       }
     };
-  }, [kind, customGlbId, displayTitle, itemMeta]);
+  }, [kind, customGlbId, customGlbUrl, displayTitle, itemMeta]);
+
+  useEffect(() => {
+    themeSyncRef.current?.(activeTheme);
+  }, [activeTheme]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center select-none">
@@ -303,7 +334,7 @@ const SingleAssetViewer: FC<Props> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <Box className="w-4 h-4 text-accent shrink-0" />
             <span className="text-sm font-bold text-text-primary truncate">{displayTitle}</span>
-            <span className="px-2 py-0.5 rounded bg-accent/15 text-accent font-mono text-[10px] shrink-0">
+            <span className="px-2 py-0.5 rounded bg-accent-soft text-accent font-mono text-[10px] shrink-0">
               {kind}
             </span>
           </div>
@@ -314,7 +345,7 @@ const SingleAssetViewer: FC<Props> = ({
                 key={v}
                 type="button"
                 onClick={() => camActionRef.current?.(v)}
-                className="h-7 px-2.5 rounded-lg border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary transition"
+                className="h-7 px-2.5 rounded-lg border border-border-subtle bg-bg-canvas hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary transition"
               >
                 {v === 'iso' ? '等轴' : v === 'top' ? '顶视' : '正视'}
               </button>
@@ -326,7 +357,7 @@ const SingleAssetViewer: FC<Props> = ({
               className={`h-7 px-2.5 rounded-lg border text-xs flex items-center gap-1 transition ${
                 autoRotate
                   ? 'bg-accent-soft border-border-strong text-accent'
-                  : 'border-border-subtle bg-bg-canvas/70 text-text-secondary'
+                  : 'border-border-subtle bg-bg-canvas text-text-secondary'
               }`}
             >
               {autoRotate ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
@@ -338,7 +369,7 @@ const SingleAssetViewer: FC<Props> = ({
               className={`h-7 px-2.5 rounded-lg border text-xs flex items-center gap-1 transition ${
                 showPorts
                   ? 'bg-accent-soft border-border-strong text-accent'
-                  : 'border-border-subtle bg-bg-canvas/70 text-text-secondary'
+                  : 'border-border-subtle bg-bg-canvas text-text-secondary'
               }`}
             >
               <Cable className="w-3 h-3" /> 管口锚点
@@ -349,7 +380,7 @@ const SingleAssetViewer: FC<Props> = ({
               className={`h-7 px-2.5 rounded-lg border text-xs flex items-center gap-1 transition ${
                 showWireframe
                   ? 'bg-accent-soft border-border-strong text-accent'
-                  : 'border-border-subtle bg-bg-canvas/70 text-text-secondary'
+                  : 'border-border-subtle bg-bg-canvas text-text-secondary'
               }`}
             >
               <Eye className="w-3 h-3" /> 包络框
@@ -398,11 +429,11 @@ const SingleAssetViewer: FC<Props> = ({
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-xl bg-bg-canvas/70 border border-border-subtle">
+                <div className="p-2.5 rounded-xl bg-bg-canvas border border-border-subtle">
                   <div className="text-[10px] text-text-muted">位号前缀</div>
                   <div className="font-mono font-bold text-accent mt-0.5">{itemMeta?.tagPrefix ?? 'IMP'}</div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-bg-canvas/70 border border-border-subtle">
+                <div className="p-2.5 rounded-xl bg-bg-canvas border border-border-subtle">
                   <div className="text-[10px] text-text-muted">默认工段</div>
                   <div className="font-medium text-text-primary mt-0.5 truncate">
                     {itemMeta?.defaultSection ?? '自定义模型'}
@@ -411,7 +442,7 @@ const SingleAssetViewer: FC<Props> = ({
               </div>
 
               {dimensions ? (
-                <div className="p-3 rounded-xl bg-bg-canvas/70 border border-border-subtle space-y-1">
+                <div className="p-3 rounded-xl bg-bg-canvas border border-border-subtle space-y-1">
                   <div className="text-[10px] text-text-muted flex items-center gap-1">
                     <Layers className="w-3 h-3 text-accent" /> 三维包围盒尺寸 (L × H × D)
                   </div>
@@ -430,7 +461,7 @@ const SingleAssetViewer: FC<Props> = ({
                   />
                 </div>
                 {ports.length === 0 ? (
-                  <div className="p-2.5 rounded-xl bg-bg-canvas/50 border border-border-subtle text-[11px] text-text-muted">
+                  <div className="p-2.5 rounded-xl bg-bg-canvas border border-border-subtle text-[11px] text-text-muted">
                     该组件为非管道接口设备或暂未定义管口锚点。
                   </div>
                 ) : (
@@ -438,9 +469,9 @@ const SingleAssetViewer: FC<Props> = ({
                     {ports.map((p) => (
                       <div
                         key={p.id}
-                        className="px-2.5 py-1.5 rounded-lg bg-bg-canvas/65 border border-border-subtle flex items-center justify-between font-mono text-[10px]"
+                        className="px-2.5 py-1.5 rounded-lg bg-bg-canvas border border-border-subtle flex items-center justify-between font-mono text-[10px]"
                       >
-                        <span className="text-cyan-300 font-semibold">{p.id}</span>
+                        <span className="text-accent font-semibold">{p.id}</span>
                         <span className="text-text-muted">
                           [{p.pos[0]}, {p.pos[1]}, {p.pos[2]}]
                         </span>
@@ -455,7 +486,7 @@ const SingleAssetViewer: FC<Props> = ({
               <button
                 type="button"
                 onClick={onCreateProjectWithAsset}
-                className="w-full h-9 rounded-xl bg-accent hover:brightness-110 text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 shadow-lg transition shrink-0"
+                className="w-full h-9 rounded-xl bg-accent hover:brightness-110 text-accent-fg font-semibold text-xs flex items-center justify-center gap-1.5 shadow-lg transition shrink-0"
               >
                 <Plus className="w-4 h-4" /> 以此设备新建厂站工程
               </button>

@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FC } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FC } from 'react';
 import {
   Box,
   Check,
@@ -10,15 +10,18 @@ import {
   FolderOpen,
   Globe,
   Grid,
+  Layers,
   LayoutDashboard,
   List,
   Plus,
   Search,
   Trash2,
+  Type,
   Upload,
   X,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { isRemoteBackendEnabled, projectsApi } from '../../api/backendApi';
 import { buildPreviewUrls } from '../../domain/runtimeUrl';
 import {
   createDefaultCardElement,
@@ -26,8 +29,9 @@ import {
   type CardTemplateSchema,
   type ProjectSchema,
 } from '../../domain/schema';
-import { BUILTIN_CARD_TEMPLATES, useCardTemplateStore } from '../../store/useCardTemplateStore';
-import { useEditorStore } from '../../store/useEditorStore';
+import { useCardTemplateStore } from '../../store/useCardTemplateStore';
+import { getEffectiveTheme, useEditorStore } from '../../store/useEditorStore';
+import { confirmDialog, promptDialog, toast } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { usePublishStore } from '../../store/usePublishStore';
 import { AuthGuard, useHasPerm } from '../components/AuthGuard';
@@ -52,6 +56,7 @@ export const ConsoleProjectsPage: FC = () => {
   const [query, setQuery] = useState(initQ);
   const [industry, setIndustry] = useState<ProjectSchema['industry'] | 'all'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [libraryLoading, setLibraryLoading] = useState(false);
   const [editingMeta, setEditingMeta] = useState<{
     id: string;
     name: string;
@@ -61,6 +66,8 @@ export const ConsoleProjectsPage: FC = () => {
 
   const savedProjects = useProjectStore((s) => s.savedProjects);
   const activeProject = useProjectStore((s) => s.project);
+  const hydrated = useProjectStore((s) => s.hydrated);
+  const refreshLibrary = useProjectStore((s) => s.refreshLibrary);
   const loadFromLibrary = useProjectStore((s) => s.loadFromLibrary);
   const deleteFromLibrary = useProjectStore((s) => s.deleteFromLibrary);
   const importProject = useProjectStore((s) => s.importProject);
@@ -71,6 +78,17 @@ export const ConsoleProjectsPage: FC = () => {
   const setMode = useEditorStore((s) => s.setMode);
   const canEdit = useHasPerm('project:edit');
   const canDelete = useHasPerm('project:delete');
+
+  useEffect(() => {
+    let active = true;
+    setLibraryLoading(true);
+    void refreshLibrary().finally(() => {
+      if (active) setLibraryLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [refreshLibrary]);
 
   const resolveThumb = (sceneId?: string, thumb?: string) =>
     thumb ?? (sceneId ? publishedList.find((p) => p.sceneId === sceneId)?.thumbnailDataUrl : undefined);
@@ -118,13 +136,15 @@ export const ConsoleProjectsPage: FC = () => {
 
   const createBlank = () => {
     const id = `proj-${Date.now()}`;
+    const activeTheme = getEffectiveTheme();
     const blank: ProjectSchema = {
       version: 2,
       id,
       name: `新建厂站工程 ${savedProjects.length + 1}`,
       industry: 'custom',
       description: '新建 3D 厂站工艺数字孪生工程',
-      themeId: useEditorStore.getState().themeId,
+      themeId: activeTheme.id,
+      customTheme: activeTheme.isCustom ? activeTheme : undefined,
       dashboardTemplate: 'immersive',
       ground: createDefaultGroundConfig(),
       nodes: [],
@@ -144,24 +164,130 @@ export const ConsoleProjectsPage: FC = () => {
     try {
       const parsed = JSON.parse(await file.text()) as ProjectSchema;
       importProject(parsed);
-      void saveCurrentToLibrary();
+      void saveCurrentToLibrary().catch(() => {});
+      toast.success(`已导入工程「${parsed.name || '未命名工程'}」`, '导入成功');
     } catch {
-      window.alert('JSON 工程格式无效');
+      toast.error('JSON 工程格式无效，请检查文件内容', '导入失败');
     }
   };
 
   const handleSaveMeta = async () => {
     if (!editingMeta) return;
-    if (!editingMeta.isActiveOnly && activeProject.id !== editingMeta.id) {
-      await loadFromLibrary(editingMeta.id);
+    try {
+      if (!editingMeta.isActiveOnly && activeProject.id !== editingMeta.id) {
+        await loadFromLibrary(editingMeta.id);
+      }
+      updateProjectMeta({
+        name: editingMeta.name.trim() || '未命名工程',
+        stationCode: editingMeta.stationCode.trim() || undefined,
+      });
+      await saveCurrentToLibrary();
+      setEditingMeta(null);
+      toast.success('工程信息已保存');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '保存工程信息失败');
     }
-    updateProjectMeta({
-      name: editingMeta.name.trim() || '未命名工程',
-      stationCode: editingMeta.stationCode.trim() || undefined,
-    });
-    await saveCurrentToLibrary();
-    setEditingMeta(null);
   };
+
+  const handleRenameProject = async (item: (typeof merged)[number]) => {
+    const nextName = await promptDialog({
+      title: '重命名厂站工程',
+      message: '请输入新的厂站工程名称：',
+      defaultValue: item.name,
+      placeholder: '请输入工程名称',
+      confirmText: '确认重命名',
+      cancelText: '取消',
+    });
+    if (nextName === null) return;
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      toast.warning('工程名称不能为空');
+      return;
+    }
+    try {
+      if (item.id === activeProject.id) {
+        updateProjectMeta({ name: trimmed });
+        if (!item.isActiveOnly && isRemoteBackendEnabled()) {
+          await saveCurrentToLibrary();
+        }
+      } else if (!item.isActiveOnly && isRemoteBackendEnabled()) {
+        const res = await projectsApi.get(item.id);
+        if (res?.schema) {
+          const nextSchema: ProjectSchema = {
+            ...res.schema,
+            name: trimmed,
+            updatedAt: Date.now(),
+          };
+          await projectsApi.upsert(
+            item.id,
+            nextSchema,
+            nextSchema.thumbnailDataUrl ?? item.thumbnailDataUrl,
+          );
+          await refreshLibrary();
+        }
+      }
+      toast.success(`已重命名为「${trimmed}」`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '重命名工程失败');
+    }
+  };
+
+  const handleDuplicateProject = async (item: (typeof merged)[number]) => {
+    try {
+      let sourceSchema: ProjectSchema | null = null;
+      if (item.id === activeProject.id) {
+        sourceSchema = JSON.parse(JSON.stringify(activeProject)) as ProjectSchema;
+      } else if (!item.isActiveOnly && isRemoteBackendEnabled()) {
+        const res = await projectsApi.get(item.id);
+        sourceSchema = res?.schema ?? null;
+      }
+      if (!sourceSchema) {
+        toast.error('未找到源工程数据，无法复制副本');
+        return;
+      }
+      const copyId = `proj-${Date.now()}`;
+      const copyName = `${sourceSchema.name} (副本)`;
+      const cloned: ProjectSchema = {
+        ...sourceSchema,
+        id: copyId,
+        name: copyName,
+        publishedSceneId: undefined,
+        updatedAt: Date.now(),
+      };
+      if (isRemoteBackendEnabled()) {
+        await projectsApi.upsert(
+          copyId,
+          cloned,
+          cloned.thumbnailDataUrl ?? item.thumbnailDataUrl,
+        );
+        await refreshLibrary();
+      } else {
+        importProject(cloned);
+      }
+      toast.success(`已创建工程副本「${copyName}」`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '复制工程副本失败');
+    }
+  };
+
+  const handleDeleteProject = async (id: string, name: string) => {
+    const ok = await confirmDialog({
+      title: '删除厂站工程',
+      message: `确定要永久删除工程「${name}」吗？此操作无法撤销。`,
+      confirmText: '确认删除',
+      cancelText: '取消',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await deleteFromLibrary(id);
+      toast.success(`已删除工程「${name}」`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '删除工程失败');
+    }
+  };
+
+  const showSkeleton = !hydrated || (libraryLoading && savedProjects.length === 0);
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-5">
@@ -192,7 +318,7 @@ export const ConsoleProjectsPage: FC = () => {
             <button
               type="button"
               onClick={createBlank}
-              className="h-9 px-4 rounded-xl bg-accent text-slate-950 text-xs font-semibold flex items-center gap-1.5"
+              className="h-9 px-4 rounded-xl bg-accent text-accent-fg text-xs font-semibold flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" /> 新建空白厂站
             </button>
@@ -208,7 +334,7 @@ export const ConsoleProjectsPage: FC = () => {
             onClick={() => setIndustry('all')}
             className={`px-3 py-1.5 rounded-lg text-xs border ${
               industry === 'all'
-                ? 'bg-accent text-slate-950 border-transparent font-semibold'
+                ? 'bg-accent text-accent-fg border-transparent font-semibold'
                 : 'border-border-subtle bg-bg-panel text-text-secondary'
             }`}
           >
@@ -221,7 +347,7 @@ export const ConsoleProjectsPage: FC = () => {
               onClick={() => setIndustry(ind)}
               className={`px-3 py-1.5 rounded-lg text-xs border ${
                 industry === ind
-                  ? 'bg-accent text-slate-950 border-transparent font-semibold'
+                  ? 'bg-accent text-accent-fg border-transparent font-semibold'
                   : 'border-border-subtle bg-bg-panel text-text-secondary'
               }`}
             >
@@ -244,7 +370,7 @@ export const ConsoleProjectsPage: FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-accent text-slate-950' : 'text-text-muted'}`}
+              className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-accent text-accent-fg' : 'text-text-muted'}`}
               title="卡片视图"
             >
               <Grid className="w-3.5 h-3.5" />
@@ -252,7 +378,7 @@ export const ConsoleProjectsPage: FC = () => {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded ${viewMode === 'table' ? 'bg-accent text-slate-950' : 'text-text-muted'}`}
+              className={`p-1.5 rounded ${viewMode === 'table' ? 'bg-accent text-accent-fg' : 'text-text-muted'}`}
               title="列表视图"
             >
               <List className="w-3.5 h-3.5" />
@@ -261,33 +387,117 @@ export const ConsoleProjectsPage: FC = () => {
         </div>
       </div>
 
-      {viewMode === 'grid' ? (
+      {showSkeleton ? (
+        viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[0, 1, 2, 3, 4, 5].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-border-subtle bg-bg-panel overflow-hidden animate-pulse"
+              >
+                <div className="aspect-video bg-bg-elevated border-b border-border-subtle" />
+                <div className="p-4 space-y-3">
+                  <div className="space-y-2">
+                    <div className="h-4 w-2/3 rounded bg-bg-elevated" />
+                    <div className="h-3 w-1/2 rounded bg-bg-elevated" />
+                  </div>
+                  <div className="pt-2 border-t border-border-subtle flex gap-2">
+                    <div className="h-8 flex-1 rounded-lg bg-bg-elevated" />
+                    <div className="h-8 flex-1 rounded-lg bg-bg-elevated" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-border-subtle bg-bg-panel p-4 space-y-3 animate-pulse">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="h-9 rounded-lg bg-bg-elevated" />
+            ))}
+          </div>
+        )
+      ) : merged.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border-strong bg-bg-panel/70 p-12 flex flex-col items-center justify-center text-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-accent-soft border border-border-strong flex items-center justify-center">
+            <Box className="w-6 h-6 text-accent" />
+          </div>
+          <div className="space-y-1 max-w-md">
+            <div className="text-sm font-semibold text-text-primary">
+              {query.trim() || industry !== 'all' ? '没有匹配的厂站工程' : '暂无厂站工程'}
+            </div>
+            <p className="text-xs text-text-muted leading-relaxed">
+              {query.trim() || industry !== 'all'
+                ? '可尝试调整搜索关键词或切换行业分类筛选条件。'
+                : '立即新建空白厂站工程，或从内置行业样板间快速克隆一套工艺流程开始搭建。'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {query.trim() || industry !== 'all' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setIndustry('all');
+                }}
+                className="h-9 px-4 rounded-xl bg-accent text-accent-fg text-xs font-semibold hover:brightness-110 transition"
+              >
+                重置筛选条件
+              </button>
+            ) : (
+              <>
+                <AuthGuard perm="project:create">
+                  <button
+                    type="button"
+                    onClick={createBlank}
+                    className="h-9 px-4 rounded-xl bg-accent text-accent-fg text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition"
+                  >
+                    <Plus className="w-4 h-4" /> 新建空白厂站
+                  </button>
+                </AuthGuard>
+                <button
+                  type="button"
+                  onClick={() => navigate('/console/templates')}
+                  className="h-9 px-4 rounded-xl border border-border-strong bg-bg-canvas hover:bg-bg-hover text-xs text-text-primary font-medium flex items-center gap-1.5 transition"
+                >
+                  <Layers className="w-3.5 h-3.5 text-accent" /> 从行业模板创建
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {merged.map((item) => (
             <div
               key={item.id}
               className="rounded-2xl border border-border-subtle bg-bg-panel overflow-hidden flex flex-col justify-between hover:border-border-strong transition"
             >
-              <div className="aspect-video bg-slate-950 relative border-b border-border-subtle overflow-hidden">
+              <div className="aspect-video bg-bg-canvas relative border-b border-border-subtle overflow-hidden">
                 {item.thumbnailDataUrl ? (
                   <img src={item.thumbnailDataUrl} alt={item.name} className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-500">
-                    <Box className="w-7 h-7 text-sky-400/70" />
+                  <div
+                    className="w-full h-full flex flex-col items-center justify-center gap-1 text-text-muted"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 68%)',
+                    }}
+                  >
+                    <Box className="w-7 h-7 text-accent" />
                     <span className="text-[10px] font-mono">3D + 大屏工程</span>
                   </div>
                 )}
                 <div className="absolute top-2 left-2 flex gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-950/80 border border-border-subtle text-text-secondary">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-bg-elevated border border-border-subtle text-text-primary shadow-sm backdrop-blur-md">
                     {INDUSTRY_LABELS[item.industry]}
                   </span>
                   {item.publishedSceneId ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-300">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 backdrop-blur-md">
                       已发布
                     </span>
                   ) : null}
                 </div>
-                <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-slate-950/80 border border-border-subtle font-mono text-[10px] text-sky-300">
+                <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md bg-bg-elevated border border-border-subtle font-mono text-[10px] text-text-primary shadow-sm backdrop-blur-md">
                   {item.nodeCount} 设备 · {item.widgetCount} 大屏卡
                 </span>
               </div>
@@ -320,34 +530,62 @@ export const ConsoleProjectsPage: FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 pt-2 border-t border-border-subtle">
-                  {canEdit ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => openInEditor(item.id, 'studio', item.isActiveOnly)}
-                        className="flex-1 h-8 rounded-lg bg-accent-soft border border-border-strong text-accent hover:bg-accent hover:text-slate-950 text-xs font-medium flex items-center justify-center gap-1 transition"
-                      >
-                        <FolderOpen className="w-3.5 h-3.5" /> 3D 搭建
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openInEditor(item.id, 'dashboard', item.isActiveOnly)}
-                        className="flex-1 h-8 rounded-lg border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center justify-center gap-1 transition"
-                      >
-                        <LayoutDashboard className="w-3.5 h-3.5" /> 大屏编排
-                      </button>
-                    </>
-                  ) : null}
-                  {canDelete && !item.isActiveOnly ? (
-                    <button
-                      type="button"
-                      onClick={() => void deleteFromLibrary(item.id)}
-                      className="h-8 px-2.5 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20"
-                      title="删除本地工程"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                <div className="pt-2 border-t border-border-subtle space-y-2">
+                  <div className="flex items-center gap-1.5">
+                    {canEdit ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openInEditor(item.id, 'studio', item.isActiveOnly)}
+                          className="flex-1 h-8 rounded-lg bg-accent-soft border border-border-strong text-accent hover:bg-accent hover:text-accent-fg text-xs font-medium flex items-center justify-center gap-1 transition"
+                        >
+                          <FolderOpen className="w-3.5 h-3.5" /> 3D 搭建
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openInEditor(item.id, 'dashboard', item.isActiveOnly)}
+                          className="flex-1 h-8 rounded-lg border border-border-subtle bg-bg-canvas hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center justify-center gap-1 transition"
+                        >
+                          <LayoutDashboard className="w-3.5 h-3.5" /> 大屏编排
+                        </button>
+                      </>
+                    ) : null}
+                  </div>
+                  {(canEdit || (canDelete && !item.isActiveOnly)) ? (
+                    <div className="flex items-center justify-between gap-1.5 text-[11px]">
+                      <div className="flex items-center gap-1.5">
+                        {canEdit ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void handleRenameProject(item)}
+                              className="h-7 px-2 rounded-md border border-border-subtle bg-bg-canvas hover:bg-bg-hover text-text-secondary hover:text-text-primary flex items-center gap-1 transition"
+                              title="快速重命名工程"
+                            >
+                              <Type className="w-3 h-3" /> 重命名
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDuplicateProject(item)}
+                              className="h-7 px-2 rounded-md border border-border-subtle bg-bg-canvas hover:bg-bg-hover text-text-secondary hover:text-text-primary flex items-center gap-1 transition"
+                              title="复制为新工程副本"
+                            >
+                              <Copy className="w-3 h-3" /> 复制副本
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
+                      {canDelete && !item.isActiveOnly ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteProject(item.id, item.name)}
+                          className="h-7 px-2 rounded-md border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center gap-1 transition"
+                          title="删除本地工程"
+                        >
+                          <Trash2 className="w-3 h-3" /> 删除
+                        </button>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               </div>
@@ -377,7 +615,7 @@ export const ConsoleProjectsPage: FC = () => {
                     {item.nodeCount} 设备 / {item.widgetCount} 卡片
                   </td>
                   <td className="px-4 py-3 text-text-muted">{new Date(item.updatedAt).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-right space-x-2">
+                  <td className="px-4 py-3 text-right space-x-2.5 whitespace-nowrap">
                     {canEdit ? (
                       <>
                         <button
@@ -394,7 +632,30 @@ export const ConsoleProjectsPage: FC = () => {
                         >
                           大屏编排
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleRenameProject(item)}
+                          className="text-text-secondary hover:text-text-primary hover:underline"
+                        >
+                          重命名
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDuplicateProject(item)}
+                          className="text-text-secondary hover:text-text-primary hover:underline"
+                        >
+                          复制副本
+                        </button>
                       </>
+                    ) : null}
+                    {canDelete && !item.isActiveOnly ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteProject(item.id, item.name)}
+                        className="text-red-400 hover:underline"
+                      >
+                        删除
+                      </button>
                     ) : null}
                   </td>
                 </tr>
@@ -442,7 +703,7 @@ export const ConsoleProjectsPage: FC = () => {
               <button
                 type="button"
                 onClick={() => void handleSaveMeta()}
-                className="h-8 px-4 rounded-lg bg-accent text-slate-950 font-semibold"
+                className="h-8 px-4 rounded-lg bg-accent text-accent-fg font-semibold"
               >
                 保存更新
               </button>
@@ -472,10 +733,32 @@ export const ConsoleReleasesPage: FC = () => {
     );
   });
 
-  const copyUrl = (key: string, text: string) => {
-    void navigator.clipboard?.writeText(text);
-    setCopiedId(key);
-    window.setTimeout(() => setCopiedId(null), 1800);
+  const copyUrl = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedId(key);
+      toast.success('链接已复制到剪贴板');
+      window.setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      toast.error('复制失败，请手动复制链接');
+    }
+  };
+
+  const handleUnpublish = async (sceneId: string, title: string) => {
+    const ok = await confirmDialog({
+      title: '下线已发布大屏',
+      message: `确定要下线并删除「${title}」（${sceneId}）的发布记录吗？已部署的外部访问链接将失效。`,
+      confirmText: '确认下线',
+      cancelText: '取消',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await deletePublished(sceneId);
+      toast.success(`已下线大屏「${title}」`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '下线失败');
+    }
   };
 
   return (
@@ -519,11 +802,11 @@ export const ConsoleReleasesPage: FC = () => {
                 key={item.sceneId}
                 className="p-4 rounded-2xl border border-border-subtle bg-bg-panel flex flex-col sm:flex-row gap-4 hover:border-border-strong transition"
               >
-                <div className="w-full sm:w-44 h-28 rounded-xl bg-slate-950 border border-border-subtle overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="w-full sm:w-44 h-28 rounded-xl bg-bg-canvas border border-border-subtle overflow-hidden shrink-0 flex items-center justify-center">
                   {item.thumbnailDataUrl ? (
                     <img src={item.thumbnailDataUrl} alt={item.title} className="w-full h-full object-cover" />
                   ) : (
-                    <Globe className="w-6 h-6 text-slate-600" />
+                    <Globe className="w-6 h-6 text-text-muted" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
@@ -544,7 +827,7 @@ export const ConsoleReleasesPage: FC = () => {
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <button
                       type="button"
-                      onClick={() => copyUrl(`scada-${item.sceneId}`, urls.scadaEmbedUrl)}
+                      onClick={() => void copyUrl(`scada-${item.sceneId}`, urls.scadaEmbedUrl)}
                       className="h-7 px-2.5 rounded-lg bg-accent-soft border border-border-strong text-accent text-xs flex items-center gap-1"
                     >
                       {copiedId === `scada-${item.sceneId}` ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -553,14 +836,14 @@ export const ConsoleReleasesPage: FC = () => {
                     <button
                       type="button"
                       onClick={() => setPreviewFrameUrl(urls.standaloneUrl)}
-                      className="h-7 px-2.5 rounded-lg border border-border-subtle bg-bg-canvas/70 text-xs text-text-primary hover:bg-bg-hover"
+                      className="h-7 px-2.5 rounded-lg border border-border-subtle bg-bg-canvas text-xs text-text-primary hover:bg-bg-hover"
                     >
                       弹窗试看
                     </button>
                     <button
                       type="button"
                       onClick={() => window.open(urls.standaloneUrl, '_blank', 'noopener')}
-                      className="h-7 px-2 rounded-lg border border-border-subtle bg-bg-canvas/70 text-xs text-text-secondary hover:text-text-primary"
+                      className="h-7 px-2 rounded-lg border border-border-subtle bg-bg-canvas text-xs text-text-secondary hover:text-text-primary"
                       title="新窗口打开"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -568,7 +851,7 @@ export const ConsoleReleasesPage: FC = () => {
                     <AuthGuard perm="scene:unpublish">
                       <button
                         type="button"
-                        onClick={() => void deletePublished(item.sceneId)}
+                        onClick={() => void handleUnpublish(item.sceneId, item.title)}
                         className="ml-auto h-7 px-2 rounded-lg text-text-muted hover:text-red-400"
                         title="下线删除"
                       >
@@ -592,7 +875,7 @@ export const ConsoleReleasesPage: FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <iframe src={previewFrameUrl} title="独立大屏预览" className="flex-1 w-full border-0 bg-slate-950" />
+            <iframe src={previewFrameUrl} title="独立大屏预览" className="flex-1 w-full border-0 bg-bg-canvas" />
           </div>
         </div>
       ) : null}
@@ -607,13 +890,19 @@ export const ConsoleCardTemplatesPage: FC = () => {
   const [inspectingTpl, setInspectingTpl] = useState<CardTemplateSchema | null>(null);
   const [applyingTpl, setApplyingTpl] = useState<CardTemplateSchema | null>(null);
 
+  const builtinTemplates = useCardTemplateStore((s) => s.builtinTemplates);
   const customTemplates = useCardTemplateStore((s) => s.customTemplates);
+  const hydrateTemplates = useCardTemplateStore((s) => s.hydrateTemplates);
   const importTemplates = useCardTemplateStore((s) => s.importTemplates);
   const deleteTemplate = useCardTemplateStore((s) => s.deleteTemplate);
   const canManage = useHasPerm('card_template:manage');
   const canEditProject = useHasPerm('project:edit');
 
-  const list = [...customTemplates, ...BUILTIN_CARD_TEMPLATES].filter((t) => {
+  useEffect(() => {
+    void hydrateTemplates();
+  }, [hydrateTemplates]);
+
+  const list = [...customTemplates, ...builtinTemplates].filter((t) => {
     if (cat !== 'all' && t.category !== cat) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
@@ -670,9 +959,28 @@ export const ConsoleCardTemplatesPage: FC = () => {
     if (!f) return;
     try {
       const parsed = JSON.parse(await f.text()) as CardTemplateSchema[];
-      await importTemplates(Array.isArray(parsed) ? parsed : [parsed]);
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      await importTemplates(items);
+      toast.success(`已导入 ${items.length} 套卡片模板`, '导入成功');
     } catch {
-      window.alert('模板 JSON 格式无效');
+      toast.error('模板 JSON 格式无效，请检查文件内容', '导入失败');
+    }
+  };
+
+  const handleDeleteTemplate = async (id: string, name: string) => {
+    const ok = await confirmDialog({
+      title: '删除自定义模板',
+      message: `确定要删除自定义卡片模板「${name}」吗？此操作无法撤销。`,
+      confirmText: '确认删除',
+      cancelText: '取消',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await deleteTemplate(id);
+      toast.success(`已删除模板「${name}」`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '删除模板失败');
     }
   };
 
@@ -706,7 +1014,7 @@ export const ConsoleCardTemplatesPage: FC = () => {
             <button
               type="button"
               onClick={() => void createCustomTemplate()}
-              className="h-8 px-3.5 rounded-lg bg-accent text-slate-950 text-xs font-semibold flex items-center gap-1"
+              className="h-8 px-3.5 rounded-lg bg-accent text-accent-fg text-xs font-semibold flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> 新建模板
             </button>
@@ -723,7 +1031,7 @@ export const ConsoleCardTemplatesPage: FC = () => {
               onClick={() => setCat(c)}
               className={`px-3 py-1.5 rounded-lg text-xs border transition ${
                 cat === c
-                  ? 'bg-accent text-slate-950 border-transparent font-semibold'
+                  ? 'bg-accent text-accent-fg border-transparent font-semibold shadow-sm'
                   : 'border-border-subtle bg-bg-panel text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -754,10 +1062,11 @@ export const ConsoleCardTemplatesPage: FC = () => {
               {/* 上部：纯静态轻量预览舞台 */}
               <div className="relative">
                 <CardTemplateThumb template={t} />
-                <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-950/85 border border-border-subtle text-accent">
+                <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-bg-elevated/95 backdrop-blur-md border border-border-strong text-text-primary shadow-sm flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                   {t.elements.length} 元素
                 </span>
-                <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/45 text-[10px] text-sky-200 opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
+                <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-accent text-accent-fg border border-white/20 text-[10px] font-semibold shadow-md opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
                   <Eye className="w-3 h-3" /> 详情预览
                 </span>
               </div>
@@ -800,7 +1109,7 @@ export const ConsoleCardTemplatesPage: FC = () => {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      void deleteTemplate(t.id);
+                      void handleDeleteTemplate(t.id, t.name);
                     }}
                     className="text-red-400 hover:underline flex items-center gap-0.5"
                   >

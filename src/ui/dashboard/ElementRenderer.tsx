@@ -8,8 +8,7 @@ import type {
   SceneNode,
   ThresholdRule,
 } from '../../domain/schema';
-import { resolveThemeById } from '../../domain/themes';
-import { useEditorStore } from '../../store/useEditorStore';
+import { useEditorStore, useEffectiveTheme } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { POINT_CATALOG, useTelemetryStore } from '../../store/useTelemetryStore';
 import { EChartElement } from './EChartElement';
@@ -163,9 +162,7 @@ type ElementBodyProps = {
 const ElementBody: FC<ElementBodyProps> = memo(({ element, sceneBinding }) => {
   const nodes = useProjectStore((s) => s.project.nodes);
   const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
-  const themeId = useEditorStore((s) => s.themeId);
-  const customThemes = useEditorStore((s) => s.customThemes);
-  const isLightTheme = resolveThemeById(themeId, customThemes).mode === 'light';
+  const isLightTheme = useEffectiveTheme().mode === 'light';
   // 精准订阅遥测变化，驱动刷新
   useTelemetryStore((s) => s.tickCount);
   const valueMap = useTelemetryStore((s) => s.valueMap);

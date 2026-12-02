@@ -1,0 +1,175 @@
+{
+  "id": "683",
+  "slug": "683-corrugated-pipe-high-density",
+  "category": {
+    "id": "corrugated-pipes",
+    "name": "波纹管"
+  },
+  "name": "燃气用具连接用不锈钢波纹管（高密度压缩）",
+  "sourceUrl": "https://www.zenner-metering.com/bowenguan12/683.html",
+  "pageFormat": "image-2025",
+  "overview": "产品采用304不锈钢钢材材质制造通过德国进口机器压膨胀成环波型，管体更柔软;该产品使用螺绞连接方式，安装更加方便、安全;耐腐蚀、伸缩好、使用寿命长等优点;管外包覆层阻燃PE套管",
+  "models": [
+    "DN10 (II型管)",
+    "DN13 (I型管)"
+  ],
+  "features": [
+    {
+      "title": "应用场景",
+      "detail": "适用于燃气灶具与燃气管道间的连接"
+    },
+    {
+      "title": "优异耐候性",
+      "detail": "抗压耐腐，柔韧性好，阻燃性优"
+    },
+    {
+      "title": "安装耐久",
+      "detail": "安装方便，使用寿命长"
+    },
+    {
+      "title": "质量承保",
+      "detail": "产品由中国太平洋保险（集团）股份有限公司承保"
+    },
+    {
+      "title": "产品材质·内管",
+      "detail": "SUS304不锈钢，U型密波工艺"
+    },
+    {
+      "title": "产品材质·包覆层",
+      "detail": "阻燃PE/PVC"
+    },
+    {
+      "title": "产品材质·密封垫",
+      "detail": "加厚丁腈橡胶"
+    },
+    {
+      "title": "产品材质·接头",
+      "detail": "304不锈钢/铜"
+    }
+  ],
+  "technicalParameters": [
+    {
+      "tableTitle": "技术参数",
+      "headers": [
+        "参数项目",
+        "DN10 (II型管)",
+        "DN13 (I型管)"
+      ],
+      "rows": [
+        [
+          "公称通径",
+          "DN10",
+          "DN13"
+        ],
+        [
+          "适用介质",
+          "天然气、石油液化气、煤层气、沼气等",
+          "天然气、石油液化气、煤层气、沼气等"
+        ],
+        [
+          "波纹管壁厚 (mm)",
+          "0.2",
+          "0.25"
+        ],
+        [
+          "内孔径 (mm)",
+          "9.5",
+          "12.5"
+        ],
+        [
+          "外径 (mm)",
+          "16",
+          "17"
+        ],
+        [
+          "工作压力",
+          "PN≤0.01MPa",
+          "PN≤0.01MPa"
+        ],
+        [
+          "承受压力",
+          "PN≤0.6MPa",
+          "PN≤0.6MPa"
+        ],
+        [
+          "工作温度",
+          "-20℃~100℃",
+          "-20℃~100℃"
+        ]
+      ]
+    }
+  ],
+  "dimensions": {
+    "unit": "mm",
+    "legend": {
+      "note": "高密度环波压缩工艺（比普通波纹更密更柔软），附带加厚丁腈橡胶密封垫片"
+    },
+    "tables": [
+      {
+        "tableTitle": "管径外形参数",
+        "headers": [
+          "规格",
+          "内孔径 (mm)",
+          "壁厚 (mm)",
+          "外径 (mm)"
+        ],
+        "rows": [
+          [
+            "DN10 (II型管)",
+            "9.5",
+            "0.2",
+            "16"
+          ],
+          [
+            "DN13 (I型管)",
+            "12.5",
+            "0.25",
+            "17"
+          ]
+        ]
+      }
+    ]
+  },
+  "modelingHints": {
+    "equipmentCategory": "corrugated-gas-hose-high-density",
+    "casingMaterial": "高密度压缩304不锈钢环波管 + 黄色阻燃PE套管 + 不锈钢双六角螺母接头 + 黑色丁腈橡胶平垫圈",
+    "primaryColors": [
+      "#FDE047（黄色高密波纹外皮）",
+      "#E2E8F0（不锈钢双六角接头）",
+      "#1F2937（黑色丁腈橡胶垫片）"
+    ],
+    "frontPanelFeatures": "特写展示高密度密集波纹外包黄色PE层，端部配双级六角金属接头与独立黑色橡胶密封垫",
+    "portConfig": {
+      "count": 2,
+      "orientation": "hose-two-ends",
+      "diameterMm": "16 / 17"
+    },
+    "overallDimensionsMm": {
+      "outerDiameter": "16 (DN10) / 17 (DN13)",
+      "innerDiameter": "9.5 (DN10) / 12.5 (DN13)"
+    },
+    "estimatedBoundingBoxMeters": {
+      "width": 0.5,
+      "height": 0.03,
+      "depth": 0.5
+    }
+  },
+  "images": {
+    "product": [
+      "images/product-01.jpg"
+    ],
+    "features": [
+      "images/features-01.png",
+      "images/features-02.png"
+    ],
+    "params": [
+      "images/params-01.png",
+      "images/params-02.png"
+    ],
+    "dimensions": [],
+    "extra": []
+  },
+  "needsVisionTranscription": false,
+  "collectedAt": "2026-11-27T01:11:55.786Z",
+  "finalizedAt": "2026-11-27T01:16:15.757Z"
+}

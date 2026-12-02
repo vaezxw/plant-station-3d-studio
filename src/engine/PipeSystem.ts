@@ -19,7 +19,110 @@ const MEDIUM_MATERIAL_STYLE: Record<
   water: { color: 0x1555b0, metalness: 0.44, roughness: 0.28, name: 'mat:industrialBlue', flowColor: 0x67e8f9 },
   // 仪控空气 / 氮气：枪灰镀锌钢管 + 清透绿青流向
   air: { color: 0x64748b, metalness: 0.74, roughness: 0.34, name: 'mat:steelSlate', flowColor: 0x34d399 },
+  // 真兰阻燃黄色波纹软管：高对比防爆亮黄外被 + 暖金流向提示
+  hose: { color: 0xf8ca15, metalness: 0.04, roughness: 0.36, name: 'mat:zennerYellowHose', flowColor: 0xfde047 },
 };
+
+let cachedHosePrintTex: THREE.CanvasTexture | null = null;
+
+function getHoseSleevePrintTexture(repeatU: number): THREE.CanvasTexture {
+  if (!cachedHosePrintTex) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#f8ca15';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#181a1f';
+      ctx.font = 'bold 24px "Microsoft YaHei", sans-serif';
+      ctx.textBaseline = 'middle';
+      const label = 'ZENNER 真兰   CJ/T 197   DN10/13   ';
+      ctx.fillText(label, 12, 64);
+      ctx.fillText(label, 12, 192);
+    }
+    cachedHosePrintTex = new THREE.CanvasTexture(c);
+    cachedHosePrintTex.colorSpace = THREE.SRGBColorSpace;
+    cachedHosePrintTex.wrapS = THREE.RepeatWrapping;
+    cachedHosePrintTex.wrapT = THREE.RepeatWrapping;
+    cachedHosePrintTex.anisotropy = 8;
+  }
+  const cloned = cachedHosePrintTex.clone();
+  cloned.repeat.set(Math.max(1.5, repeatU), 1);
+  cloned.needsUpdate = true;
+  return cloned;
+}
+
+/** 沿空间曲线使用平行传输标架扫掠真实凹凸波纹管网格（避免万向节翻转） */
+function createCorrugatedHoseGeometry(
+  curve: THREE.CurvePath<THREE.Vector3>,
+  length: number,
+  radius: number,
+): THREE.BufferGeometry {
+  const ribCycles = Math.max(12, Math.round(length * 36));
+  const axialSteps = Math.max(64, Math.min(360, ribCycles * 4));
+  const radialSegs = 16;
+
+  const points = curve.getSpacedPoints(axialSteps);
+  const tangents: THREE.Vector3[] = [];
+  for (let i = 0; i <= axialSteps; i++) {
+    const pPrev = points[Math.max(0, i - 1)];
+    const pNext = points[Math.min(axialSteps, i + 1)];
+    const t = new THREE.Vector3().subVectors(pNext, pPrev);
+    if (t.lengthSq() < 1e-8) t.set(1, 0, 0);
+    tangents.push(t.normalize());
+  }
+
+  const refAxis = Math.abs(tangents[0].y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+  let normal = new THREE.Vector3().crossVectors(tangents[0], refAxis).normalize();
+  const rotQ = new THREE.Quaternion();
+
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i <= axialSteps; i++) {
+    if (i > 0) {
+      rotQ.setFromUnitVectors(tangents[i - 1], tangents[i]);
+      normal = normal.clone().applyQuaternion(rotQ).normalize();
+    }
+    const binormal = new THREE.Vector3().crossVectors(tangents[i], normal).normalize();
+    const u = i / axialSteps;
+    // 两端留 0.04m 平滑袖套过渡，中间连续凹凸波纹
+    const distEdge = Math.min(u * length, (1 - u) * length);
+    const waveWeight = Math.min(1, Math.max(0, (distEdge - 0.03) / 0.03));
+    const rCurr = radius * (0.94 + 0.14 * waveWeight * Math.sin(u * ribCycles * Math.PI * 2));
+
+    for (let j = 0; j <= radialSegs; j++) {
+      const ang = (j / radialSegs) * Math.PI * 2;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const px = points[i].x + (normal.x * ca + binormal.x * sa) * rCurr;
+      const py = points[i].y + (normal.y * ca + binormal.y * sa) * rCurr;
+      const pz = points[i].z + (normal.z * ca + binormal.z * sa) * rCurr;
+      positions.push(px, py, pz);
+      uvs.push(u, j / radialSegs);
+    }
+  }
+
+  const stride = radialSegs + 1;
+  for (let i = 0; i < axialSteps; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = (i + 1) * stride + (j + 1);
+      const d = i * stride + (j + 1);
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
 
 function computeOrthogonalPoints(
   pStart: THREE.Vector3,
@@ -221,10 +324,12 @@ export function buildPipeMesh(
   if (!start || !end) return null;
 
   const flow: PipeFlowConfig = { ...createDefaultPipeFlow(), ...edge.flow };
+  const isHose = edge.medium === 'hose';
   const pts = computeOrthogonalPoints(start.pos, start.normal, end.pos, end.normal);
-  const curve = buildRoundedPipeCurve(pts);
+  const curve = buildRoundedPipeCurve(pts, isHose ? 0.16 : 0.095);
   const length = Math.max(0.25, curve.getLength());
-  const radius = Math.max(0.032, (edge.diameterMm / 1000) * 0.48);
+  const minR = isHose ? 0.022 : 0.032;
+  const radius = Math.max(minR, (edge.diameterMm / 1000) * 0.48);
   const style = MEDIUM_MATERIAL_STYLE[edge.medium];
   const flowColorHex = flow.color
     ? Number.parseInt(flow.color.replace('#', ''), 16) || style.flowColor
@@ -240,7 +345,49 @@ export function buildPipeMesh(
   let flowMat: THREE.MeshStandardMaterial | null = null;
   const arrows: THREE.Object3D[] = [];
 
-  if (flow.enabled && flow.mode === 'glass-stream') {
+  if (isHose) {
+    // 真兰阻燃黄色波纹软管：真实周期凹凸波纹 + 丝印黄护套
+    const printMap = getHoseSleevePrintTexture(length / 0.55);
+    tubeMat = new THREE.MeshStandardMaterial({
+      name: style.name,
+      map: printMap,
+      metalness: style.metalness,
+      roughness: style.roughness,
+    });
+    const hoseGeo = createCorrugatedHoseGeometry(curve, length, radius);
+    const hoseMesh = new THREE.Mesh(hoseGeo, tubeMat);
+    hoseMesh.castShadow = true;
+    hoseMesh.receiveShadow = true;
+    hoseMesh.userData.pipeId = edge.id;
+    group.add(hoseMesh);
+
+    if (flow.enabled && flow.mode === '3d-arrow') {
+      const count = Math.max(2, Math.min(10, Math.round(length / 0.65)));
+      for (let i = 0; i < count; i++) {
+        const arr = make3DFlowArrow(radius, flowColorHex, edge.id);
+        group.add(arr);
+        arrows.push(arr);
+      }
+    } else if (flow.enabled && flow.mode === 'uv-chevron') {
+      const repeatU = Math.max(2, length / 0.38);
+      flowTex = createPipeFlowTexture(flowColorHex, 'uv-chevron', repeatU, flow.direction === 'reverse');
+      flowMat = new THREE.MeshStandardMaterial({
+        map: flowTex,
+        emissiveMap: flowTex,
+        emissive: flowColorHex,
+        emissiveIntensity: 1.05,
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.2,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      });
+      const sleeveMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius * 1.14, 16, false), flowMat);
+      sleeveMesh.userData.pipeId = edge.id;
+      group.add(sleeveMesh);
+    }
+  } else if (flow.enabled && flow.mode === 'glass-stream') {
     // 模式 2：透明硼硅玻璃视镜外管 + 内部实心液体流速柱
     tubeMat = new THREE.MeshPhysicalMaterial({
       color: 0xdbeafe,
@@ -318,48 +465,67 @@ export function buildPipeMesh(
     }
   }
 
-  // 起止点高精度 PN16 带螺栓连接法兰盘
+  // 起止点接口件：波纹软管用不锈钢六角活接螺母+卡压套；硬管用 PN16 六角螺栓法兰盘
   const flangeMat = new THREE.MeshStandardMaterial({
     name: 'mat:stainless',
     color: 0xc8d2dc,
     metalness: 0.88,
     roughness: 0.25,
   });
-  const boltMat = new THREE.MeshStandardMaterial({ color: 0x1b212b, metalness: 0.78, roughness: 0.42 });
-  const flangeGeo = new THREE.CylinderGeometry(radius * 1.68, radius * 1.68, 0.038, 20);
-  const boltGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.052, 6);
-  for (const tip of [start, end]) {
-    const flGroup = new THREE.Group();
-    flGroup.position.copy(tip.pos);
-    const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tip.normal);
-    flGroup.quaternion.copy(quat);
+  if (isHose) {
+    const hexGeo = new THREE.CylinderGeometry(radius * 1.65, radius * 1.65, 0.034, 6);
+    const sleeveGeo = new THREE.CylinderGeometry(radius * 1.28, radius * 1.28, 0.036, 18);
+    for (const tip of [start, end]) {
+      const flGroup = new THREE.Group();
+      flGroup.position.copy(tip.pos);
+      flGroup.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tip.normal));
 
-    const flange = new THREE.Mesh(flangeGeo, flangeMat);
-    flange.userData.pipeId = edge.id;
-    flGroup.add(flange);
-
-    const br = radius * 1.35;
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const b = new THREE.Mesh(boltGeo, boltMat);
-      b.position.set(Math.cos(a) * br, 0, Math.sin(a) * br);
-      b.userData.pipeId = edge.id;
-      flGroup.add(b);
+      const hexNut = new THREE.Mesh(hexGeo, flangeMat);
+      hexNut.position.y = 0.008;
+      hexNut.userData.pipeId = edge.id;
+      const sleeve = new THREE.Mesh(sleeveGeo, flangeMat);
+      sleeve.position.y = 0.038;
+      sleeve.userData.pipeId = edge.id;
+      flGroup.add(hexNut, sleeve);
+      group.add(flGroup);
     }
-    group.add(flGroup);
-  }
+  } else {
+    const boltMat = new THREE.MeshStandardMaterial({ color: 0x1b212b, metalness: 0.78, roughness: 0.42 });
+    const flangeGeo = new THREE.CylinderGeometry(radius * 1.68, radius * 1.68, 0.038, 20);
+    const boltGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.052, 6);
+    for (const tip of [start, end]) {
+      const flGroup = new THREE.Group();
+      flGroup.position.copy(tip.pos);
+      const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tip.normal);
+      flGroup.quaternion.copy(quat);
 
-  // 在较长的水平直管段中点自动布置地面管道支撑架
-  let supportsAdded = 0;
-  for (let i = 1; i < pts.length - 1 && supportsAdded < 2; i++) {
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const horiz = Math.abs(p1.y - p2.y) < 0.04;
-    const span = p1.distanceTo(p2);
-    if (horiz && span > 0.75) {
-      const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
-      addPipeSupportStanchion(group, mid, radius, edge.id);
-      supportsAdded++;
+      const flange = new THREE.Mesh(flangeGeo, flangeMat);
+      flange.userData.pipeId = edge.id;
+      flGroup.add(flange);
+
+      const br = radius * 1.35;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const b = new THREE.Mesh(boltGeo, boltMat);
+        b.position.set(Math.cos(a) * br, 0, Math.sin(a) * br);
+        b.userData.pipeId = edge.id;
+        flGroup.add(b);
+      }
+      group.add(flGroup);
+    }
+
+    // 在较长的水平直管段中点自动布置地面管道支撑架（波纹软管为悬架直连，无需重工字支墩）
+    let supportsAdded = 0;
+    for (let i = 1; i < pts.length - 1 && supportsAdded < 2; i++) {
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const horiz = Math.abs(p1.y - p2.y) < 0.04;
+      const span = p1.distanceTo(p2);
+      if (horiz && span > 0.75) {
+        const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+        addPipeSupportStanchion(group, mid, radius, edge.id);
+        supportsAdded++;
+      }
     }
   }
 

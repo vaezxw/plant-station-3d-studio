@@ -1,10 +1,11 @@
 import { del, get, keys, set } from 'idb-keyval';
 import { create } from 'zustand';
+import { cardTemplatesApi, isRemoteBackendEnabled } from '../api/backendApi';
 import type { CardTemplateSchema, DashboardWidgetConfig } from '../domain/schema';
 
 const TEMPLATE_PREFIX = 'plant-studio:card-tpl:';
 
-export const BUILTIN_CARD_TEMPLATES: CardTemplateSchema[] = [
+export const FALLBACK_BUILTIN_CARD_TEMPLATES: CardTemplateSchema[] = [
   {
     id: 'tpl-water-pump',
     name: '离心泵组工况监视卡',
@@ -195,7 +196,10 @@ export const BUILTIN_CARD_TEMPLATES: CardTemplateSchema[] = [
   },
 ];
 
+export const BUILTIN_CARD_TEMPLATES = FALLBACK_BUILTIN_CARD_TEMPLATES;
+
 type CardTemplateState = {
+  builtinTemplates: CardTemplateSchema[];
   customTemplates: CardTemplateSchema[];
   hydrated: boolean;
   hydrateTemplates: () => Promise<void>;
@@ -212,28 +216,77 @@ type CardTemplateState = {
   deleteTemplate: (id: string) => Promise<void>;
 };
 
+let inFlightHydrate: Promise<void> | null = null;
+
 export const useCardTemplateStore = create<CardTemplateState>((setState, getState) => ({
+  builtinTemplates: FALLBACK_BUILTIN_CARD_TEMPLATES,
   customTemplates: [],
   hydrated: false,
 
   hydrateTemplates: async () => {
-    try {
-      const allKeys = await keys();
-      const tplKeys = allKeys.filter(
-        (k): k is string => typeof k === 'string' && k.startsWith(TEMPLATE_PREFIX),
-      );
-      const list: CardTemplateSchema[] = [];
-      for (const k of tplKeys) {
-        const tpl = await get<CardTemplateSchema>(k);
-        if (tpl && tpl.id && Array.isArray(tpl.elements)) {
-          list.push(tpl);
+    if (inFlightHydrate) return inFlightHydrate;
+
+    inFlightHydrate = (async () => {
+      const customById = new Map<string, CardTemplateSchema>();
+      const builtinById = new Map<string, CardTemplateSchema>();
+
+      if (isRemoteBackendEnabled()) {
+        try {
+          const remote = await cardTemplatesApi.list();
+          for (const t of remote) {
+            if (!t || !t.id || !Array.isArray(t.elements)) continue;
+            if (t.isBuiltin) {
+              builtinById.set(t.id, { ...t, isBuiltin: true });
+            } else {
+              customById.set(t.id, { ...t, isBuiltin: false });
+            }
+          }
+          const remoteBuiltin = Array.from(builtinById.values()).sort(
+            (a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0),
+          );
+          const remoteCustom = Array.from(customById.values()).sort(
+            (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0),
+          );
+          setState({
+            builtinTemplates:
+              remoteBuiltin.length > 0 ? remoteBuiltin : FALLBACK_BUILTIN_CARD_TEMPLATES,
+            customTemplates: remoteCustom,
+            hydrated: true,
+          });
+          return;
+        } catch {
+          // 远端未登录或离线时保留内置兜底并尝试读取本地自定义缓存
         }
       }
-      list.sort((a, b) => b.createdAt - a.createdAt);
-      setState({ customTemplates: list, hydrated: true });
-    } catch {
-      setState({ hydrated: true });
-    }
+
+      try {
+        const allKeys = await keys();
+        const tplKeys = allKeys.filter(
+          (k): k is string => typeof k === 'string' && k.startsWith(TEMPLATE_PREFIX),
+        );
+        for (const k of tplKeys) {
+          const tpl = await get<CardTemplateSchema>(k);
+          if (tpl && tpl.id && Array.isArray(tpl.elements) && !tpl.isBuiltin) {
+            customById.set(tpl.id, { ...tpl, isBuiltin: false });
+          }
+        }
+      } catch {
+        // ignore IndexedDB errors
+      }
+
+      const list = Array.from(customById.values()).sort(
+        (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0),
+      );
+      setState({
+        builtinTemplates: FALLBACK_BUILTIN_CARD_TEMPLATES,
+        customTemplates: list,
+        hydrated: !isRemoteBackendEnabled(),
+      });
+    })().finally(() => {
+      inFlightHydrate = null;
+    });
+
+    return inFlightHydrate;
   },
 
   saveWidgetAsTemplate: async (widget, meta) => {
@@ -258,22 +311,59 @@ export const useCardTemplateStore = create<CardTemplateState>((setState, getStat
       isBuiltin: false,
     };
     await set(`${TEMPLATE_PREFIX}${tpl.id}`, tpl);
+    if (isRemoteBackendEnabled()) {
+      try {
+        await cardTemplatesApi.batchUpsert([tpl]);
+      } catch {
+        // ignore network error
+      }
+    }
     setState({ customTemplates: [tpl, ...getState().customTemplates] });
     return tpl;
   },
 
   importTemplates: async (list) => {
     const valid = list.filter((t) => t && Array.isArray(t.elements));
+    const normalized: CardTemplateSchema[] = [];
     for (const raw of valid) {
       const id = raw.id.startsWith('tpl-') ? raw.id : `tpl-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
       const tpl: CardTemplateSchema = { ...raw, id, isBuiltin: false, createdAt: Date.now() };
+      normalized.push(tpl);
       await set(`${TEMPLATE_PREFIX}${tpl.id}`, tpl);
+    }
+    if (isRemoteBackendEnabled() && normalized.length > 0) {
+      try {
+        await cardTemplatesApi.batchUpsert(normalized);
+      } catch {
+        // ignore network error
+      }
     }
     await getState().hydrateTemplates();
   },
 
   deleteTemplate: async (id) => {
+    const isBuiltin =
+      getState().builtinTemplates.some((t) => t.id === id) ||
+      getState().customTemplates.some((t) => t.id === id && t.isBuiltin);
+    if (isBuiltin) {
+      console.warn('[CardTemplates] 系统内置模板受 PostgreSQL 托管保护，禁止删除:', id);
+      return;
+    }
+    if (isRemoteBackendEnabled()) {
+      try {
+        await cardTemplatesApi.remove(id);
+      } catch (err) {
+        console.warn('[CardTemplates] 删除远端卡片模板失败或无权限:', err);
+        return;
+      }
+    }
     await del(`${TEMPLATE_PREFIX}${id}`);
     setState({ customTemplates: getState().customTemplates.filter((t) => t.id !== id) });
   },
 }));
+
+if (typeof window !== 'undefined') {
+  queueMicrotask(() => {
+    void useCardTemplateStore.getState().hydrateTemplates();
+  });
+}

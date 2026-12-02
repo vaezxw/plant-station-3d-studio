@@ -4,6 +4,7 @@ import {
   type DashboardWidgetConfig,
   type ProjectSchema,
 } from '../domain/schema';
+import { getEffectiveTheme } from '../store/useEditorStore';
 import { useTelemetryStore } from '../store/useTelemetryStore';
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -44,6 +45,7 @@ function drawWidgetContent(
   by: number,
   bw: number,
   bh: number,
+  isLight: boolean,
 ) {
   const valueMap = useTelemetryStore.getState().valueMap;
   const padding = 6;
@@ -74,6 +76,11 @@ function drawWidgetContent(
     }
   }
 
+  const subBg = isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(15, 23, 42, 0.72)';
+  const lblColor = isLight ? '#475569' : '#94a3b8';
+  const valColor = isLight ? '#0b1324' : '#f1f5f9';
+  const accentColor = isLight ? '#0284c7' : '#38bdf8';
+
   if (w.type === 'kpi') {
     const p1 = valueMap['HG-UF-101.pressure']?.value ?? 4676.9;
     const f1 = valueMap['HG-UF-101.flowWork']?.value ?? 124.5;
@@ -91,13 +98,13 @@ function drawWidgetContent(
       const row = Math.floor(idx / 2);
       const ix = cx + col * (cellW + 4);
       const iy = cy + row * (cellH + 4);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fillStyle = subBg;
       drawRoundedRect(ctx, ix, iy, cellW, cellH, 4);
       ctx.fill();
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = lblColor;
       ctx.font = '8px sans-serif';
       ctx.fillText(lbl, ix + 4, iy + 10);
-      ctx.fillStyle = idx === 2 ? '#38bdf8' : '#f1f5f9';
+      ctx.fillStyle = idx === 2 ? accentColor : valColor;
       ctx.font = 'bold 10px monospace';
       ctx.fillText(val, ix + 4, iy + Math.min(cellH - 3, 21));
     });
@@ -105,7 +112,7 @@ function drawWidgetContent(
   }
 
   if (w.type === 'trend') {
-    ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+    ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(148,163,184,0.18)';
     ctx.lineWidth = 1;
     for (let i = 1; i <= 2; i++) {
       const ly = cy + (ch / 3) * i;
@@ -114,7 +121,7 @@ function drawWidgetContent(
       ctx.lineTo(cx + cw, ly);
       ctx.stroke();
     }
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = accentColor;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     for (let i = 0; i <= 12; i++) {
@@ -124,7 +131,7 @@ function drawWidgetContent(
       else ctx.lineTo(px, py);
     }
     ctx.stroke();
-    ctx.strokeStyle = '#f59e0b';
+    ctx.strokeStyle = isLight ? '#d97706' : '#f59e0b';
     ctx.beginPath();
     for (let i = 0; i <= 12; i++) {
       const px = cx + (i / 12) * cw;
@@ -139,22 +146,22 @@ function drawWidgetContent(
   if (w.type === 'alarms') {
     for (let i = 0; i < 2; i++) {
       const ay = cy + i * Math.min(26, ch / 2);
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+      ctx.fillStyle = isLight ? 'rgba(217, 119, 6, 0.14)' : 'rgba(245, 158, 11, 0.14)';
       drawRoundedRect(ctx, cx, ay, cw, Math.min(22, ch / 2 - 3), 4);
       ctx.fill();
-      ctx.fillStyle = '#fbbf24';
+      ctx.fillStyle = isLight ? '#d97706' : '#fbbf24';
       ctx.fillRect(cx + 4, ay + 6, 4, 4);
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.75)';
+      ctx.fillStyle = isLight ? 'rgba(51, 65, 85, 0.78)' : 'rgba(203, 213, 225, 0.75)';
       ctx.fillRect(cx + 12, ay + 6, cw * 0.68, 3);
     }
     return;
   }
 
   if (w.type === 'production' || w.type === 'section-stats') {
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillStyle = subBg;
     drawRoundedRect(ctx, cx, cy, cw, Math.max(10, ch * 0.45), 4);
     ctx.fill();
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isLight ? '#059669' : '#34d399';
     ctx.fillRect(cx, cy + ch - 8, cw * 0.85, 5);
     return;
   }
@@ -168,31 +175,36 @@ function drawWidgetContent(
       if (ey + rowH > cy + ch + 4) return;
       ctx.fillStyle =
         el.type === 'chart-gauge' || el.type === 'chart-line'
-          ? 'rgba(56, 189, 248, 0.18)'
-          : 'rgba(15, 23, 42, 0.7)';
+          ? isLight
+            ? 'rgba(2, 132, 199, 0.14)'
+            : 'rgba(56, 189, 248, 0.18)'
+          : subBg;
       drawRoundedRect(ctx, cx, ey, cw, rowH, 4);
       ctx.fill();
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = lblColor;
       ctx.font = '8px sans-serif';
       ctx.fillText((el.props.label || el.name).slice(0, 10), cx + 5, ey + Math.min(rowH - 4, 12));
     });
   } else if (chartCanvases.length === 0) {
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fillStyle = isLight ? 'rgba(2, 132, 199, 0.12)' : 'rgba(56, 189, 248, 0.14)';
     drawRoundedRect(ctx, cx, cy, cw, Math.min(22, ch * 0.45), 4);
     ctx.fill();
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = accentColor;
     ctx.font = 'bold 9px monospace';
     ctx.fillText('设备详情 · 联动卡片', cx + 6, cy + 14);
   }
 }
 
-/** 将 3D 视口底图与 24 列组态大屏卡片合成为一张 16:9 高清展示缩略图 */
+/** 将 3D 视口底图与 24 列组态大屏卡片合成为一张 16:9 高清展示缩略图（自动适应当前主题明暗） */
 export async function composeDashboardThumbnail(
   base3dDataUrl: string | undefined,
   project: ProjectSchema,
   maxWidth = 640,
 ): Promise<string | undefined> {
   if (typeof document === 'undefined') return base3dDataUrl;
+
+  const activeTheme = getEffectiveTheme();
+  const isLight = activeTheme.mode === 'light';
 
   const width = maxWidth;
   const height = Math.round((maxWidth * 9) / 16);
@@ -203,7 +215,7 @@ export async function composeDashboardThumbnail(
   if (!ctx) return base3dDataUrl;
 
   // 1. 底色与工业网格背景
-  ctx.fillStyle = '#090e1a';
+  ctx.fillStyle = activeTheme.scene3d.background;
   ctx.fillRect(0, 0, width, height);
 
   if (base3dDataUrl) {
@@ -227,7 +239,7 @@ export async function composeDashboardThumbnail(
       ctx.drawImage(img, dx, dy, dw, dh);
     }
   } else {
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+    ctx.strokeStyle = isLight ? 'rgba(0, 122, 255, 0.14)' : 'rgba(56, 189, 248, 0.12)';
     ctx.lineWidth = 1;
     for (let x = 0; x < width; x += 28) {
       ctx.beginPath();
@@ -257,17 +269,17 @@ export async function composeDashboardThumbnail(
     const rowH = gridH / maxRow;
 
     // 顶部大屏状态标题胶囊
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+    ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(15, 23, 42, 0.86)';
     drawRoundedRect(ctx, padX, 6, Math.min(240, width * 0.45), 16, 6);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.strokeStyle = isLight ? 'rgba(0, 122, 255, 0.35)' : 'rgba(56, 189, 248, 0.45)';
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = isLight ? '#059669' : '#34d399';
     ctx.beginPath();
     ctx.arc(padX + 10, 14, 2.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#f1f5f9';
+    ctx.fillStyle = isLight ? '#0b1324' : '#f1f5f9';
     ctx.font = 'bold 9px sans-serif';
     ctx.fillText(project.name.slice(0, 18), padX + 18, 17);
 
@@ -278,23 +290,23 @@ export async function composeDashboardThumbnail(
       const bw = Math.max(36, w.w * colW - 4);
       const bh = Math.max(28, w.h * rowH - 4);
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.86)' : 'rgba(15, 23, 42, 0.82)';
       drawRoundedRect(ctx, bx, by, bw, bh, 7);
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.strokeStyle = isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(56, 189, 248, 0.35)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
       // 卡片标题头
-      ctx.fillStyle = 'rgba(22, 33, 56, 0.72)';
+      ctx.fillStyle = isLight ? 'rgba(232, 242, 255, 0.92)' : 'rgba(22, 33, 56, 0.72)';
       drawRoundedRect(ctx, bx + 1, by + 1, bw - 2, 14, 6);
       ctx.fill();
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = isLight ? '#0284c7' : '#38bdf8';
       ctx.font = 'bold 8px sans-serif';
       ctx.fillText(w.title.slice(0, Math.max(4, Math.floor(bw / 8))), bx + 6, by + 11);
 
-      drawWidgetContent(ctx, w, bx, by, bw, bh);
+      drawWidgetContent(ctx, w, bx, by, bw, bh, isLight);
     }
   }
 

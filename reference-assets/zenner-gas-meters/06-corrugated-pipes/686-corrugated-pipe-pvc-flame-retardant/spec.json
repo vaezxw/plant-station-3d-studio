@@ -1,0 +1,175 @@
+{
+  "id": "686",
+  "slug": "686-corrugated-pipe-pvc-flame-retardant",
+  "category": {
+    "id": "corrugated-pipes",
+    "name": "波纹管"
+  },
+  "name": "燃气用具连接用不锈钢波纹管（PVC阻燃）",
+  "sourceUrl": "https://www.zenner-metering.com/bowenguan12/686.html",
+  "pageFormat": "image-2025",
+  "overview": "传承工匠精神，以“真兰”品牌为依托，在制造领域自主生产、研发不锈钢波纹管及卡压式管件。公司自国外引进自动化智能设备及自动化生产配套设备，为客户提供燃气用具、不锈钢波纹管、燃气输送用不锈钢波纹管及管件等。",
+  "models": [
+    "DN10 (II型管)",
+    "DN13 (I型管)"
+  ],
+  "features": [
+    {
+      "title": "应用场景",
+      "detail": "适用于燃气灶具与燃气管道间的连接"
+    },
+    {
+      "title": "优异耐候性",
+      "detail": "抗压耐腐，柔韧性好，阻燃性优"
+    },
+    {
+      "title": "安装耐久",
+      "detail": "安装方便，使用寿命长"
+    },
+    {
+      "title": "质量承保",
+      "detail": "产品由中国太平洋保险（集团）股份有限公司承保"
+    },
+    {
+      "title": "产品材质·内管",
+      "detail": "SUS304不锈钢，U型密波工艺"
+    },
+    {
+      "title": "产品材质·包覆层",
+      "detail": "阻燃PVC"
+    },
+    {
+      "title": "产品材质·密封垫",
+      "detail": "加厚丁腈橡胶"
+    },
+    {
+      "title": "产品材质·接头",
+      "detail": "304不锈钢/铜"
+    }
+  ],
+  "technicalParameters": [
+    {
+      "tableTitle": "技术参数",
+      "headers": [
+        "参数项目",
+        "DN10 (II型管)",
+        "DN13 (I型管)"
+      ],
+      "rows": [
+        [
+          "公称通径",
+          "DN10",
+          "DN13"
+        ],
+        [
+          "适用介质",
+          "天然气、石油液化气、煤层气、沼气等",
+          "天然气、石油液化气、煤层气、沼气等"
+        ],
+        [
+          "波纹管壁厚 (mm)",
+          "0.2",
+          "0.25"
+        ],
+        [
+          "内孔径 (mm)",
+          "9.5",
+          "12.5"
+        ],
+        [
+          "外径 (mm)",
+          "16",
+          "17"
+        ],
+        [
+          "工作压力",
+          "PN≤0.01MPa",
+          "PN≤0.01MPa"
+        ],
+        [
+          "承受压力",
+          "PN≤0.6MPa",
+          "PN≤0.6MPa"
+        ],
+        [
+          "工作温度",
+          "-20℃~100℃",
+          "-20℃~100℃"
+        ]
+      ]
+    }
+  ],
+  "dimensions": {
+    "unit": "mm",
+    "legend": {
+      "note": "从技术参数图提取管径规格；示例产品图管身印字 RLB-ZL-CS-DN10×300-3000 (长度 300mm~3000mm)"
+    },
+    "tables": [
+      {
+        "tableTitle": "管径外形参数",
+        "headers": [
+          "规格",
+          "内孔径 (mm)",
+          "壁厚 (mm)",
+          "外径 (mm)"
+        ],
+        "rows": [
+          [
+            "DN10 (II型管)",
+            "9.5",
+            "0.2",
+            "16"
+          ],
+          [
+            "DN13 (I型管)",
+            "12.5",
+            "0.25",
+            "17"
+          ]
+        ]
+      }
+    ]
+  },
+  "modelingHints": {
+    "equipmentCategory": "corrugated-gas-hose-pvc",
+    "casingMaterial": "SUS304 U型密波不锈钢内管 + 亮黄色阻燃PVC波纹护套 + 两端不锈钢六角活接头",
+    "primaryColors": [
+      "#FACC15（阻燃亮黄外护套）",
+      "#CBD5E1（金属六角螺母接头）"
+    ],
+    "frontPanelFeatures": "柔性波纹软管，黄色PVC外皮印有黑色规格文字（RLB-ZL-CS-DN10×300-3000 / CJ/T 197），两端为不锈钢滚压袖套与六角内螺纹活接螺母",
+    "portConfig": {
+      "count": 2,
+      "orientation": "hose-two-ends",
+      "diameterMm": "16 / 17"
+    },
+    "overallDimensionsMm": {
+      "outerDiameter": "16 (DN10) / 17 (DN13)",
+      "innerDiameter": "9.5 (DN10) / 12.5 (DN13)",
+      "lengthNote": "成品软管常见 300~3000mm"
+    },
+    "estimatedBoundingBoxMeters": {
+      "width": 0.5,
+      "height": 0.03,
+      "depth": 0.5
+    }
+  },
+  "images": {
+    "product": [
+      "images/product-01.png"
+    ],
+    "features": [
+      "images/features-01.png",
+      "images/features-02.png"
+    ],
+    "params": [
+      "images/params-01.png",
+      "images/params-02.png"
+    ],
+    "dimensions": [],
+    "extra": []
+  },
+  "needsVisionTranscription": false,
+  "collectedAt": "2026-11-27T01:11:53.944Z",
+  "finalizedAt": "2026-11-27T01:16:15.753Z"
+}

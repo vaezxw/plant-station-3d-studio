@@ -9,8 +9,7 @@ import {
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import type { CardElementSchema, DashboardSceneBinding, SceneNode } from '../../domain/schema';
-import { resolveThemeById } from '../../domain/themes';
-import { useEditorStore } from '../../store/useEditorStore';
+import { useEditorStore, useEffectiveTheme } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { POINT_CATALOG, useTelemetryStore } from '../../store/useTelemetryStore';
 import { usePreviewOverride } from './PreviewOverrideContext';
@@ -70,14 +69,10 @@ export const EChartElement: FC<Props> = ({ element, sceneBinding }) => {
   const storePointHistory = useTelemetryStore((s) => s.pointHistory);
   const externalDefs = useTelemetryStore((s) => s.externalDefs);
   const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
-  const themeId = useEditorStore((s) => s.themeId);
-  const customThemes = useEditorStore((s) => s.customThemes);
+  const activeTheme = useEffectiveTheme();
   const previewOverride = usePreviewOverride();
 
-  const isLightTheme = useMemo(
-    () => resolveThemeById(themeId, customThemes).mode === 'light',
-    [themeId, customThemes],
-  );
+  const isLightTheme = activeTheme.mode === 'light';
 
   const valueMap = useMemo(
     () =>
@@ -126,12 +121,12 @@ export const EChartElement: FC<Props> = ({ element, sceneBinding }) => {
         ? ['#007aff', '#d97706', '#059669', '#7c3aed']
         : ['#38bdf8', '#f59e0b', '#34d399', '#a78bfa'];
 
-    const textMain = isLightTheme ? '#0f172a' : '#f8fafc';
-    const textMuted = isLightTheme ? '#475569' : '#94a3b8';
-    const textBar = isLightTheme ? '#334155' : '#cbd5e1';
-    const trackBg = isLightTheme ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.18)';
-    const splitColor = isLightTheme ? 'rgba(15,23,42,0.1)' : 'rgba(148,163,184,0.12)';
-    const axisLineColor = isLightTheme ? 'rgba(15,23,42,0.2)' : 'rgba(148,163,184,0.25)';
+    const textMain = isLightTheme ? '#0b1324' : '#f8fafc';
+    const textMuted = isLightTheme ? '#334155' : '#94a3b8';
+    const textBar = isLightTheme ? '#1e293b' : '#cbd5e1';
+    const trackBg = isLightTheme ? 'rgba(15,23,42,0.14)' : 'rgba(148,163,184,0.18)';
+    const splitColor = isLightTheme ? 'rgba(15,23,42,0.13)' : 'rgba(148,163,184,0.12)';
+    const axisLineColor = isLightTheme ? 'rgba(15,23,42,0.24)' : 'rgba(148,163,184,0.25)';
     const tipBg = isLightTheme ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.92)';
     const tipBorder = isLightTheme ? 'rgba(0,122,255,0.35)' : 'rgba(56,189,248,0.4)';
 
@@ -312,7 +307,7 @@ export const EChartElement: FC<Props> = ({ element, sceneBinding }) => {
             type: 'line',
             smooth: true,
             showSymbol: false,
-            lineStyle: { width: 2, color: c },
+            lineStyle: { width: 2.4, color: c },
             itemStyle: { color: c },
             areaStyle: element.props.areaFill
               ? {

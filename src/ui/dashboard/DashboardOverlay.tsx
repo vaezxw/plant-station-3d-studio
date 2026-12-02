@@ -1,8 +1,9 @@
-import { useMemo, type FC, type RefObject } from 'react';
+import { useMemo, useState, type FC, type RefObject } from 'react';
 import {
   Camera,
   Database,
   EyeOff,
+  Grid3x3,
   GripHorizontal,
   Layout,
   Lock,
@@ -24,8 +25,10 @@ import {
   type DashboardWidgetConfig,
 } from '../../domain/schema';
 import { useEditorStore } from '../../store/useEditorStore';
+import { confirmDialog, promptDialog, toast } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { useTelemetryStore } from '../../store/useTelemetryStore';
+import WatermarkOverlay from '../components/WatermarkOverlay';
 import DashboardInspector from './DashboardInspector';
 import DashboardLeftPanel from './DashboardLeftPanel';
 import { WidgetRenderer } from './widgets';
@@ -36,8 +39,14 @@ const DASHBOARD_TEMPLATES: { id: DashboardTemplateId; label: string }[] = [
   { id: 'minimal', label: '极简演示' },
 ];
 
+const GRID_COLS = 24;
+const GRID_ROW_HEIGHT = 34;
+const GRID_MARGIN = 10;
+const HELPER_GRID_COL_INDICES = Array.from({ length: GRID_COLS }, (_, idx) => idx);
+
 const DashboardOverlay: FC = () => {
   const { width, containerRef, mounted } = useContainerWidth({ initialWidth: 960 });
+  const [showHelperGrid, setShowHelperGrid] = useState(false);
 
   const project = useProjectStore((s) => s.project);
   const setDashboardTemplate = useProjectStore((s) => s.setDashboardTemplate);
@@ -91,6 +100,16 @@ const DashboardOverlay: FC = () => {
     [visibleWidgets],
   );
 
+  const { helperRowCount, maxWidgetBottomPx } = useMemo(() => {
+    const maxRow = visibleWidgets.reduce((acc, w) => Math.max(acc, w.y + w.h), 0);
+    const bottomPx =
+      maxRow > 0 ? maxRow * GRID_ROW_HEIGHT + Math.max(0, maxRow - 1) * GRID_MARGIN : 0;
+    return {
+      helperRowCount: Math.max(24, maxRow + 4),
+      maxWidgetBottomPx: bottomPx,
+    };
+  }, [visibleWidgets]);
+
   const handleLayoutChange = (nextLayout: RglLayout) => {
     if (!isEditing) return;
     const byId = new Map(nextLayout.map((item) => [item.i, item]));
@@ -107,14 +126,49 @@ const DashboardOverlay: FC = () => {
     if (changed) setDashboardWidgets(updated);
   };
 
-  const handleCaptureBookmark = () => {
-    const name = window.prompt('输入当前 3D 视角书签名称：', `巡检视角 ${project.bookmarks.length + 1}`);
+  const handleCaptureBookmark = async () => {
+    const defaultName = `巡检视角 ${project.bookmarks.length + 1}`;
+    const name = await promptDialog({
+      title: '记录当前 3D 视角书签',
+      message: '将当前 3D 视口角度保存为巡检书签，便于大屏演示一键切换。',
+      defaultValue: defaultName,
+      placeholder: '请输入视角书签名称',
+      confirmText: '保存书签',
+    });
     if (name === null) return;
-    window.dispatchEvent(new CustomEvent('studio:capture-bookmark', { detail: { name } }));
+    const trimmed = name.trim() || defaultName;
+    window.dispatchEvent(new CustomEvent('studio:capture-bookmark', { detail: { name: trimmed } }));
+    toast.success(`已保存视角书签「${trimmed}」`);
+  };
+
+  const handleSwitchTemplate = async (targetId: DashboardTemplateId, label: string) => {
+    if (targetId === tpl) return;
+    const confirmed = await confirmDialog({
+      title: '切换大屏布局模板',
+      message: `切换为「${label}」模板将覆盖当前画布的卡片排版布局，是否继续？`,
+      confirmText: '确认切换',
+    });
+    if (!confirmed) return;
+    setDashboardTemplate(targetId);
+    toast.info(`已切换至「${label}」布局模板`);
+  };
+
+  const handleResetTemplateLayout = async () => {
+    const currentLabel = DASHBOARD_TEMPLATES.find((item) => item.id === tpl)?.label ?? '当前';
+    const confirmed = await confirmDialog({
+      title: '恢复当前模板默认布局',
+      message: `确定将大屏卡片恢复为「${currentLabel}」模板默认布局吗？当前的自定义位置与卡片增删将被覆盖。`,
+      confirmText: '恢复默认',
+      danger: true,
+    });
+    if (!confirmed) return;
+    setDashboardWidgets(createWidgetsForTemplate(tpl));
+    toast.success(`已恢复「${currentLabel}」模板默认布局`);
   };
 
   return (
     <div className="absolute inset-0 z-10 pointer-events-none flex p-2.5 gap-2.5 overflow-hidden">
+      {mode === 'present' ? <WatermarkOverlay /> : null}
       {isEditing ? <DashboardLeftPanel /> : null}
 
       {/* 中区：顶部条 + 24 列透传自由网格 + 底部视角书签 */}
@@ -133,7 +187,7 @@ const DashboardOverlay: FC = () => {
               />
               <span className="text-sm font-bold tracking-wide text-text-primary">{project.name}</span>
               {project.stationCode ? (
-                <span className="text-[11px] px-1.5 py-0.5 rounded bg-accent/15 text-accent font-mono">
+                <span className="text-[11px] px-1.5 py-0.5 rounded bg-accent-soft text-accent font-mono">
                   {project.stationCode}
                 </span>
               ) : null}
@@ -154,10 +208,10 @@ const DashboardOverlay: FC = () => {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setDashboardTemplate(t.id)}
+                  onClick={() => void handleSwitchTemplate(t.id, t.label)}
                   className={`px-2 py-1 rounded-md text-xs transition ${
                     tpl === t.id
-                      ? 'bg-accent text-slate-950 font-semibold'
+                      ? 'bg-accent text-accent-fg font-semibold'
                       : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
                   }`}
                 >
@@ -188,7 +242,21 @@ const DashboardOverlay: FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setDashboardWidgets(createWidgetsForTemplate(tpl))}
+                onClick={() => setShowHelperGrid((v) => !v)}
+                aria-pressed={showHelperGrid}
+                className={`px-2 py-1 rounded-md text-xs flex items-center gap-1 transition ${
+                  showHelperGrid
+                    ? 'bg-accent-soft text-accent border border-border-strong font-medium'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
+                }`}
+                title="显示或隐藏 24 列大屏对齐辅助网格线"
+              >
+                <Grid3x3 className="w-3.5 h-3.5" />
+                <span>辅助网格</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleResetTemplateLayout()}
                 title="恢复当前模板默认布局"
                 className="p-1 rounded text-text-muted hover:text-text-primary hover:bg-bg-hover"
               >
@@ -248,16 +316,79 @@ const DashboardOverlay: FC = () => {
           }}
           className="flex-1 min-h-0 relative overflow-y-auto overflow-x-hidden"
         >
+          {/* 24 列对齐辅助参考线覆盖层（完全透传鼠标事件至底层 3D 画布） */}
+          {isEditing && showHelperGrid && mounted ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute top-0 left-0 z-0 overflow-hidden"
+              style={{
+                width: `${width}px`,
+                minHeight: '100%',
+                height: maxWidgetBottomPx > 0 ? `${maxWidgetBottomPx}px` : '100%',
+              }}
+            >
+              {/* 24 列纵向列道（精确匹配 cols: 24, marginX: 10） */}
+              <div
+                className="absolute inset-0 grid"
+                style={{
+                  gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0, 1fr))`,
+                  columnGap: `${GRID_MARGIN}px`,
+                }}
+              >
+                {HELPER_GRID_COL_INDICES.map((colIdx) => {
+                  const isMajorLeft = colIdx % 6 === 0;
+                  const isMajorRight = (colIdx + 1) % 6 === 0;
+                  return (
+                    <div
+                      key={colIdx}
+                      className="h-full rounded-[3px] border-x border-dashed"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        borderLeftColor: isMajorLeft ? 'var(--border-strong)' : 'var(--border-subtle)',
+                        borderRightColor: isMajorRight ? 'var(--border-strong)' : 'var(--border-subtle)',
+                      }}
+                    >
+                      {colIdx === 0 || colIdx === 6 || colIdx === 12 || colIdx === 18 || colIdx === 23 ? (
+                        <span className="block text-[9px] font-mono text-text-muted/70 text-center pt-0.5 leading-none">
+                          {colIdx + 1}
+                        </span>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 水平行基准线（精确匹配 rowHeight: 34, marginY: 10） */}
+              <div
+                className="absolute top-0 left-0 right-0 grid"
+                style={{
+                  gridAutoRows: `${GRID_ROW_HEIGHT}px`,
+                  rowGap: `${GRID_MARGIN}px`,
+                }}
+              >
+                {Array.from({ length: helperRowCount }, (_, rowIdx) => (
+                  <div
+                    key={rowIdx}
+                    className="w-full border-y border-dashed"
+                    style={{
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {mounted && visibleWidgets.length > 0 ? (
             <GridLayout
-              className="dashboard-rgl"
+              className="dashboard-rgl relative z-[1]"
               width={width}
               layout={rglLayout}
               compactor={noCompactor}
               gridConfig={{
-                cols: 24,
-                rowHeight: 34,
-                margin: [10, 10],
+                cols: GRID_COLS,
+                rowHeight: GRID_ROW_HEIGHT,
+                margin: [GRID_MARGIN, GRID_MARGIN],
                 containerPadding: [0, 0],
               }}
               dragConfig={{
@@ -303,7 +434,7 @@ const DashboardOverlay: FC = () => {
                     {w.showHeader !== false || isEditing ? (
                       <div
                         className={`h-7 px-2.5 border-b border-border-subtle flex items-center justify-between shrink-0 ${
-                          isEditing ? 'rgl-drag-handle cursor-grab active:cursor-grabbing bg-bg-elevated/60' : ''
+                          isEditing ? 'rgl-drag-handle cursor-grab active:cursor-grabbing bg-bg-elevated' : ''
                         }`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
@@ -336,7 +467,7 @@ const DashboardOverlay: FC = () => {
               })}
             </GridLayout>
           ) : isEditing ? (
-            <div className="pointer-events-none h-full flex items-center justify-center">
+            <div className="pointer-events-none relative z-[1] h-full flex items-center justify-center">
               <div className="studio-glass px-4 py-2 rounded-full text-xs text-text-muted border border-border-subtle">
                 从左侧「物料」或「模板」库添加大屏卡片
               </div>
@@ -381,8 +512,8 @@ const DashboardOverlay: FC = () => {
             {isEditing ? (
               <button
                 type="button"
-                onClick={handleCaptureBookmark}
-                className="ml-1 px-2.5 py-0.5 rounded-full bg-accent-soft border border-border-strong text-xs text-accent flex items-center gap-1 hover:bg-accent hover:text-slate-950 transition shrink-0"
+                onClick={() => void handleCaptureBookmark()}
+                className="ml-1 px-2.5 py-0.5 rounded-full bg-accent-soft border border-border-strong text-xs text-accent flex items-center gap-1 hover:bg-accent hover:text-accent-fg transition shrink-0"
                 title="将当前 3D 视口角度保存为巡检书签"
               >
                 <Plus className="w-3 h-3" /> 记录当前视角

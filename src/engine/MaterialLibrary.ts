@@ -997,6 +997,230 @@ export function enhanceIndustrialMaterials(
         m.map = getNameplateTexture();
         m.needsUpdate = true;
       }
+
+      if (m.map) {
+        m.map.anisotropy = 16;
+        m.map.minFilter = THREE.LinearMipmapLinearFilter;
+        m.map.magFilter = THREE.LinearFilter;
+        m.map.needsUpdate = true;
+      }
     }
   });
+}
+
+const PROTECTED_PAINT_MAT_NAMES = new Set([
+  'mat:glass',
+  'mat:zennerGlass',
+  'mat:dial',
+  'mat:screen',
+  'mat:meterCounter',
+  'mat:nameplate',
+  'mat:hazardStripe',
+  'mat:hxPlates',
+  'mat:concretePlinth',
+  'mat:floorSlab',
+  'mat:perforatedMetal',
+  'mat:diamondPlate',
+  'mat:darkSteel',
+  'mat:weldSeam',
+  'mat:brass',
+  'mat:zennerDarkRubber',
+  'mat:zennerCableWhite',
+  'mat:zennerVentGrey',
+  'mat:lampGreen',
+  'mat:lampAmber',
+  'mat:lampRed',
+  'mat:zennerAccentRed',
+  'mat:zennerAccentGreen',
+  'mat:zennerAccentPurple',
+  'mat:zennerAccentTeal',
+]);
+
+const COATED_SHELL_MAT_NAMES = new Set([
+  'mat:steelSlate',
+  'mat:castAluminum',
+  'mat:castIron',
+  'mat:zennerAbsWhite',
+  'mat:zennerOrange',
+  'mat:zennerYellow',
+  'mat:zennerCapBlue',
+  'mat:zennerBeige',
+  'mat:zennerGreyWhite',
+]);
+
+const BARE_METAL_MAT_NAMES = new Set([
+  'mat:stainless',
+  'mat:castAluminum',
+  'mat:castIron',
+  'mat:steelSlate',
+]);
+
+const CUSTOM_PROTECTED_RE =
+  /glass|window|lens|screen|dial|gauge|nameplate|label|decal|rubber|gasket|seal|concrete|plinth|floor|ground|lamp|led|hazard/i;
+
+const CUSTOM_SHELL_HINT_RE =
+  /paint|casing|shell|body|housing|cover|frame|cabinet|enclosure|hull|tank|coat|valve|skid/i;
+
+const SHELL_PAINT_COVERAGE_THRESHOLD = 0.15;
+
+type PaintCandidate = {
+  mesh: THREE.Mesh;
+  slotIndex: number;
+  isArraySlot: boolean;
+  material: THREE.Material & { color: THREE.Color };
+  volume: number;
+  hasMap: boolean;
+};
+
+function hasWritableColor(mat: THREE.Material): mat is THREE.Material & { color: THREE.Color } {
+  return (
+    'color' in mat &&
+    (mat as { color?: unknown }).color instanceof THREE.Color
+  );
+}
+
+function isProtectedPaintCandidate(mesh: THREE.Mesh, mat: THREE.Material): boolean {
+  if (Boolean(mesh.userData?.zennerPrintedPanel) || mesh.name === 'dial-face') return true;
+  if (mat.transparent || mat.opacity < 0.99) return true;
+  if (mat.name.startsWith('mat:zennerTex') || PROTECTED_PAINT_MAT_NAMES.has(mat.name)) return true;
+  if (mat instanceof THREE.MeshStandardMaterial) {
+    if (mat.emissiveMap) return true;
+    const emissiveSum = mat.emissive.r + mat.emissive.g + mat.emissive.b;
+    if (emissiveSum > 0.05 && mat.emissiveIntensity > 0.05) return true;
+  }
+  return false;
+}
+
+function isStudioExplicitPaint(name: string): boolean {
+  return name.startsWith('mat:paint') || name === 'mat:industrialBlue' || name === 'mat:zennerPanelBlue';
+}
+
+function getMeshWorldBoxVolume(mesh: THREE.Mesh, box: THREE.Box3, size: THREE.Vector3): number {
+  const geo = mesh.geometry;
+  if (!geo) return 0;
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  if (!geo.boundingBox) return 0;
+  box.copy(geo.boundingBox).applyMatrix4(mesh.matrixWorld);
+  box.getSize(size);
+  return Math.max(size.x * size.y * size.z, 1e-6);
+}
+
+function selectPaintCandidates(candidates: PaintCandidate[]): PaintCandidate[] {
+  if (candidates.length === 0) return [];
+
+  const hasStudioNames = candidates.some((c) => c.material.name.startsWith('mat:'));
+  if (hasStudioNames) {
+    const studioUntextured = candidates.filter((c) => !c.hasMap);
+    const pool = studioUntextured.length > 0 ? studioUntextured : candidates;
+    let tier1Vol = 0;
+    let tier2Vol = 0;
+    let totalVol = 0;
+    for (const c of pool) {
+      totalVol += c.volume;
+      if (isStudioExplicitPaint(c.material.name)) tier1Vol += c.volume;
+      else if (COATED_SHELL_MAT_NAMES.has(c.material.name)) tier2Vol += c.volume;
+    }
+    if (totalVol <= 0) return pool;
+    if (tier1Vol / totalVol >= SHELL_PAINT_COVERAGE_THRESHOLD) {
+      return pool.filter((c) => isStudioExplicitPaint(c.material.name));
+    }
+    if ((tier1Vol + tier2Vol) / totalVol >= SHELL_PAINT_COVERAGE_THRESHOLD) {
+      return pool.filter(
+        (c) => isStudioExplicitPaint(c.material.name) || COATED_SHELL_MAT_NAMES.has(c.material.name),
+      );
+    }
+    return pool;
+  }
+
+  // 非 mat:* 命名体系（如 TURBOJET、外部/自定义 GLB、或无名程序化几何）
+  const untextured = candidates.filter((c) => !c.hasMap && !CUSTOM_PROTECTED_RE.test(c.material.name));
+  if (untextured.length > 0) {
+    const hinted = untextured.filter((c) => CUSTOM_SHELL_HINT_RE.test(c.material.name));
+    const hintedVol = hinted.reduce((acc, c) => acc + c.volume, 0);
+    const totalVol = untextured.reduce((acc, c) => acc + c.volume, 0);
+    if (hinted.length > 0 && totalVol > 0 && hintedVol / totalVol >= SHELL_PAINT_COVERAGE_THRESHOLD) {
+      return hinted;
+    }
+    return untextured;
+  }
+
+  // 若所有非透明/非自发光材质均带贴图（例如全烘焙贴图自定义 GLB），退化为按命名排除非壳体后染色
+  const texturedShell = candidates.filter((c) => !CUSTOM_PROTECTED_RE.test(c.material.name));
+  return texturedShell.length > 0 ? texturedShell : candidates;
+}
+
+/**
+ * 为实例化后的 3D 设备对象应用主壳体涂装颜色，同时自动避开透明玻璃、印刷标牌、仪表盘、显示屏与灯珠等特殊材质。
+ */
+export function applyPaintColorToObject(root: THREE.Object3D, colorHex: string): void {
+  const trimmed = colorHex.trim();
+  if (!trimmed) return;
+
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const size = new THREE.Vector3();
+  const candidates: PaintCandidate[] = [];
+
+  root.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const isArraySlot = Array.isArray(child.material);
+    const matList = isArraySlot ? child.material : [child.material];
+    if (matList.length === 0) return;
+
+    const slotVol = getMeshWorldBoxVolume(child, box, size) / matList.length;
+    for (let i = 0; i < matList.length; i++) {
+      const m = matList[i];
+      if (!m || !hasWritableColor(m) || isProtectedPaintCandidate(child, m)) continue;
+      const hasMap = m instanceof THREE.MeshStandardMaterial ? Boolean(m.map) : Boolean((m as { map?: unknown }).map);
+      candidates.push({
+        mesh: child,
+        slotIndex: i,
+        isArraySlot,
+        material: m,
+        volume: slotVol,
+        hasMap,
+      });
+    }
+  });
+
+  const targets = selectPaintCandidates(candidates);
+  if (targets.length === 0) return;
+
+  const targetColor = new THREE.Color(trimmed);
+  const hsl = { h: 0, s: 0, l: 0 };
+  targetColor.getHSL(hsl);
+  const isMetallicSilver = hsl.l >= 0.68 && hsl.s <= 0.32;
+
+  const clonedBySource = new Map<THREE.Material, THREE.Material>();
+
+  for (const target of targets) {
+    let paintedMat = clonedBySource.get(target.material);
+    if (!paintedMat) {
+      const cloned = target.material.clone() as THREE.Material & { color: THREE.Color };
+      cloned.color.copy(targetColor);
+
+      if (cloned instanceof THREE.MeshStandardMaterial && BARE_METAL_MAT_NAMES.has(cloned.name)) {
+        if (isMetallicSilver) {
+          cloned.metalness = Math.min(Math.max(cloned.metalness, 0.72), 0.82);
+          cloned.roughness = Math.max(cloned.roughness, 0.28);
+        } else {
+          cloned.metalness = Math.min(cloned.metalness, 0.42);
+          cloned.roughness = Math.max(cloned.roughness, 0.3);
+          cloned.roughnessMap = null;
+          cloned.envMapIntensity = Math.min(cloned.envMapIntensity ?? 1.2, 1.15);
+        }
+      }
+      cloned.needsUpdate = true;
+      clonedBySource.set(target.material, cloned);
+      paintedMat = cloned;
+    }
+
+    if (target.isArraySlot) {
+      const arr = [...(target.mesh.material as THREE.Material[])];
+      arr[target.slotIndex] = paintedMat;
+      target.mesh.material = arr;
+    } else {
+      target.mesh.material = paintedMat;
+    }
+  }
 }

@@ -1,0 +1,189 @@
+{
+  "id": "610",
+  "slug": "610-jt-zl-combustible-gas-detector",
+  "category": {
+    "id": "gas-detectors",
+    "name": "气体探测器"
+  },
+  "name": "JT-ZL型家用可燃气体探测器",
+  "sourceUrl": "https://www.zenner-metering.com/list_155/610.html",
+  "pageFormat": "image-2025",
+  "overview": "家用燃气报警器是一款检测燃气泄漏的报警器，当环境燃气浓度达到报警设定值时，报警器将发出声光报警信号，将报警信号输出给联动设备，同时告知燃气公司及用户，便于及时维护检修。",
+  "models": [
+    "JT-ZL"
+  ],
+  "features": [
+    {
+      "title": "响应快",
+      "detail": "当天然气浓度达到报警阈值，立刻发出高分贝声光报警信号"
+    },
+    {
+      "title": "功耗低",
+      "detail": "低功耗设计，待机功率低，更为节能"
+    },
+    {
+      "title": "灵敏度高",
+      "detail": "内置高精度传感器，实时监测天然气浓度"
+    },
+    {
+      "title": "安全耐用",
+      "detail": "采用ABS阻燃材质，迷宫防尘结构设计，更加安全耐用"
+    },
+    {
+      "title": "表警联动",
+      "detail": "通过蓝牙、LoRa、星闪无线通信或有线连接的方式，与燃气表联动"
+    },
+    {
+      "title": "远程监测",
+      "detail": "通过NB-IoT连接平台系统，实现远程报警"
+    }
+  ],
+  "technicalParameters": [
+    {
+      "tableTitle": "技术参数",
+      "headers": [
+        "参数项目",
+        "指标值"
+      ],
+      "rows": [
+        [
+          "额定电压",
+          "AC 220V±15%"
+        ],
+        [
+          "检测气体",
+          "甲烷"
+        ],
+        [
+          "报警值",
+          "10%LEL"
+        ],
+        [
+          "传感器类型",
+          "半导体式"
+        ],
+        [
+          "外形尺寸",
+          "86mm×86mm×32mm"
+        ],
+        [
+          "报警音量",
+          "≥70dB"
+        ],
+        [
+          "执行标准",
+          "GB15322.2.2019"
+        ],
+        [
+          "工作环境",
+          "温度:-10℃~55℃ 湿度:≤93%RH"
+        ],
+        [
+          "量程",
+          "0~20%LEL"
+        ],
+        [
+          "报警方式",
+          "声光报警"
+        ],
+        [
+          "采样方式",
+          "自然扩散"
+        ],
+        [
+          "功耗",
+          "静态功耗<0.3W 动态功耗<0.9W"
+        ],
+        [
+          "防护等级",
+          "IP30"
+        ],
+        [
+          "安装方式",
+          "壁挂式"
+        ],
+        [
+          "重量",
+          "150g"
+        ],
+        [
+          "预热时间",
+          "3分钟"
+        ]
+      ]
+    }
+  ],
+  "dimensions": {
+    "unit": "mm",
+    "legend": {
+      "note": "参数表直接标明整机三维尺寸 86mm×86mm×32mm；dimensions-01.png 为表警联动系统解决方案拓扑图"
+    },
+    "tables": [
+      {
+        "tableTitle": "外形与安装规格",
+        "headers": [
+          "尺寸/安装项",
+          "规格值"
+        ],
+        "rows": [
+          [
+            "长 × 宽 × 厚 (mm)",
+            "86 × 86 × 32"
+          ],
+          [
+            "重量 (g)",
+            "150"
+          ],
+          [
+            "安装方式",
+            "壁挂式"
+          ]
+        ]
+      }
+    ]
+  },
+  "modelingHints": {
+    "equipmentCategory": "wall-mounted-combustible-gas-detector",
+    "casingMaterial": "阻燃ABS工程塑料（圆角方形盒体，正面环形点阵透气孔+侧边百叶散热孔）",
+    "primaryColors": [
+      "#F8FAFC（上半部纯白面板）",
+      "#1D4ED8（下半部波浪拼接亮蓝面板）"
+    ],
+    "frontPanelFeatures": "86盒尺度的圆角方体：顶部居中带ZENNER白标凹台，中央为环形进气开槽，蓝白波浪分界下方左侧排列3颗指示灯（报警红/故障黄/工作绿，标注状态/失效/通讯），右侧为方形“自检”按键",
+    "portConfig": {
+      "count": 0,
+      "orientation": "wall-mounted-backplate",
+      "note": "壁挂安装+电源线/无线联动"
+    },
+    "overallDimensionsMm": {
+      "width": 86,
+      "height": 86,
+      "depth": 32
+    },
+    "estimatedBoundingBoxMeters": {
+      "width": 0.086,
+      "height": 0.086,
+      "depth": 0.032
+    }
+  },
+  "images": {
+    "product": [
+      "images/product-01.jpg",
+      "images/product-02.jpg",
+      "images/product-03.jpg"
+    ],
+    "features": [
+      "images/features-01.png"
+    ],
+    "params": [
+      "images/params-01.png"
+    ],
+    "dimensions": [
+      "images/dimensions-01.png"
+    ],
+    "extra": []
+  },
+  "needsVisionTranscription": false,
+  "collectedAt": "2026-11-27T01:11:52.960Z",
+  "finalizedAt": "2026-11-27T01:16:15.751Z"
+}

@@ -13,6 +13,8 @@ import type {
   PermissionCode,
   RoleId,
 } from '../domain/authSchema';
+import { useProjectStore } from './useProjectStore';
+import { useRbacStore } from './useRbacStore';
 
 type AuthState = {
   session: AuthSession | null;
@@ -25,17 +27,27 @@ type AuthState = {
   login: (params: LoginParams) => Promise<AuthSession>;
   loginAsRole: (roleId: RoleId) => Promise<AuthSession>;
   loginBySsoToken: (ssoToken: string) => Promise<AuthSession>;
+  refreshProfile: () => Promise<void>;
   logout: () => Promise<void>;
   updateSettings: (patch: Partial<AuthEndpointSettings>) => void;
   syncRolePermissions: (roleId: string, permissions: PermissionCode[]) => void;
   clearError: () => void;
 };
 
-const initialSession = typeof window !== 'undefined' ? loadStoredSession() : null;
+const initialSettings = typeof window !== 'undefined' ? loadAuthSettings() : { authMode: 'remote-api' as const, apiBaseUrl: '/api/auth' };
+const rawStoredSession = typeof window !== 'undefined' ? loadStoredSession() : null;
+// 若当前为远程模式但本地还留有旧模拟令牌，清理后引导重新走真 JWT 登录
+const initialSession =
+  rawStoredSession && !(initialSettings.authMode === 'remote-api' && rawStoredSession.authMode === 'local-mock')
+    ? rawStoredSession
+    : null;
+if (typeof window !== 'undefined' && rawStoredSession && !initialSession) {
+  persistSession(null);
+}
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   session: initialSession,
-  settings: typeof window !== 'undefined' ? loadAuthSettings() : { authMode: 'local-mock', apiBaseUrl: '' },
+  settings: initialSettings,
   loading: false,
   error: null,
 
@@ -54,12 +66,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   login: async (params) => {
+    const prevUserId = get().session?.user.id ?? null;
     set({ loading: true, error: null });
     try {
       const adapter = getAuthAdapter(get().settings);
       const session = await adapter.login(params);
       persistSession(session);
       set({ session, loading: false, error: null });
+      void useRbacStore.getState().hydrateFromBackend();
+      if (prevUserId !== session.user.id) {
+        useProjectStore.getState().resetActiveProjectForAccount(session.user.id);
+      }
+      void useProjectStore.getState().refreshLibrary();
       return session;
     } catch (err) {
       const msg = err instanceof Error ? err.message : '登录失败';
@@ -69,12 +87,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   loginAsRole: async (roleId) => {
+    const prevUserId = get().session?.user.id ?? null;
     set({ loading: true, error: null });
     try {
       const adapter = getAuthAdapter(get().settings);
       const session = await adapter.loginAsRole(roleId);
       persistSession(session);
       set({ session, loading: false, error: null });
+      if (prevUserId !== session.user.id) {
+        useProjectStore.getState().resetActiveProjectForAccount(session.user.id);
+      }
+      void useProjectStore.getState().refreshLibrary();
       return session;
     } catch (err) {
       const msg = err instanceof Error ? err.message : '快捷登录失败';
@@ -84,12 +107,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   loginBySsoToken: async (ssoToken) => {
+    const prevUserId = get().session?.user.id ?? null;
     set({ loading: true, error: null });
     try {
       const adapter = getAuthAdapter(get().settings);
       const session = await adapter.exchangeSsoToken(ssoToken);
       persistSession(session);
       set({ session, loading: false, error: null });
+      void useRbacStore.getState().hydrateFromBackend();
+      if (prevUserId !== session.user.id) {
+        useProjectStore.getState().resetActiveProjectForAccount(session.user.id);
+      }
+      void useProjectStore.getState().refreshLibrary();
       return session;
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'SSO 免登失败';
@@ -98,11 +127,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
+  refreshProfile: async () => {
+    const cur = get().session;
+    if (!cur?.token) return;
+    try {
+      const adapter = getAuthAdapter(get().settings);
+      const user = await adapter.fetchCurrentProfile(cur.token);
+      const nextSession: AuthSession = { ...cur, user };
+      persistSession(nextSession);
+      set({ session: nextSession });
+      if (user.id !== cur.user.id) {
+        useProjectStore.getState().resetActiveProjectForAccount(user.id);
+        void useProjectStore.getState().refreshLibrary();
+      }
+    } catch {
+      // keep existing session if offline or transient error
+    }
+  },
+
   logout: async () => {
     const token = get().session?.token;
     const adapter = getAuthAdapter(get().settings);
     await adapter.logout(token);
     set({ session: null, error: null });
+    useProjectStore.getState().resetActiveProjectForAccount(null);
+    void useProjectStore.getState().refreshLibrary();
   },
 
   updateSettings: (patch) => {

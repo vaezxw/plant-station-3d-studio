@@ -10,6 +10,7 @@ import type {
   PublishedSceneRecord,
   PublishedSceneSummary,
 } from '../domain/schema';
+import { getEffectiveTheme } from './useEditorStore';
 import { useProjectStore } from './useProjectStore';
 
 type PublishState = {
@@ -62,16 +63,24 @@ export const usePublishStore = create<PublishState>((set, get) => ({
     try {
       const adapter = getPublishAdapter(get().settings);
       const projStore = useProjectStore.getState();
+      const activeTheme = getEffectiveTheme();
+      const schemaWithTheme = {
+        ...projStore.project,
+        themeId: activeTheme.id,
+        customTheme: activeTheme.isCustom ? activeTheme : undefined,
+      };
       const record = await adapter.publishScene({
         ...input,
         sceneId: input.sceneId || projStore.project.publishedSceneId,
-        schema: projStore.project,
+        schema: schemaWithTheme,
       });
 
       projStore.updateProjectMeta({
         name: record.title,
         publishedSceneId: record.sceneId,
         stationCode: record.stationCode,
+        themeId: schemaWithTheme.themeId,
+        customTheme: schemaWithTheme.customTheme,
       });
 
       const list = await adapter.listPublishedScenes();

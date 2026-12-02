@@ -27,6 +27,7 @@ import { useCardTemplateStore, BUILTIN_CARD_TEMPLATES } from '../../store/useCar
 import { useEditorStore } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { POINT_CATALOG, useTelemetryStore } from '../../store/useTelemetryStore';
+import { GlassSelect } from '../components/GlassSelect';
 
 const SWATCHES = ['#1555b0', '#b8c4d0', '#2b3340', '#0e7490', '#1d4ed8', '#475569', '#b45309'];
 const FLOW_SWATCHES = ['#38bdf8', '#67e8f9', '#34d399', '#fbbf24', '#f87171'];
@@ -156,7 +157,9 @@ const PipeFlowConfigurator: FC<{
               type="button"
               onClick={() => onChange({ color: hex }, true)}
               className={`w-4 h-4 rounded-full border transition ${
-                flow.color === hex ? 'border-white scale-110' : 'border-white/20'
+                flow.color === hex
+                  ? 'border-text-primary ring-2 ring-accent/50 scale-110'
+                  : 'border-border-subtle'
               }`}
               style={{ background: hex }}
             />
@@ -173,18 +176,18 @@ const PipeFlowConfigurator: FC<{
             </span>
           ) : null}
         </div>
-        <select
+        <GlassSelect
+          size="sm"
           value={flow.bindPointId ?? ''}
-          onChange={(e) => onChange({ bindPointId: e.target.value || undefined }, true)}
-          className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-xs text-text-primary focus:outline-none focus:border-border-strong"
-        >
-          <option value="">恒定流动（不绑定测点）</option>
-          {POINT_CATALOG.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.tag} · {p.name}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => onChange({ bindPointId: v || undefined }, true)}
+          options={[
+            { value: '', label: '恒定流动（不绑定测点）' },
+            ...POINT_CATALOG.map((p) => ({
+              value: p.id,
+              label: `${p.tag} · ${p.name}`,
+            })),
+          ]}
+        />
         {flow.bindPointId && boundDef ? (
           <div className="text-[10px] font-mono text-text-muted">
             当前值：{boundPv?.value ?? '--'} {boundDef.unit}（流量 &gt; 0 自动加速，为 0 自动停流）
@@ -295,7 +298,10 @@ const InspectorPanel: FC = () => {
     node?.kind === 'PIPE' || node?.kind === 'PIPE_ELBOW' || node?.kind === 'SIGHT_GLASS';
 
   return (
-    <aside className="w-64 xl:w-72 shrink-0 h-full border-l border-border-subtle bg-bg-panel flex flex-col z-10 select-none">
+    <aside
+      data-studio-panel="right"
+      className="absolute right-2.5 top-2.5 bottom-2.5 w-64 xl:w-72 z-20 studio-glass rounded-xl border border-border-subtle flex flex-col overflow-hidden shadow-2xl select-none"
+    >
       <div className="h-10 px-3 border-b border-border-subtle flex items-center justify-between shrink-0">
         <span className="text-xs font-semibold text-text-primary">属性检查器</span>
         <button
@@ -324,36 +330,32 @@ const InspectorPanel: FC = () => {
             <div className="text-[11px] font-semibold text-accent uppercase tracking-wider">
               管路材质与口径
             </div>
-            <label className="block space-y-1">
-              <span className="text-[11px] text-text-muted">介质类型</span>
-              <select
+            <div className="space-y-1">
+              <span className="block text-[11px] text-text-muted">介质类型</span>
+              <GlassSelect<PipeEdge['medium']>
+                size="sm"
                 value={pipe.medium}
-                onChange={(e) =>
-                  updatePipe(pipe.id, { medium: e.target.value as PipeEdge['medium'] }, true)
-                }
-                className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary focus:outline-none focus:border-border-strong"
-              >
-                <option value="gas">工艺/燃气 (304 拉丝不锈钢管)</option>
-                <option value="water">冷却/工艺水 (工业钴蓝管)</option>
-                <option value="air">仪控空气 (镀锌金属管)</option>
-              </select>
-            </label>
-            <label className="block space-y-1">
-              <span className="text-[11px] text-text-muted">公称通径 (DN)</span>
-              <select
-                value={pipe.diameterMm}
-                onChange={(e) =>
-                  updatePipe(pipe.id, { diameterMm: Number(e.target.value) }, true)
-                }
-                className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle font-mono text-text-primary focus:outline-none focus:border-border-strong"
-              >
-                {[50, 80, 100, 125, 150, 200, 250].map((dn) => (
-                  <option key={dn} value={dn}>
-                    DN{dn}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(v) => updatePipe(pipe.id, { medium: v }, true)}
+                options={[
+                  { value: 'gas', label: '工艺/燃气 (304 拉丝不锈钢管)' },
+                  { value: 'hose', label: '真兰波纹软管 (黄色阻燃波纹管)' },
+                  { value: 'water', label: '冷却/工艺水 (工业钴蓝管)' },
+                  { value: 'air', label: '仪控空气 (镀锌金属管)' },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="block text-[11px] text-text-muted">公称通径 (DN)</span>
+              <GlassSelect
+                size="sm"
+                value={String(pipe.diameterMm)}
+                onChange={(v) => updatePipe(pipe.id, { diameterMm: Number(v) }, true)}
+                options={[25, 32, 50, 80, 100, 125, 150, 200, 250].map((dn) => ({
+                  value: String(dn),
+                  label: `DN${dn}`,
+                }))}
+              />
+            </div>
           </div>
 
           <PipeFlowConfigurator
@@ -405,12 +407,12 @@ const InspectorPanel: FC = () => {
               </button>
             </div>
 
-            <label className="block space-y-1">
-              <span className="text-[11px] text-text-muted">地坪表面材质</span>
-              <select
+            <div className="space-y-1">
+              <span className="block text-[11px] text-text-muted">地坪表面材质</span>
+              <GlassSelect<GroundStyle>
+                size="sm"
                 value={ground.style}
-                onChange={(e) => {
-                  const style = e.target.value as GroundStyle;
+                onChange={(style) => {
                   updateGroundConfig(
                     {
                       style,
@@ -427,15 +429,13 @@ const InspectorPanel: FC = () => {
                     true,
                   );
                 }}
-                className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary focus:outline-none focus:border-border-strong"
-              >
-                {GROUND_STYLE_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={GROUND_STYLE_OPTIONS.map((opt) => ({
+                  value: opt.id,
+                  label: opt.label,
+                  hint: opt.desc,
+                }))}
+              />
+            </div>
 
             <div className="grid grid-cols-2 gap-1.5">
               <button
@@ -633,19 +633,16 @@ const InspectorPanel: FC = () => {
                 <div className="text-[11px] font-semibold text-accent">
                   地坪 / 基座材质配置
                 </div>
-                <select
+                <GlassSelect<GroundStyle>
+                  size="sm"
                   value={node.floorStyle ?? 'weathered-concrete'}
-                  onChange={(e) =>
-                    updateNode(node.id, { floorStyle: e.target.value as GroundStyle }, true)
-                  }
-                  className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary focus:outline-none focus:border-border-strong"
-                >
-                  {GROUND_STYLE_OPTIONS.filter((o) => o.id !== 'grid-only').map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => updateNode(node.id, { floorStyle: v }, true)}
+                  options={GROUND_STYLE_OPTIONS.filter((o) => o.id !== 'grid-only').map((opt) => ({
+                    value: opt.id,
+                    label: opt.label,
+                    hint: opt.desc,
+                  }))}
+                />
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] text-text-muted">
@@ -776,7 +773,9 @@ const InspectorPanel: FC = () => {
                   type="button"
                   onClick={() => updateNode(node.id, { color: hex }, true)}
                   className={`w-5 h-5 rounded-full border transition ${
-                    node.color === hex ? 'border-white scale-110' : 'border-white/20'
+                    node.color === hex
+                      ? 'border-text-primary ring-2 ring-accent/50 scale-110'
+                      : 'border-border-subtle'
                   }`}
                   style={{ background: hex }}
                 />
@@ -789,25 +788,26 @@ const InspectorPanel: FC = () => {
             <div className="text-[11px] font-semibold text-accent uppercase tracking-wider">
               监视测点绑定
             </div>
-            <select
+            <GlassSelect
+              size="sm"
               value=""
-              onChange={(e) => {
-                const pid = e.target.value;
+              placeholder={
+                allAvailablePoints.every((p) => node.pointIds.includes(p.id))
+                  ? '所有可用测点已绑定'
+                  : '+ 添加关联测点...'
+              }
+              disabled={allAvailablePoints.every((p) => node.pointIds.includes(p.id))}
+              onChange={(pid) => {
                 if (!pid || node.pointIds.includes(pid)) return;
                 updateNode(node.id, { pointIds: [...node.pointIds, pid] }, true);
               }}
-              className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-xs text-text-secondary focus:outline-none focus:border-border-strong"
-            >
-              <option value="">+ 添加关联测点...</option>
-              {allAvailablePoints
+              options={allAvailablePoints
                 .filter((p) => !node.pointIds.includes(p.id))
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.source === 'scada' ? '[SCADA] ' : p.source === 'external' ? '[外部] ' : `${p.tag} · `}
-                    {p.name}
-                  </option>
-                ))}
-            </select>
+                .map((p) => ({
+                  value: p.id,
+                  label: `${p.source === 'scada' ? '[SCADA] ' : p.source === 'external' ? '[外部] ' : `${p.tag} · `}${p.name}`,
+                }))}
+            />
 
             {node.pointIds.length > 0 ? (
               <div className="space-y-1">
@@ -923,23 +923,21 @@ const InspectorPanel: FC = () => {
               ))}
             </div>
 
-            <label className="block space-y-1 pt-2 border-t border-border-subtle/50">
-              <span className="text-[11px] text-text-muted">大屏联动专属卡片模板</span>
-              <select
+            <div className="space-y-1 pt-2 border-t border-border-subtle/50">
+              <span className="block text-[11px] text-text-muted">大屏联动专属卡片模板</span>
+              <GlassSelect
+                size="sm"
                 value={node.detailTemplateId ?? ''}
-                onChange={(e) =>
-                  updateNode(node.id, { detailTemplateId: e.target.value || undefined }, true)
-                }
-                className="w-full h-7 px-2 rounded bg-bg-canvas border border-border-subtle text-xs text-text-secondary focus:outline-none focus:border-border-strong"
-              >
-                <option value="">自动（跟随设备类型映射）</option>
-                {[...BUILTIN_CARD_TEMPLATES, ...customTemplates].map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(v) => updateNode(node.id, { detailTemplateId: v || undefined }, true)}
+                options={[
+                  { value: '', label: '自动（跟随设备类型映射）' },
+                  ...[...BUILTIN_CARD_TEMPLATES, ...customTemplates].map((t) => ({
+                    value: t.id,
+                    label: t.name,
+                  })),
+                ]}
+              />
+            </div>
           </div>
 
           {/* 快捷操作 */}

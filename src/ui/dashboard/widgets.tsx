@@ -10,8 +10,8 @@ import {
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 import { Activity, AlertTriangle, BarChart3, CheckCircle2, Cpu, Gauge } from 'lucide-react';
 import type { CardElementSchema, DashboardWidgetConfig } from '../../domain/schema';
-import { BUILTIN_CARD_TEMPLATES, useCardTemplateStore } from '../../store/useCardTemplateStore';
-import { useEditorStore } from '../../store/useEditorStore';
+import { useCardTemplateStore } from '../../store/useCardTemplateStore';
+import { useEditorStore, useEffectiveTheme } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { POINT_CATALOG, useTelemetryStore } from '../../store/useTelemetryStore';
 import { SortableElementItem } from './ElementRenderer';
@@ -99,6 +99,8 @@ export const WidgetRenderer: FC<{
   const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
   const setSelectedNodeId = useEditorStore((s) => s.setSelectedNodeId);
   const triggerCameraView = useEditorStore((s) => s.triggerCameraView);
+  const isLightTheme = useEffectiveTheme().mode === 'light';
+  const builtinTemplates = useCardTemplateStore((s) => s.builtinTemplates);
   const customTemplates = useCardTemplateStore((s) => s.customTemplates);
 
   const valueMap = useTelemetryStore((s) => s.valueMap);
@@ -124,7 +126,7 @@ export const WidgetRenderer: FC<{
     const c1 = valueMap['HG-UF-101.cumStd']?.value ?? 31378607;
     return (
       <div className="grid grid-cols-2 gap-2 h-full content-start">
-        <div className="p-2.5 rounded-lg bg-bg-canvas/65 border border-border-subtle">
+        <div className="p-2.5 rounded-lg bg-bg-canvas border border-border-subtle">
           <div className="text-[11px] text-text-muted flex items-center gap-1">
             <Gauge className="w-3 h-3 text-accent" /> 入口压力
           </div>
@@ -132,19 +134,19 @@ export const WidgetRenderer: FC<{
             {p1} <span className="text-[10px] font-normal text-text-muted">kPa</span>
           </div>
         </div>
-        <div className="p-2.5 rounded-lg bg-bg-canvas/65 border border-border-subtle">
+        <div className="p-2.5 rounded-lg bg-bg-canvas border border-border-subtle">
           <div className="text-[11px] text-text-muted">介质温度</div>
           <div className="text-base font-mono font-bold text-text-primary mt-0.5">
             {t1} <span className="text-[10px] font-normal text-text-muted">℃</span>
           </div>
         </div>
-        <div className="p-2.5 rounded-lg bg-bg-canvas/65 border border-border-subtle">
+        <div className="p-2.5 rounded-lg bg-bg-canvas border border-border-subtle">
           <div className="text-[11px] text-text-muted">瞬时流量</div>
           <div className="text-base font-mono font-bold text-accent mt-0.5">
             {f1} <span className="text-[10px] font-normal text-text-muted">m³/h</span>
           </div>
         </div>
-        <div className="p-2.5 rounded-lg bg-bg-canvas/65 border border-border-subtle">
+        <div className="p-2.5 rounded-lg bg-bg-canvas border border-border-subtle">
           <div className="text-[11px] text-text-muted">标况累积</div>
           <div className="text-sm font-mono font-bold text-text-primary mt-1 truncate">
             {c1.toLocaleString()}
@@ -160,19 +162,22 @@ export const WidgetRenderer: FC<{
     const pPath = buildLinePath(pressures, 280, 96);
     const fPath = buildLinePath(flows, 280, 96);
     const latest = history[history.length - 1];
+    const gridStroke = isLightTheme ? 'rgba(15,23,42,0.14)' : 'rgba(148,163,184,0.14)';
+    const pColor = isLightTheme ? '#0284c7' : '#38bdf8';
+    const fColor = isLightTheme ? '#d97706' : '#f59e0b';
     return (
       <div className="flex flex-col h-full justify-between gap-2">
-        <div className="flex items-center justify-between text-[11px] font-mono">
+        <div className="flex items-center justify-between text-[11px] font-mono font-semibold">
           <span className="text-sky-400">压力 {latest?.pressure ?? '--'} kPa</span>
           <span className="text-amber-400">流量 {latest?.flow ?? '--'} m³/h</span>
         </div>
-        <div className="flex-1 min-h-0 rounded-lg bg-bg-canvas/70 border border-border-subtle p-1.5 flex items-center">
+        <div className="flex-1 min-h-0 rounded-lg bg-bg-canvas border border-border-subtle p-1.5 flex items-center">
           <svg viewBox="0 0 280 96" className="w-full h-full overflow-visible">
-            <line x1="0" y1="24" x2="280" y2="24" stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
-            <line x1="0" y1="48" x2="280" y2="48" stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
-            <line x1="0" y1="72" x2="280" y2="72" stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
-            <path d={pPath} fill="none" stroke="#38bdf8" strokeWidth="2.2" strokeLinecap="round" />
-            <path d={fPath} fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
+            <line x1="0" y1="24" x2="280" y2="24" stroke={gridStroke} strokeDasharray="3 3" />
+            <line x1="0" y1="48" x2="280" y2="48" stroke={gridStroke} strokeDasharray="3 3" />
+            <line x1="0" y1="72" x2="280" y2="72" stroke={gridStroke} strokeDasharray="3 3" />
+            <path d={pPath} fill="none" stroke={pColor} strokeWidth="2.4" strokeLinecap="round" />
+            <path d={fPath} fill="none" stroke={fColor} strokeWidth="2.2" strokeLinecap="round" />
           </svg>
         </div>
         <div className="flex justify-between text-[10px] font-mono text-text-muted">
@@ -198,7 +203,7 @@ export const WidgetRenderer: FC<{
                 triggerCameraView('focus');
               }
             }}
-            className="w-full text-left p-2 rounded-lg bg-bg-canvas/65 border border-border-subtle hover:border-border-strong transition text-[11px] space-y-0.5"
+            className="w-full text-left p-2 rounded-lg bg-bg-canvas border border-border-subtle hover:border-border-strong transition text-[11px] space-y-0.5"
           >
             <div className="flex items-center justify-between font-mono">
               <span className="text-amber-400 font-semibold flex items-center gap-1">
@@ -217,20 +222,20 @@ export const WidgetRenderer: FC<{
     return (
       <div className="space-y-2.5 h-full flex flex-col justify-between">
         <div className="grid grid-cols-2 gap-2">
-          <div className="p-2 rounded-lg bg-bg-canvas/65 border border-border-subtle">
+          <div className="p-2 rounded-lg bg-bg-canvas border border-border-subtle">
             <div className="text-[11px] text-text-muted">今日表具下线</div>
             <div className="text-lg font-mono font-bold text-text-primary">
               {meterStats.dailyOutput} <span className="text-[10px] font-normal">台</span>
             </div>
           </div>
-          <div className="p-2 rounded-lg bg-bg-canvas/65 border border-border-subtle">
+          <div className="p-2 rounded-lg bg-bg-canvas border border-border-subtle">
             <div className="text-[11px] text-text-muted">气密检漏通过</div>
             <div className="text-lg font-mono font-bold text-emerald-400">
               {meterStats.leakTestOk} <span className="text-[10px] font-normal">台</span>
             </div>
           </div>
         </div>
-        <div className="p-2.5 rounded-lg bg-bg-canvas/65 border border-border-subtle space-y-1.5">
+        <div className="p-2.5 rounded-lg bg-bg-canvas border border-border-subtle space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-text-secondary flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> 音速喷嘴标定合格率
@@ -288,7 +293,7 @@ export const WidgetRenderer: FC<{
     );
   }
 
-  const allTemplates = [...BUILTIN_CARD_TEMPLATES, ...customTemplates];
+  const allTemplates = [...builtinTemplates, ...customTemplates];
   const matchedTplId =
     selectedNode.detailTemplateId ??
     (selectedNode.kind !== 'CUSTOM_GLB' ? project.kindTemplateMap?.[selectedNode.kind] : undefined);
@@ -341,7 +346,7 @@ export const WidgetRenderer: FC<{
             return (
               <div
                 key={item.key}
-                className="px-2.5 py-1.5 rounded-lg bg-bg-canvas/65 border border-border-subtle flex items-center justify-between text-xs"
+                className="px-2.5 py-1.5 rounded-lg bg-bg-canvas border border-border-subtle flex items-center justify-between text-xs"
               >
                 <span className="text-text-secondary flex items-center gap-1 truncate">
                   <Activity className="w-3 h-3 text-accent shrink-0" />

@@ -1,0 +1,5979 @@
+{
+  "source": "https://www.zenner-metering.com/znrqb",
+  "totalCategories": 6,
+  "totalProducts": 21,
+  "totalImages": 86,
+  "generatedAt": "2026-11-27T01:16:15.759Z",
+  "categories": [
+    {
+      "dir": "01-base-meters",
+      "id": "base-meters",
+      "name": "基表系列",
+      "count": 4,
+      "images": 16
+    },
+    {
+      "dir": "02-smart-meters",
+      "id": "smart-meters",
+      "name": "智能燃气表系列",
+      "count": 7,
+      "images": 26
+    },
+    {
+      "dir": "03-ultrasonic-meters",
+      "id": "ultrasonic-meters",
+      "name": "超声波燃气表系列",
+      "count": 2,
+      "images": 8
+    },
+    {
+      "dir": "04-commercial-meters",
+      "id": "commercial-meters",
+      "name": "工商业燃气表系列",
+      "count": 3,
+      "images": 11
+    },
+    {
+      "dir": "05-gas-detectors",
+      "id": "gas-detectors",
+      "name": "气体探测器",
+      "count": 1,
+      "images": 6
+    },
+    {
+      "dir": "06-corrugated-pipes",
+      "id": "corrugated-pipes",
+      "name": "波纹管",
+      "count": 4,
+      "images": 19
+    }
+  ],
+  "products": [
+    {
+      "id": "197",
+      "slug": "197-wide-range-diaphragm-meter",
+      "category": {
+        "id": "base-meters",
+        "name": "基表系列"
+      },
+      "name": "宽量程膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/jbxl/197.html",
+      "pageFormat": "image-2025",
+      "overview": "真兰宽量程膜式燃气表实现0.016～6m³/h流量范围内的准确计量，涵盖了一般燃气表G1.6、G2.5、G4三只燃气表的量程，量程比达到375：1，计量精度达到1.0级。\n\n真兰宽量程膜式燃气表可解决燃气公司以下几大问题：\n\n(1)降低输差：燃气表普遍存在冬夏用气差异大（如冬天使用壁挂炉采暖，夏天采用文火煲汤），使得燃气表用气会出现“大马拉小车”或“小马拉大车”的情况，从而导致燃气输差，真兰燃气表通过误差修正装置实现宽量程计量，可有效解决这一问题;\n\n(2)适用气质广：燃气公司可能切换使用多种气质，如煤气置换天然气、液化石油气、煤层气、页岩气、生物制气等，由于热值相差较大，普通燃气表必须更换不同量程的燃气表才能实现准确计量，而采用真兰宽量程燃气表则不需要更换；\n\n(3)方便选型：真兰宽量程燃气表可代替普通家用G1.6、G2.5、G4中任意一种规格产品，使燃气公司在采购、仓储、工程安装等环节变得方便快捷，降低管理成本。",
+      "models": [
+        "G1.6S",
+        "G2.5S",
+        "G4S",
+        "WG4S"
+      ],
+      "features": [
+        {
+          "title": "宽量程",
+          "detail": "实现0.016~6m³/h流量范围的准确计量，量程比高达375倍；"
+        },
+        {
+          "title": "冗余设计",
+          "detail": "采用阀系冗余设计技术，实现燃气表的长期准确计量；"
+        },
+        {
+          "title": "防泄漏",
+          "detail": "采用无损伤滚边压封工艺，保证燃气表长期密封性；"
+        },
+        {
+          "title": "长寿命",
+          "detail": "通过欧盟8000小时耐久性测试；"
+        },
+        {
+          "title": "耐腐蚀",
+          "detail": "可1000小时盐雾试验；"
+        },
+        {
+          "title": "灵敏度高",
+          "detail": "始动流量可达1dm³/h；"
+        },
+        {
+          "title": "压损小",
+          "detail": "在6m³/h流量下小于160Pa；"
+        },
+        {
+          "title": "温度范围宽",
+          "detail": "适用-25℃~+55℃的工作温度范围。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "单位/条件",
+            "G1.6S",
+            "G2.5S",
+            "G4S",
+            "WG4S"
+          ],
+          "rows": [
+            [
+              "公称流量",
+              "m³/h",
+              "1.6",
+              "2.5",
+              "4",
+              "4"
+            ],
+            [
+              "最大流量",
+              "m³/h",
+              "2.5",
+              "4",
+              "6",
+              "6"
+            ],
+            [
+              "最小流量",
+              "m³/h",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016"
+            ],
+            [
+              "最大工作压力",
+              "kPa",
+              "50",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差",
+              "0.1Qmax≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "Qmin≤Q<0.1Qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "压力损失",
+              "Pa",
+              "≤160",
+              "≤160",
+              "≤160",
+              "≤160"
+            ],
+            [
+              "准确度等级",
+              "-",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "回转体积",
+              "dm³",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2"
+            ],
+            [
+              "重量",
+              "kg",
+              "1.8",
+              "1.8",
+              "1.8",
+              "1.8"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "width": "表体含腰部金属滚边压封圈总宽（图纸标注 205）",
+          "depth": "表体侧面含机械计数器凸出总深（图纸标注 165，后壳至接口中心距 68）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "尺寸代号",
+              "G1.6S / G2.5S / G4S / WG4S"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "130±0.5"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M30×2"
+              ],
+              [
+                "C (mm) 总高",
+                "228"
+              ],
+              [
+                "总宽 (mm，图纸标注)",
+                "205"
+              ],
+              [
+                "总深 (mm，图纸标注)",
+                "165（后背距接口中心 68）"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "residential-base-diaphragm-meter",
+        "casingMaterial": "冷轧/镀锌钢板上下半壳无损伤滚边压封 + 居中不锈钢腰箍环 + 透明PC机械计数器罩",
+        "primaryColors": [
+          "#4B83C3（工业真兰蓝烤漆壳体）",
+          "#D8DDE3（腰部不锈钢压封环）",
+          "#1D4ED8（顶部接口防尘帽）",
+          "#E53935（四颗红色铅封盖帽/小数位轮）"
+        ],
+        "frontPanelFeatures": "上半部正面嵌有矩形透明PC读数窗，四角带4颗红色防拆封帽；内部白色铭牌标注ZENNER WG4S，下方为5位黑底白字整数+3位红底白字小数机械滚轮计数器，无LCD与电池盖",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "width": 205,
+          "height": 228,
+          "depth": 165,
+          "portCenterDistance": 130,
+          "backToPortCenter": 68
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.228,
+          "depth": 0.165
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:43.588Z",
+      "finalizedAt": "2026-11-27T01:16:15.712Z",
+      "relativeDir": "01-base-meters/197-wide-range-diaphragm-meter"
+    },
+    {
+      "id": "198",
+      "slug": "198-steel-case-diaphragm-meter-g16-g25",
+      "category": {
+        "id": "base-meters",
+        "name": "基表系列"
+      },
+      "name": "G1.6SM/G2.5SM钢壳膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/jbxl/198.html",
+      "pageFormat": "image-2025",
+      "overview": "真兰G1.6SM/G2.5SM钢壳膜式燃气表，采用0.8dm³回转体积设计，更适用于广泛需求G1.6SM/G2.5SM规格的场合；燃气表阀系使用冗余控制技术，确保燃气表的长期的准确的计量；燃气表上下壳体间涂覆进口密封胶，并通过整体无接缝的不锈钢封圈，加上燃气表无损伤压封工艺，保证燃气表长期密封性好，使用更安全。",
+      "models": [
+        "G1.6SM",
+        "G2.5SM"
+      ],
+      "features": [
+        {
+          "title": "独立机芯",
+          "detail": "独立计量机芯设计，广泛适用于G1.6与G2.5规格的场合；"
+        },
+        {
+          "title": "阀系冗余",
+          "detail": "采用阀系冗余控制技术，实现燃气表的长期准确计量；"
+        },
+        {
+          "title": "滚边压封",
+          "detail": "采用无损伤滚边压封工艺，保证燃气表长期密封性与抗腐蚀性；"
+        },
+        {
+          "title": "防腐外壳",
+          "detail": "优质镀锌钢板外壳，防腐性能好；"
+        },
+        {
+          "title": "高灵敏度",
+          "detail": "运行灵敏度高，始动流量小于3dm³/h；"
+        },
+        {
+          "title": "耐盐雾可选",
+          "detail": "可配置耐受1000h盐雾实验能力的燃气表。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "单位/条件",
+            "G1.6SM",
+            "G2.5SM"
+          ],
+          "rows": [
+            [
+              "公称流量",
+              "m³/h",
+              "1.6",
+              "2.5"
+            ],
+            [
+              "最大流量",
+              "m³/h",
+              "2.5",
+              "4"
+            ],
+            [
+              "最小流量",
+              "m³/h",
+              "0.016",
+              "0.025"
+            ],
+            [
+              "最大工作压力",
+              "kPa",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差",
+              "0.1Qmax≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "Qmin≤Q<0.1Qmax",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "压力损失",
+              "Pa",
+              "≤160",
+              "≤160"
+            ],
+            [
+              "准确度等级",
+              "-",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "回转体积",
+              "dm³",
+              "0.8",
+              "0.8"
+            ],
+            [
+              "重量",
+              "kg",
+              "1.55",
+              "1.55"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距（可选 90 / 110 / 130）",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "D": "表体含腰部压封圈总宽",
+          "depth_body": "壳体腰部前后深度（图纸标注 127）",
+          "depth_total": "含前突计数器总深度（图纸标注 157）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "尺寸代号",
+              "规格选项 1",
+              "规格选项 2",
+              "规格选项 3"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "90±0.5",
+                "110±0.5",
+                "130±0.5"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M30×2",
+                "M30×2",
+                "M30×2"
+              ],
+              [
+                "C (mm) 总高",
+                "195",
+                "195",
+                "195"
+              ],
+              [
+                "D (mm) 总宽",
+                "184（对应 A=90/110）",
+                "184（对应 A=90/110）",
+                "205（对应 A=130）"
+              ],
+              [
+                "壳体深 / 含表头总深 (mm，图纸标注)",
+                "127 / 157",
+                "127 / 157",
+                "127 / 157"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "compact-steel-base-diaphragm-meter",
+        "casingMaterial": "紧凑型镀锌钢板冲压上下壳 + 居中不锈钢腰箍环 + 透明PC计数器窗",
+        "primaryColors": [
+          "#4B83C3（真兰蓝烤漆）",
+          "#D8DDE3（不锈钢腰环）",
+          "#1D4ED8（接口蓝帽）",
+          "#E53935（四封帽与小数轮）"
+        ],
+        "frontPanelFeatures": "紧凑矮胖版钢壳基表（总高仅195mm），上部正面带4颗红帽透明PC机械计数器铭牌窗，无电子屏",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": "90 / 110 / 130",
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "width": "184 或 205",
+          "height": 195,
+          "depth": 157,
+          "bodyDepth": 127,
+          "portCenterDistance": "90/110/130"
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.195,
+          "depth": 0.157
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:43.657Z",
+      "finalizedAt": "2026-11-27T01:16:15.717Z",
+      "relativeDir": "01-base-meters/198-steel-case-diaphragm-meter-g16-g25"
+    },
+    {
+      "id": "199",
+      "slug": "199-mechanical-temp-compensated-meter",
+      "category": {
+        "id": "base-meters",
+        "name": "基表系列"
+      },
+      "name": "机械式温度补偿燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/jbxl/199.html",
+      "pageFormat": "image-2025",
+      "overview": "真兰机械式温度补偿燃气表是在普通膜式燃气表基础上加装温度补偿机构，当流经机芯的燃气温度变化时，通过触发补偿机构上热膨胀系数不同的合成双金属片，产生挠曲变形，达到调整皮膜行程，从而改变回转体积，以此抵消燃气热胀冷缩产生的体积差异，实现公平计量。机械式温度补偿功能的增加，使得膜式燃气表具有更广泛的环境适应能力，并大大提升了计量准确度。\n\n该产品符合标准: GB/T6968-2011《膜式燃气表》",
+      "models": [
+        "G1.6S-JT",
+        "G2.5S-JT",
+        "G4S-JT"
+      ],
+      "features": [
+        {
+          "title": "进口材料",
+          "detail": "采用进口温度双金属片材料，性能稳定可靠；"
+        },
+        {
+          "title": "防卡设计",
+          "detail": "采用防卡设计，杜绝卡死的缺陷；"
+        },
+        {
+          "title": "工艺精湛",
+          "detail": "采用超声波焊接工艺，稳定可靠；"
+        },
+        {
+          "title": "冗余设计",
+          "detail": "采用阀系冗余设计技术，实现燃气表的长期准确计量；"
+        },
+        {
+          "title": "防泄漏",
+          "detail": "采用无损伤滚边压封工艺，保证燃气表长期密封性；"
+        },
+        {
+          "title": "耐腐蚀",
+          "detail": "优质镀锌钢板外壳，防腐性能好；"
+        },
+        {
+          "title": "规格齐全",
+          "detail": "从民用G1.6到工商业G25的系列化生产；"
+        },
+        {
+          "title": "读数一致",
+          "detail": "采用机械温度补偿设计，实现电子与机械读数一致；"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "单位/条件",
+            "G1.6S-JT",
+            "G2.5S-JT",
+            "G4S-JT"
+          ],
+          "rows": [
+            [
+              "公称流量",
+              "m³/h",
+              "1.6",
+              "2.5",
+              "4"
+            ],
+            [
+              "最大流量",
+              "m³/h",
+              "2.5",
+              "4",
+              "6"
+            ],
+            [
+              "最小流量",
+              "m³/h",
+              "0.016",
+              "0.025",
+              "0.04"
+            ],
+            [
+              "最大工作压力",
+              "kPa",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "中心温度",
+              "tsp",
+              "20℃",
+              "20℃",
+              "20℃"
+            ],
+            [
+              "工作温度范围",
+              "-",
+              "-10℃~+40℃",
+              "-10℃~+40℃",
+              "-10℃~+40℃"
+            ],
+            [
+              "示值误差 (tsp±5℃)",
+              "0.1Qmax≤Q≤Qmax",
+              "±2%",
+              "±2%",
+              "±2%"
+            ],
+            [
+              "示值误差 (范围内)",
+              "Qmin≤Q<0.1Qmax",
+              "±3.5%",
+              "±3.5%",
+              "±3.5%"
+            ],
+            [
+              "示值误差 (tsp±5℃ 范围外)",
+              "0.1Qmax≤Q≤Qmax",
+              "±2.5%",
+              "±2.5%",
+              "±2.5%"
+            ],
+            [
+              "示值误差 (范围外)",
+              "Qmin≤Q<0.1Qmax",
+              "±4%",
+              "±4%",
+              "±4%"
+            ],
+            [
+              "压力损失",
+              "Pa",
+              "≤200",
+              "≤200",
+              "≤200"
+            ],
+            [
+              "重量",
+              "kg",
+              "2",
+              "2",
+              "2"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "width": "表体含腰部压封圈总宽（图纸标注 205）",
+          "depth_body": "壳体腰部前后深度（图纸标注 136）",
+          "depth_total": "含前突机械计数器总深度（图纸标注 165）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "尺寸代号",
+              "G1.6S-JT / G2.5S-JT / G4S-JT"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "130±0.5"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M30×2"
+              ],
+              [
+                "C (mm) 总高",
+                "238.5"
+              ],
+              [
+                "总宽 (mm，图纸标注)",
+                "205"
+              ],
+              [
+                "壳体深 / 总深 (mm，图纸标注)",
+                "136 / 165"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "temp-compensated-diaphragm-meter",
+        "casingMaterial": "镀锌钢板滚边压封壳体 + 不锈钢腰环 + 透明PC机械计数器罩",
+        "primaryColors": [
+          "#4B83C3（真兰蓝烤漆）",
+          "#D8DDE3（不锈钢腰环）",
+          "#1D4ED8（接口蓝帽）",
+          "#E53935（四颗红封帽）"
+        ],
+        "frontPanelFeatures": "与G4S钢壳基表外观基本一致但总高略增至238.5mm，正面矩形机械字轮计数窗四角带4颗红帽，内部集成双金属片温度补偿机构",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "width": 205,
+          "height": 238.5,
+          "depth": 165,
+          "bodyDepth": 136,
+          "portCenterDistance": 130
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.2385,
+          "depth": 0.165
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:44.790Z",
+      "finalizedAt": "2026-11-27T01:16:15.719Z",
+      "relativeDir": "01-base-meters/199-mechanical-temp-compensated-meter"
+    },
+    {
+      "id": "243",
+      "slug": "243-aluminum-case-diaphragm-meter-g16-g25",
+      "category": {
+        "id": "base-meters",
+        "name": "基表系列"
+      },
+      "name": "G1.6AM/G2.5AM铝壳膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/jbxl/243.html",
+      "pageFormat": "image-2025",
+      "overview": "真兰G1.6AM/G2.5AM铝壳膜式燃气表，采用0.8dm³回转体积设计，更适用于广泛需求G1.6与G2.5规格的场合；燃气表阀系使用冗余控制技术，确保燃气表的长期的准确的计量。",
+      "models": [
+        "G1.6AM",
+        "G2.5AM"
+      ],
+      "features": [
+        {
+          "title": "体积小",
+          "detail": "独立计量机芯设计，广泛适用于G1.6与G2.5规格的场合；"
+        },
+        {
+          "title": "精度高",
+          "detail": "出厂误差控制在±0.8%，计量精度达到1.0级；"
+        },
+        {
+          "title": "寿命长",
+          "detail": "采用阀系冗余控制技术，实现燃气表的长期准确计量；"
+        },
+        {
+          "title": "防腐强",
+          "detail": "全铝壳材质，特殊表面处理工艺，防腐性能更强；"
+        },
+        {
+          "title": "更灵敏",
+          "detail": "始动流量小于3dm³/h，通气运行更加灵敏；"
+        },
+        {
+          "title": "材料优",
+          "detail": "关键部件采用进口原料自行生产，性能更优；"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "单位/条件",
+            "G1.6AM",
+            "G2.5AM"
+          ],
+          "rows": [
+            [
+              "公称流量",
+              "m³/h",
+              "1.6",
+              "2.5"
+            ],
+            [
+              "最大流量",
+              "m³/h",
+              "2.5",
+              "4"
+            ],
+            [
+              "最小流量",
+              "m³/h",
+              "0.016",
+              "0.025"
+            ],
+            [
+              "最大工作压力",
+              "kPa",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差",
+              "0.1Qmax≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "Qmin≤Q<0.1Qmax",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "压力损失",
+              "Pa",
+              "≤160",
+              "≤160"
+            ],
+            [
+              "准确度等级",
+              "-",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "回转体积",
+              "dm³",
+              "0.8",
+              "0.8"
+            ],
+            [
+              "重量",
+              "kg",
+              "1.55",
+              "1.55"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "width": "全铝压铸腰缘总宽（图纸标注 173）",
+          "depth": "含前突机械计数器总深（图纸标注 158，后壳至接口中心 61.8）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "尺寸代号",
+              "G1.6AM / G2.5AM"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "130±0.5"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M30×2"
+              ],
+              [
+                "C (mm) 总高",
+                "195.5"
+              ],
+              [
+                "总宽 (mm，图纸标注)",
+                "173"
+              ],
+              [
+                "总深 (mm，图纸标注)",
+                "158（后背距接口中心 61.8）"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "aluminum-case-diaphragm-meter",
+        "casingMaterial": "压铸铝合金上下半壳（同色螺栓法兰合箱，无外露不锈钢箍环） + 透明PC计数器窗",
+        "primaryColors": [
+          "#447EC0（全铝壳蓝烤漆，法兰腰缘同色）",
+          "#1D4ED8（接口蓝帽）",
+          "#E53935（四颗红封帽）"
+        ],
+        "frontPanelFeatures": "铝壳紧贴左右两侧气口呈双肩凸耳造型，中间螺栓合模法兰呈锯齿状，正面矩形透明机械字轮计数器带4颗红帽，底部圆润倒角",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "width": 173,
+          "height": 195.5,
+          "depth": 158,
+          "portCenterDistance": 130,
+          "backToPortCenter": 61.8
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.173,
+          "height": 0.1955,
+          "depth": 0.158
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:44.856Z",
+      "finalizedAt": "2026-11-27T01:16:15.722Z",
+      "relativeDir": "01-base-meters/243-aluminum-case-diaphragm-meter-g16-g25"
+    },
+    {
+      "id": "378",
+      "slug": "378-modular-smart-diaphragm-meter",
+      "category": {
+        "id": "smart-meters",
+        "name": "智能燃气表系列"
+      },
+      "name": "模块化智能膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/znrqb/378.html",
+      "pageFormat": "image-2025",
+      "overview": "模块化智能膜式燃气表以带阀门的膜式燃气表为基础，深度结合当下物联网应用特性，支持自由插拔组装与更换，实现了硬件结构的灵活适配。\n\n针对不同场景下的通讯需求，模块化智能膜式燃气表可根据燃气公司实际要求，通过直接更换通讯模组，轻松实现新兴物联网技术之间的通讯网络切换，完美适配通讯技术快速迭代的发展趋势，延长产品整体使用寿命。\n\n模块化智能膜式燃气表通过基表与控制模块的完全独立设计，既保留了基表精确计量的基础优势，又全面覆盖物联网表的核心功能， 包括自动抄表、远程充值、远程阀控、远程调价、故障自动上报、用气泄漏报警等，实现了 “计量精准 + 智能便捷 + 安全可靠” 的多重价值。",
+      "models": [
+        "IG1.6S",
+        "IG2.5S",
+        "IG4S",
+        "IWG4S"
+      ],
+      "features": [
+        {
+          "title": "模块化设计",
+          "detail": "基表与控制模块的完全独立设计，支持自由插拔组装与更换；"
+        },
+        {
+          "title": "远程抄表",
+          "detail": "无需人工上门抄表，系统自动进行数据采集、用量统计与费用核算；"
+        },
+        {
+          "title": "远程阀控",
+          "detail": "可远程控制开关阀，对阀门状态实时监测，异常时触发报警；"
+        },
+        {
+          "title": "远程缴费",
+          "detail": "通过终端APP或微信公众号即可完成自助缴费、余额查询与充值；"
+        },
+        {
+          "title": "智能防拆",
+          "detail": "内置位置监测系统，实时感知异常情况，一旦检测到位移，立即自动关阀；"
+        },
+        {
+          "title": "表警联动",
+          "detail": "与燃气报警器联动，当报警器检测到燃气泄漏时，立即自动关阀；"
+        },
+        {
+          "title": "智能流量监测",
+          "detail": "可精准识别超大流、恒流、微小流等异常情况，一旦触发阈值，立即自动关阀；"
+        },
+        {
+          "title": "可选功能",
+          "detail": "可根据要求增加阶梯计费功能，实现多达5阶6价的阶梯计费方案。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "IG1.6S",
+            "IG2.5S",
+            "IG4S",
+            "IWG4S"
+          ],
+          "rows": [
+            [
+              "公称流量 (m³/h)",
+              "1.6",
+              "2.5",
+              "4",
+              "4"
+            ],
+            [
+              "最大流量 (m³/h)",
+              "2.5",
+              "4",
+              "6",
+              "6"
+            ],
+            [
+              "最小流量 (m³/h)",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016"
+            ],
+            [
+              "回转体积 (dm³)",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2"
+            ],
+            [
+              "工作电压",
+              "外部DC6V (4节5#碱性电池) / (锂电)",
+              "外部DC6V (4节5#碱性电池) / (锂电)",
+              "外部DC6V (4节5#碱性电池) / (锂电)",
+              "外部DC6V (4节5#碱性电池) / (锂电)"
+            ],
+            [
+              "基本误差 qmin≤q<0.1qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "基本误差 0.1qmax≤q≤qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "总压力损失 (Pa)",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250"
+            ],
+            [
+              "数据采集方式",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲"
+            ]
+          ]
+        },
+        {
+          "tableTitle": "可选配置",
+          "headers": [
+            "可选项目",
+            "具体配置",
+            "备注"
+          ],
+          "rows": [
+            [
+              "防逆功能",
+              "钢、铝壳表均可选装防逆流装置",
+              "实现燃气表反装不过气"
+            ],
+            [
+              "泄漏报警",
+              "可选配外接燃气泄漏报警器",
+              "实现燃气泄漏报警并自动关阀"
+            ],
+            [
+              "计量方式",
+              "气量计量、金额计量可切换",
+              "满足不同应用需求，金额计量可调价"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "width": "表体含腰部压封圈总宽（图纸标注 205）",
+          "depth": "含前挂模块化控制箱总深（图纸标注 168）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "尺寸代号",
+              "IG1.6S / IG2.5S / IG4S / IWG4S"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "130±0.50"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M30×2"
+              ],
+              [
+                "C (mm) 总高",
+                "226"
+              ],
+              [
+                "总宽 (mm，图纸标注)",
+                "205"
+              ],
+              [
+                "总深 (mm，图纸标注)",
+                "168"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "modular-smart-diaphragm-meter",
+        "casingMaterial": "蓝色镀锌钢板滚边压封基表 + 前挂米白色ABS模块化通讯控制箱",
+        "primaryColors": [
+          "#4B83C3（蓝色钢壳基表）",
+          "#E6E3D8（米白色ABS前挂控制壳）",
+          "#B91C1C（红色功能按钮及双铅封点）",
+          "#3B4A3E（段码LCD屏）"
+        ],
+        "frontPanelFeatures": "上下分体式模块化外观：上段透出机械字轮窗，中段为ZENNER标识+横向矩形LCD屏+右侧红色圆形按键，下段为翻盖式4节5号电池盒（印有无线远传膜式燃气表及QCM-NB-01标识）",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "width": 205,
+          "height": 226,
+          "depth": 168,
+          "portCenterDistance": 130
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.226,
+          "depth": 0.168
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:46.005Z",
+      "finalizedAt": "2026-11-27T01:16:15.723Z",
+      "relativeDir": "02-smart-meters/378-modular-smart-diaphragm-meter"
+    },
+    {
+      "id": "233",
+      "slug": "233-nb-iot-diaphragm-meter",
+      "category": {
+        "id": "smart-meters",
+        "name": "智能燃气表系列"
+      },
+      "name": "NB-IoT物联网膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/znrqb/233.html",
+      "pageFormat": "image-2025",
+      "overview": "NB-IoT物联网膜式燃气表是在我公司膜式燃气表的基础上，采用NB-IoT物联网无线通信技术实现居民用户用气数据传输的智能燃气计量产品，它不但具有膜式燃气表的准确计量功能，还实现了定期上报用气数据（自动抄表）、无线远程充值、IC卡预付费、远程阀控、远程调价、故障自动上报、用气记录等功能，安全可靠，方便实用，为燃气经营部门实现科学的管理提供了有效措施，是燃气公司有效提升管理水平的机电一体化高科技产品。",
+      "models": [
+        "IG1.6S",
+        "IG2.5S",
+        "IG4S",
+        "IWG4S"
+      ],
+      "features": [
+        {
+          "title": "远程抄表",
+          "detail": "无需人工上门抄表，系统自动进行数据采集、用量统计与费用核算；"
+        },
+        {
+          "title": "远程阀控",
+          "detail": "可远程控制开关阀，对阀门状态实时监测异常时自动关阀；"
+        },
+        {
+          "title": "远程缴费",
+          "detail": "通过APP或微信公众号即可完成自助缴费、余额查询与充值缴费；"
+        },
+        {
+          "title": "智能防拆",
+          "detail": "内置位置监测系统，实时感知异常情况，一旦检测到位移，立即自动关阀；"
+        },
+        {
+          "title": "表警联动",
+          "detail": "与燃气报警器联动，当报警器检测到燃气泄漏时，立即自动关阀；"
+        },
+        {
+          "title": "智能流量监测",
+          "detail": "可精准识别超大流、恒流、微小流等异常情况，一旦触发阈值，立即自动关阀；"
+        },
+        {
+          "title": "故障上报",
+          "detail": "当出现磁干扰、阀门异常、过载流量、低电等异常时，自动关阀并主动上报；"
+        },
+        {
+          "title": "可选功能",
+          "detail": "可根据要求增加阶梯计费功能，实现多达5阶6价的阶梯计费方案。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "IG1.6S",
+            "IG2.5S",
+            "IG4S",
+            "IWG4S"
+          ],
+          "rows": [
+            [
+              "公称流量 (m³/h)",
+              "1.6",
+              "2.5",
+              "4",
+              "4"
+            ],
+            [
+              "最大流量 (m³/h)",
+              "2.5",
+              "4",
+              "6",
+              "6"
+            ],
+            [
+              "最小流量 (m³/h)",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016"
+            ],
+            [
+              "工作压力 (Pa)",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250"
+            ],
+            [
+              "最大工作压力 (kPa)",
+              "50",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差 0.1Qmax≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差 Qmin≤Q<0.1Qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "准确度等级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "工作电压",
+              "外部DC6V (4节5#碱性电池)",
+              "外部DC6V (4节5#碱性电池)",
+              "外部DC6V (4节5#碱性电池)",
+              "外部DC6V (4节5#碱性电池)"
+            ],
+            [
+              "电池寿命",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上"
+            ],
+            [
+              "数据采集方式",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲"
+            ],
+            [
+              "静态工作电流",
+              "<30μA",
+              "<30μA",
+              "<30μA",
+              "<30μA"
+            ],
+            [
+              "支持频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段"
+            ],
+            [
+              "通讯周期",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月"
+            ],
+            [
+              "环境参数",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结"
+            ]
+          ]
+        },
+        {
+          "tableTitle": "可选配置",
+          "headers": [
+            "可选项目",
+            "具体配置",
+            "备注"
+          ],
+          "rows": [
+            [
+              "采样方式",
+              "光电直读、干簧管脉冲",
+              "均可准确计量"
+            ],
+            [
+              "补偿计量",
+              "机械温度补偿、电子温度补偿、电子温压补偿",
+              "实现温度或温度压力的计量补偿"
+            ],
+            [
+              "防逆功能",
+              "钢、铝壳表均可选装防逆流装置",
+              "实现燃气表反装不过气"
+            ],
+            [
+              "泄漏报警",
+              "可选配外接燃气泄漏报警器",
+              "实现燃气泄漏报警并自动关阀"
+            ],
+            [
+              "计量方式",
+              "气量计量、金额计量可切换",
+              "满足不同应用需求，金额计量可调价"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "width": "表体含腰部压封圈总宽（图纸标注 205）",
+          "depth": "含前部一体式智能面板总深（图纸标注 168，后壳至接口中心 68）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "尺寸代号",
+              "IG1.6S / IG2.5S / IG4S / IWG4S"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "130±0.5"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M30×2"
+              ],
+              [
+                "C (mm) 总高",
+                "226"
+              ],
+              [
+                "总宽 (mm，图纸标注)",
+                "205"
+              ],
+              [
+                "总深 (mm，图纸标注)",
+                "168（后背距接口中心 68）"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "nb-iot-smart-diaphragm-meter",
+        "casingMaterial": "蓝色钢壳基表 + 浅灰白一体化ABS智能前盖",
+        "primaryColors": [
+          "#4B83C3（蓝色钢壳）",
+          "#E8E8E4（浅灰白ABS面板）",
+          "#5B21B6（紫色功能按键）",
+          "#111827（字轮窗/红外窗）"
+        ],
+        "frontPanelFeatures": "一体化大面罩前盖：上部镂空透明字轮计数器与铭牌区，中部左侧带椭圆形红外通信孔与矩形LCD显示屏、右侧带紫色圆形按键，下部为弧线翻盖式电池仓",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "width": 205,
+          "height": 226,
+          "depth": 168,
+          "portCenterDistance": 130,
+          "backToPortCenter": 68
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.226,
+          "depth": 0.168
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:46.056Z",
+      "finalizedAt": "2026-11-27T01:16:15.725Z",
+      "relativeDir": "02-smart-meters/233-nb-iot-diaphragm-meter"
+    },
+    {
+      "id": "203",
+      "slug": "203-ig-smart-diaphragm-meter-series",
+      "category": {
+        "id": "smart-meters",
+        "name": "智能燃气表系列"
+      },
+      "name": "IG1.6SM/IG2.5SM智能膜式燃气表 / IG1.6AM/IG2.5AM智能膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/znrqb/203.html",
+      "pageFormat": "image-2025",
+      "overview": "G2.5/G1.6 物联网燃气表是在我公司钢壳或铝壳膜式燃气表的基础上，采用GPRS/NB-IoT物联网通信技术实现居民用户用气数据传输的智能燃气计量产品，它不但具有膜式燃气表的高精度计量功能，还实现了定期上报用气数据（自动抄表）、无线远程充值、IC卡预付费、远程阀控、远程调价、故障自动上报、用气记录等功能，安全可靠，方便实用，为燃气经营部门实现科学、高效的管理提供了有效措施，是燃气公司有效提升管理水平的机电一体化高科技产品。",
+      "models": [
+        "IG1.6SM",
+        "IG1.6AM",
+        "IG2.5SM",
+        "IG2.5AM"
+      ],
+      "features": [
+        {
+          "title": "体积小",
+          "detail": "独立计量机芯设计，广泛适用于G1.6与G2.5规格的场合；"
+        },
+        {
+          "title": "精度高",
+          "detail": "出厂误差控制在±0.8%，计量精度可达1.0级；"
+        },
+        {
+          "title": "防泄漏",
+          "detail": "采用无损伤滚边压封工艺，保证燃气表长期密封性；"
+        },
+        {
+          "title": "冗余设计",
+          "detail": "采用阀系冗余设计技术，实现燃气表的长期准确计量；"
+        },
+        {
+          "title": "远程抄表",
+          "detail": "无需人工上门抄表，系统自动进行数据采集、用量统计与费用核算；"
+        },
+        {
+          "title": "远程阀控",
+          "detail": "可远程控制开关阀，对阀门状态实时监测异常时自动关阀；"
+        },
+        {
+          "title": "远程缴费",
+          "detail": "通过APP或微信公众号即可完成自助缴费、余额查询与充值缴费；"
+        },
+        {
+          "title": "智能防拆",
+          "detail": "内置位置监测系统，实时感知异常情况，一旦检测到位移，立即自动关阀；"
+        },
+        {
+          "title": "表警联动",
+          "detail": "与燃气报警器联动，当报警器检测到燃气泄漏时，立即自动关阀；"
+        },
+        {
+          "title": "智能流量监测",
+          "detail": "可精准识别超大流、恒流、微小流等异常情况，一旦触发阈值，立即自动关阀；"
+        },
+        {
+          "title": "故障上报",
+          "detail": "当出现磁干扰、阀门异常、过载流量、低电等异常时，自动关阀并主动上报；"
+        },
+        {
+          "title": "可选功能",
+          "detail": "可根据要求增加阶梯计费功能，实现多达5阶6价的阶梯计费方案。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "IG1.6SM",
+            "IG1.6AM",
+            "IG2.5SM",
+            "IG2.5AM"
+          ],
+          "rows": [
+            [
+              "公称流量 (m³/h)",
+              "1.6",
+              "1.6",
+              "2.5",
+              "2.5"
+            ],
+            [
+              "最大流量 (m³/h)",
+              "2.5",
+              "2.5",
+              "4",
+              "4"
+            ],
+            [
+              "最小流量 (m³/h)",
+              "0.016",
+              "0.016",
+              "0.025",
+              "0.025"
+            ],
+            [
+              "最大工作压力 (kPa)",
+              "50",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差 0.1Qmax≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差 Qmin≤Q<0.1Qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "准确度等级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "工作电压",
+              "外部DC6V (4节5#碱性电池) / (锂电)",
+              "外部DC6V (4节5#碱性电池) / (锂电)",
+              "外部DC6V (4节5#碱性电池) / (锂电)",
+              "外部DC6V (4节5#碱性电池) / (锂电)"
+            ],
+            [
+              "电池寿命",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上"
+            ],
+            [
+              "数据采集方式",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲"
+            ],
+            [
+              "静态工作电流",
+              "<30μA",
+              "<30μA",
+              "<30μA",
+              "<30μA"
+            ],
+            [
+              "支持频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段"
+            ],
+            [
+              "通讯周期",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月"
+            ],
+            [
+              "环境参数",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结"
+            ]
+          ]
+        },
+        {
+          "tableTitle": "可选配置",
+          "headers": [
+            "可选项目",
+            "具体配置",
+            "备注"
+          ],
+          "rows": [
+            [
+              "采样方式",
+              "光电直读、干簧管脉冲",
+              "均可准确计量"
+            ],
+            [
+              "泄漏报警",
+              "可选配外接燃气泄漏报警器",
+              "实现燃气泄漏报警并自动关阀"
+            ],
+            [
+              "计量方式",
+              "气量计量、金额计量可切换",
+              "满足不同应用需求，金额计量可调价"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "D": "钢壳表含腰部压封圈总宽（随中心距变化）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸对照 (钢壳 SM vs 铝壳 AM)",
+            "headers": [
+              "尺寸代号",
+              "IG1.6SM / IG2.5SM（钢壳）",
+              "IG1.6AM / IG2.5AM（铝壳）"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "130±0.5（或 110 / 90）",
+                "130±0.5"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M30×2",
+                "M30×2"
+              ],
+              [
+                "C (mm) 总高",
+                "195",
+                "196.5"
+              ],
+              [
+                "D / 总宽 (mm)",
+                "204@A=130；184@A=110或90",
+                "173（图纸标注）"
+              ],
+              [
+                "总深 (mm，图纸标注)",
+                "157（后背距接口中心 63）",
+                "161（后背距接口中心 61.8）"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "compact-smart-diaphragm-meter",
+        "casingMaterial": "紧凑型钢壳 SM（滚边不锈钢腰环）或压铸铝壳 AM（螺栓合箱）+ 同色系蓝色智能面板与米白底翻盖",
+        "primaryColors": [
+          "#4173BD（主体蓝）",
+          "#E2DFD5（底部翻盖米灰）",
+          "#B91C1C（铅封点）",
+          "#5B21B6（紫色按键）"
+        ],
+        "frontPanelFeatures": "与基表198/243同款紧凑壳体，前挂蓝底智能面板：上嵌机械字轮窗，中嵌LCD液晶屏+右侧按键，下部为米白色电池仓翻盖",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "SM": {
+            "width": "204 (A=130) / 184 (A=110或90)",
+            "height": 195,
+            "depth": 157,
+            "backToPortCenter": 63
+          },
+          "AM": {
+            "width": 173,
+            "height": 196.5,
+            "depth": 161,
+            "backToPortCenter": 61.8
+          }
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.204,
+          "height": 0.1965,
+          "depth": 0.161
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png",
+          "images/product-02.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:47.439Z",
+      "finalizedAt": "2026-11-27T01:16:15.728Z",
+      "relativeDir": "02-smart-meters/203-ig-smart-diaphragm-meter-series"
+    },
+    {
+      "id": "256",
+      "slug": "256-modular-iot-upgrade-meter",
+      "category": {
+        "id": "smart-meters",
+        "name": "智能燃气表系列"
+      },
+      "name": "模块化物联网燃气表（基表升级）",
+      "sourceUrl": "https://www.zenner-metering.com/znrqb/256.html",
+      "pageFormat": "html-2019",
+      "overview": "模块化物联网燃气表(基表升级)是我司根据物联网技术的发展以及市场应用需求开发的新产品，该产品采用可独立插拔的模块化结构设计，以钢壳/铝壳膜式燃气表为基础，预留外接通信模块的接口，可根据客户需求及当地网络覆盖的情况，可采用NB-IoT、GPRS、LoRa/LoRaWan通信模块，也可自由更换为电信、移动、联通等不同网络的通信模块，是一款能够快速适应网络的物联网产品。",
+      "models": [
+        "G1.6S",
+        "G2.5S",
+        "G4S",
+        "WG2.5S",
+        "G1.6SM",
+        "G2.5SM",
+        "G1.6AM",
+        "G2.5AM"
+      ],
+      "features": [
+        {
+          "title": "多协议模块热插拔",
+          "detail": "支持NB-IoT、GPRS、LoRa/LoRaWan不同通讯方式的模块化更换；"
+        },
+        {
+          "title": "全网通运营商适配",
+          "detail": "支持电信、移动、联通等不同网络的模块化更换；"
+        },
+        {
+          "title": "扫码即付",
+          "detail": "支持微信扫码、支付宝扫码等扫码即付功能；"
+        },
+        {
+          "title": "错峰通信算法",
+          "detail": "支持华为认证的错峰优化算法，通信更可靠；"
+        },
+        {
+          "title": "多季阶梯调价",
+          "detail": "支持采暖季与非采暖季等多种阶梯计费模式及远程调价功能；"
+        },
+        {
+          "title": "大数据深度分析",
+          "detail": "支持大数据后台分析与处理，轻易实现各种数据对比以及数据的深度挖掘；"
+        },
+        {
+          "title": "双计量模式切换",
+          "detail": "支持金额计量与气量计量两种方式，并且可切换；"
+        },
+        {
+          "title": "24h时序采集与告警",
+          "detail": "支持24h时段用量数据采集、故障主动联网上报及远程历史查询。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "技术参数/型号",
+            "条件/分项",
+            "G1.6S",
+            "G2.5S",
+            "G4S",
+            "WG2.5S",
+            "G1.6SM",
+            "G2.5SM",
+            "G1.6AM",
+            "G2.5AM"
+          ],
+          "rows": [
+            [
+              "公称流量m³/h",
+              "-",
+              "1.6",
+              "2.5",
+              "4",
+              "2.5",
+              "1.6",
+              "2.5",
+              "1.6",
+              "2.5"
+            ],
+            [
+              "最大流量m³/h",
+              "-",
+              "2.5",
+              "4",
+              "6",
+              "6",
+              "2.5",
+              "4",
+              "2.5",
+              "4"
+            ],
+            [
+              "最小流量m³/h",
+              "-",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016",
+              "0.016",
+              "0.025",
+              "0.016",
+              "0.025"
+            ],
+            [
+              "工作压力kPa",
+              "-",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50"
+            ],
+            [
+              "示值误差",
+              "0.1qmax≤q≤qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "qmin≤0.1qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "回转体积 dm³",
+              "-",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "0.8",
+              "0.8",
+              "0.8",
+              "0.8"
+            ],
+            [
+              "工作电压 VCD",
+              "-",
+              "内置3.6V锂电池",
+              "内置3.6V锂电池",
+              "内置3.6V锂电池",
+              "内置3.6V锂电池",
+              "内置3.6V锂电池",
+              "内置3.6V锂电池",
+              "内置3.6V锂电池",
+              "内置3.6V锂电池"
+            ],
+            [
+              "电池寿命 Year",
+              "-",
+              "根据数据上报周期而不同，可达10年",
+              "根据数据上报周期而不同，可达10年",
+              "根据数据上报周期而不同，可达10年",
+              "根据数据上报周期而不同，可达10年",
+              "根据数据上报周期而不同，可达10年",
+              "根据数据上报周期而不同，可达10年",
+              "根据数据上报周期而不同，可达10年",
+              "根据数据上报周期而不同，可达10年"
+            ],
+            [
+              "脉冲常数 m³/Pulse",
+              "-",
+              "0.01",
+              "0.01",
+              "0.01",
+              "0.01",
+              "0.01",
+              "0.01",
+              "0.01",
+              "0.01"
+            ],
+            [
+              "总压力损失 Pa",
+              "-",
+              "≤200（不带阀），≤250（带阀）",
+              "≤200（不带阀），≤250（带阀）",
+              "≤200（不带阀），≤250（带阀）",
+              "≤200（不带阀），≤250（带阀）",
+              "≤200（不带阀），≤250（带阀）",
+              "≤200（不带阀），≤250（带阀）",
+              "≤200（不带阀），≤250（带阀）",
+              "≤200（不带阀），≤250（带阀）"
+            ],
+            [
+              "静态电流 μA",
+              "-",
+              "＜10",
+              "＜10",
+              "＜10",
+              "＜10",
+              "＜10",
+              "＜10",
+              "＜10",
+              "＜10"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "D": "钢壳表总宽（仅 SM/S 型适用）",
+          "drawingsNote": "3张图纸分别对应：图1 大钢壳外挂 NB-IoT 模块（宽205×深166，机身深136）；图2 小钢壳 SM 外挂模块（宽206×深161，机身深121）；图3 铝壳 AM 外挂模块（宽193×深167.5）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸（按基表壳体规格归纳）",
+            "headers": [
+              "适用基表",
+              "A 接口中心距 (mm)",
+              "B 接口螺纹",
+              "C 总高 (mm)",
+              "图纸外廓 宽×总深 (mm)"
+            ],
+            "rows": [
+              [
+                "G1.6S / G2.5S / G4S / WG2.5S（大钢壳）",
+                "90±0.50 / 110±0.50 / 130±0.50",
+                "M26×1.5-6g / M30×2-6g / G¾\"B / G1\"B / G1¼\"B",
+                "226 (G1¼\"B为218)",
+                "205 × 166（机身深136）"
+              ],
+              [
+                "G1.6SM / G2.5SM（紧凑钢壳）",
+                "130±0.50 / 110±0.50 / 90±0.50",
+                "M26×1.5-6g / M30×2-6g / G¾\"B / G1\"B / G1¼\"B",
+                "195",
+                "206 × 161（机身深121，D=204@A=130 / 184@A=110或90）"
+              ],
+              [
+                "G1.6AM / G2.5AM（紧凑铝壳）",
+                "130±0.50 / 110±0.50 / 90±0.50",
+                "M26×1.5-6g / M30×2-6g / G⅞\"B / G¾\"B",
+                "196.5",
+                "193 × 167.5"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "retrofit-addon-iot-meter",
+        "casingMaterial": "蓝色钢壳/铝壳基表 + 透明机械字轮罩右下角外挂卡扣式蓝色NB-IoT通信模块（带竖向棒状外置天线）",
+        "primaryColors": [
+          "#3576CB（基表与外挂模块蓝）",
+          "#EF4444（模块红色按键）",
+          "#D8DDE3（钢壳不锈钢腰环）"
+        ],
+        "frontPanelFeatures": "保留原基表矩形机械计数器罩，在计数器右下侧挂接一个带垂直天线柱、小按键、条码与二维码的蓝色外挂NB-IoT通信盒（ZR-AMR-N01）",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": "90 / 110 / 130",
+          "threadSpec": "M26×1.5 / M30×2 / G3/4 / G1 / G1-1/4"
+        },
+        "overallDimensionsMm": {
+          "S_series": {
+            "width": 205,
+            "height": 226,
+            "depth": 166
+          },
+          "SM_series": {
+            "width": 206,
+            "height": 195,
+            "depth": 161
+          },
+          "AM_series": {
+            "width": 193,
+            "height": 196.5,
+            "depth": 167.5
+          }
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.226,
+          "depth": 0.166
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg",
+          "images/product-02.jpg",
+          "images/product-03.jpg"
+        ],
+        "features": [],
+        "params": [],
+        "dimensions": [
+          "images/dimensions-01.jpg",
+          "images/dimensions-02.jpg",
+          "images/dimensions-03.jpg"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:47.724Z",
+      "finalizedAt": "2026-11-27T01:16:15.731Z",
+      "relativeDir": "02-smart-meters/256-modular-iot-upgrade-meter"
+    },
+    {
+      "id": "202",
+      "slug": "202-gprs-iot-gas-meter",
+      "category": {
+        "id": "smart-meters",
+        "name": "智能燃气表系列"
+      },
+      "name": "GPRS物联网燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/znrqb/202.html",
+      "pageFormat": "html-2019",
+      "overview": "GPRS物联网燃气表是在我公司膜式燃气表的基础上，采用GPRS物联网无线通信技术实现居民用户用气数据传输的智能燃气计量产品，它不但具有膜式燃气表的准确计量功能，还实现了定期上报用气数据（自动抄表）、无线远程充值、IC卡预付费、远程阀控、远程调价、故障自动上报、用气记录等功能，安全可靠，方便实用，为燃气经营部门实现科学、高效的管理提供了有效措施，是燃气公司有效提升管理水平的机电一体化高科技产品。",
+      "models": [
+        "IG1.6S-GI / IG1.6S-G",
+        "IG2.5S-GI / IG2.5S-G",
+        "IG4S-GI / IG4S-G",
+        "IWG2.5S-GI / IWG2.5S-G"
+      ],
+      "features": [
+        {
+          "title": "安全可靠",
+          "detail": "采用GPRS通信模组，贴片SIM卡，利用运营商公共网络传输通讯，安全可靠;"
+        },
+        {
+          "title": "扫码即付",
+          "detail": "支持微信扫码、支付宝扫码等扫码即付功能;"
+        },
+        {
+          "title": "数据上传",
+          "detail": "具有自定义周期上报数据，按键触发与上电上报数据功能;"
+        },
+        {
+          "title": "故障上报",
+          "detail": "当出现磁干扰、阀门、异常大流量、低电等异常时，自动关阀并主动上报故障信息到管理系统，便于管理;"
+        },
+        {
+          "title": "远程阀控",
+          "detail": "可远程控制阀门，对突发情况或恶意欠费客户，可远程关阀;"
+        },
+        {
+          "title": "缴费充值",
+          "detail": "可通过移动终端APP或微信公众号进行自助缴费与充值;"
+        },
+        {
+          "title": "双通道充值",
+          "detail": "支持IC卡充值和无线远程充值两种购气充值方式;"
+        },
+        {
+          "title": "不用气关阀",
+          "detail": "可设置两级n天不用气关阀功能，保障安全用气;"
+        },
+        {
+          "title": "可选功能",
+          "detail": "可根据要求增加温度或温度补偿和阶梯计费功能;"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "技术参数/型号",
+            "条件/分项",
+            "IG1.6S-GI / IG1.6S-G",
+            "IG2.5S-GI / IG2.5S-G",
+            "IG4S-GI / IG4S-G",
+            "IWG2.5S-GI / IWG2.5S-G"
+          ],
+          "rows": [
+            [
+              "公称流量m³/h",
+              "-",
+              "1.6",
+              "2.5",
+              "4",
+              "2.5"
+            ],
+            [
+              "最大流量m³/h",
+              "-",
+              "2.5",
+              "4",
+              "6",
+              "6"
+            ],
+            [
+              "最小流量m³/h",
+              "-",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016"
+            ],
+            [
+              "压力损失Pa",
+              "-",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250"
+            ],
+            [
+              "工作压力范围 kPa",
+              "-",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50"
+            ],
+            [
+              "示值误差",
+              "0.1qmax≤q≤qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "qmin≤0.1qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "准确度等级",
+              "-",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "工作电压",
+              "-",
+              "外部DC6V(4节5#碱性电池)、内置3.6V锂电池",
+              "外部DC6V(4节5#碱性电池)、内置3.6V锂电池",
+              "外部DC6V(4节5#碱性电池)、内置3.6V锂电池",
+              "外部DC6V(4节5#碱性电池)、内置3.6V锂电池"
+            ],
+            [
+              "电池寿命",
+              "-",
+              "根据数据上报周期而不同，一天一次可达1年以上",
+              "根据数据上报周期而不同，一天一次可达1年以上",
+              "根据数据上报周期而不同，一天一次可达1年以上",
+              "根据数据上报周期而不同，一天一次可达1年以上"
+            ],
+            [
+              "数据采集方式",
+              "-",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读"
+            ],
+            [
+              "静态工作电流",
+              "-",
+              "<30μA",
+              "<30μA",
+              "<30μA",
+              "<30μA"
+            ],
+            [
+              "支持频段",
+              "-",
+              "GSM/NB-IoT公共网络授权频段",
+              "GSM/NB-IoT公共网络授权频段",
+              "GSM/NB-IoT公共网络授权频段",
+              "GSM/NB-IoT公共网络授权频段"
+            ],
+            [
+              "通讯距离",
+              "-",
+              "GSM/NB-IoT网络覆盖",
+              "GSM/NB-IoT网络覆盖",
+              "GSM/NB-IoT网络覆盖",
+              "GSM/NB-IoT网络覆盖"
+            ],
+            [
+              "通讯周期",
+              "-",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月"
+            ],
+            [
+              "环境参数",
+              "-",
+              "工作温度:-10℃～+40℃、储存温度:-20℃～+60℃ 工作湿度: 5%～95% 无凝结",
+              "工作温度:-10℃～+40℃、储存温度:-20℃～+60℃ 工作湿度: 5%～95% 无凝结",
+              "工作温度:-10℃～+40℃、储存温度:-20℃～+60℃ 工作湿度: 5%～95% 无凝结",
+              "工作温度:-10℃～+40℃、储存温度:-20℃～+60℃ 工作湿度: 5%～95% 无凝结"
+            ]
+          ]
+        },
+        {
+          "tableTitle": "补充技术参数 2",
+          "headers": [
+            "采样方式",
+            "采样方式",
+            "双干簧管脉冲、光电直读计数器",
+            "均可准确计量"
+          ],
+          "rows": [
+            [
+              "防逆功能",
+              "防逆功能",
+              "钢、铝壳表均可选装防逆流装置",
+              "实现燃气表反装不过气"
+            ],
+            [
+              "计量方式",
+              "计量方式",
+              "气量计量、金额计量可切换",
+              "满足不同应用需求，金额计量可调价"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "width": "表体含腰部压封圈总宽（图纸标注 205）",
+          "depth": "含前挂控制盒总深（图纸标注 168，后壳至接口中心 68）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "尺寸代号",
+              "标准螺纹规格",
+              "G1¼B 规格"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "90±0.50 / 110±0.50 / 130±0.50",
+                "90±0.50 / 110±0.50 / 130±0.50"
+              ],
+              [
+                "B (mm) 接口螺纹",
+                "M26×1.5-6g / M30×2-6g / G¾B / G1B",
+                "G1¼B"
+              ],
+              [
+                "C (mm) 总高",
+                "226",
+                "218"
+              ],
+              [
+                "总宽 × 总深 (mm，图纸标注)",
+                "205 × 168（后背距接口中心 68）",
+                "205 × 168（后背距接口中心 68）"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "gprs-smart-diaphragm-meter",
+        "casingMaterial": "蓝色镀锌钢板滚边壳体 + 全蓝一体式智能前盖与浅灰底翻盖",
+        "primaryColors": [
+          "#4B83C3（真兰蓝壳体与上盖）",
+          "#DCD9CF（底部电池/卡仓翻盖）",
+          "#166534（绿色圆形按键）"
+        ],
+        "frontPanelFeatures": "与233同类结构但上盖为蓝色：上嵌矩形机械计数器，中部为横向LCD屏+右侧绿色小圆键，下部为圆弧顶浅灰下翻盖",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": "90 / 110 / 130",
+          "threadSpec": "M26×1.5 / M30×2 / G3/4B / G1B / G1-1/4B"
+        },
+        "overallDimensionsMm": {
+          "width": 205,
+          "height": 226,
+          "depth": 168,
+          "backToPortCenter": 68
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.226,
+          "depth": 0.168
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg"
+        ],
+        "features": [],
+        "params": [],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:48.223Z",
+      "finalizedAt": "2026-11-27T01:16:15.734Z",
+      "relativeDir": "02-smart-meters/202-gprs-iot-gas-meter"
+    },
+    {
+      "id": "204",
+      "slug": "204-lora-lorawan-wireless-meter",
+      "category": {
+        "id": "smart-meters",
+        "name": "智能燃气表系列"
+      },
+      "name": "LoRa扩频及LoRaWan系列无线远传燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/znrqb/204.html",
+      "pageFormat": "html-2019",
+      "overview": "自动抄表: 实现远程抄表，可主动式抄表，也可定时抄表；LoRaWan可自定义周期上报数据。",
+      "models": [
+        "IG1.6-W",
+        "IG2.5-W",
+        "IG1.6-WI",
+        "IG2.5-WI",
+        "IG1.6S-W",
+        "IG2.5S-W",
+        "IG4S-W",
+        "IG1.6S-WI",
+        "IG2.5S-WI",
+        "IG4S-WI",
+        "IWG2.5S-W",
+        "IWG2.5S-WI"
+      ],
+      "features": [
+        {
+          "title": "自动抄表",
+          "detail": "实现远程抄表，可主动式抄表，也可定时抄表;"
+        },
+        {
+          "title": "故障上报",
+          "detail": "当出现磁干扰、阀门异常、异常大流量、死表异常、电量不足等异常时，自动关阀并主动上报故障信息到管理系统，便于管理;"
+        },
+        {
+          "title": "远程充值",
+          "detail": "当为预付费表时，可通过无线方式进行远程空中充值，方便实用;"
+        },
+        {
+          "title": "远程阀控",
+          "detail": "可远程控制阀门，对突发情况或恶意欠费客户，可远程关阀;"
+        },
+        {
+          "title": "远程调价",
+          "detail": "当为预付费及金额计费方式时，可远程预设或即时调价，防止气价波动带来损失;"
+        },
+        {
+          "title": "不用气关阀",
+          "detail": "可设置两级n天不用气关阀功能，保障安全用气;"
+        },
+        {
+          "title": "自助缴费充值",
+          "detail": "可通过移动终端APP或微信公众号进行自助缴费与充值;"
+        },
+        {
+          "title": "提示功能",
+          "detail": "剩余气量及电池电量低于设定值时，即提示用户购气和更换电池;且当表内剩余量或有异常信息时，可立即上报系统"
+        },
+        {
+          "title": "性能特点",
+          "detail": "并通过短信方式及时通知用户或燃气公司及时处理;"
+        },
+        {
+          "title": "校时功能",
+          "detail": "燃气表可通过抄表时，自动与远程系统进行时钟的校核，确保表内时钟准确。"
+        },
+        {
+          "title": "计量准确",
+          "detail": "采用真兰三大核心的宽量程基表，准确计量燃气用量，有效降低输差;"
+        },
+        {
+          "title": "技术先进",
+          "detail": "采用低功耗广域网LPWAN的物联网通信技术(LoRa或LoRaWan)实现数据远程传输;"
+        },
+        {
+          "title": "网络专用",
+          "detail": "系统抄表通过自有LoRa无线网络传输数据到网关，再通过网关与移动通信运营商的公共网络进行数据传输，网络安"
+        },
+        {
+          "title": "性能特点",
+          "detail": "全可靠;"
+        },
+        {
+          "title": "付费灵活",
+          "detail": "支持IC卡充值和无线远程充值的双通道购气充值方式;亦支持后付费及系统后台预付费的缴费方式;"
+        },
+        {
+          "title": "IP等级高",
+          "detail": "采用全密封结构的防尘防水设计，IP防护等级经权威检验可达IP65，使用可靠;"
+        },
+        {
+          "title": "超低功耗",
+          "detail": "采用四节碱性电池供电，使用寿命可达一年以上;"
+        },
+        {
+          "title": "安全可靠",
+          "detail": "采用无损伤滚边压封工艺，密封与防腐性能优异，抗内压能力强，安全性高;"
+        },
+        {
+          "title": "可选功能",
+          "detail": "可根据要求增加机械温度补偿和阶梯气价计费功能。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "技术参数/型号",
+            "条件/分项",
+            "IG1.6-W",
+            "IG2.5-W",
+            "IG1.6-WI",
+            "IG2.5-WI",
+            "IG1.6S-W",
+            "IG2.5S-W",
+            "IG4S-W",
+            "IG1.6S-WI",
+            "IG2.5S-WI",
+            "IG4S-WI",
+            "IWG2.5S-W",
+            "IWG2.5S-WI"
+          ],
+          "rows": [
+            [
+              "公称流量m³/h",
+              "-",
+              "1.6",
+              "2.5",
+              "1.6",
+              "2.5",
+              "1.6",
+              "2.5",
+              "4",
+              "1.6",
+              "2.5",
+              "4",
+              "2.5",
+              "2.5"
+            ],
+            [
+              "最大流量m³/h",
+              "-",
+              "2.5",
+              "4",
+              "2.5",
+              "4",
+              "2.5",
+              "4",
+              "6",
+              "2.5",
+              "4",
+              "6",
+              "6",
+              "6"
+            ],
+            [
+              "最小流量m³/h",
+              "-",
+              "0.016",
+              "0.025",
+              "0.016",
+              "0.025",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016",
+              "0.016"
+            ],
+            [
+              "工作压力 kPa",
+              "-",
+              "0.5~30",
+              "0.5~30",
+              "0.5~30",
+              "0.5~30",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50"
+            ],
+            [
+              "基本误差",
+              "0.1qmax≤q≤qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "基本误差",
+              "qmin≤0.1qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "回转体积dm³",
+              "-",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2"
+            ],
+            [
+              "压力损失Pa",
+              "-",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250"
+            ],
+            [
+              "采样方式",
+              "-",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读",
+              "双脉冲或光电直读"
+            ],
+            [
+              "工作电压",
+              "-",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)",
+              "DC6V(四节碱性电池)"
+            ],
+            [
+              "电池寿命 Month",
+              "-",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12"
+            ],
+            [
+              "静态电流 μA",
+              "-",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30",
+              "<30"
+            ],
+            [
+              "最大电流 mA",
+              "-",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200"
+            ],
+            [
+              "无线参数",
+              "-",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "载波频率 MHz",
+              "-",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz",
+              "470MHz-510MHz"
+            ],
+            [
+              "载波功率 mW",
+              "-",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "接收灵敏度 dbm",
+              "-",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121",
+              "-121"
+            ],
+            [
+              "接收电流 mA",
+              "-",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12",
+              "12"
+            ],
+            [
+              "发射电流 mA",
+              "-",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100",
+              "100"
+            ],
+            [
+              "采集数据间隔 秒/seconds",
+              "-",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4"
+            ],
+            [
+              "无线通讯距离",
+              "-",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "空旷地带 米/meter",
+              "-",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000",
+              ">3000"
+            ],
+            [
+              "建筑物内 米/meter",
+              "-",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500",
+              "100~1500"
+            ]
+          ]
+        },
+        {
+          "tableTitle": "补充技术参数 2",
+          "headers": [
+            "可选项目",
+            "具体配置",
+            "备 注"
+          ],
+          "rows": [
+            [
+              "采样方式",
+              "双干簧管脉冲、光电直读计数器",
+              "均可准确计量"
+            ],
+            [
+              "补偿计量",
+              "机械温度补偿、温压补偿",
+              "实现温度或温度压力的计量补偿"
+            ],
+            [
+              "防逆功能",
+              "钢、铝壳表均可选装防逆流装置",
+              "实现燃气表反装不过气"
+            ],
+            [
+              "泄漏报警",
+              "可选配外接燃气泄漏报警器",
+              "实现燃气泄漏报警并自动关阀"
+            ],
+            [
+              "计量方式",
+              "气量计量、金额计量可切换",
+              "满足不同应用需求，金额计量可调价"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "顶部气口外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "width": "图纸标注表体总宽 205",
+          "depth": "图纸标注左款总深 168 / 右款总深 166.5（后壳至接口中心均为 68）"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸（图纸实测外廓）",
+            "headers": [
+              "尺寸项目",
+              "标准双窗口款（图左）",
+              "单窗口窄面罩款（图右）"
+            ],
+            "rows": [
+              [
+                "A 接口中心距",
+                "以具体基表口径为准（图纸示意标示 A）",
+                "以具体基表口径为准（图纸示意标示 A）"
+              ],
+              [
+                "B 接口螺纹",
+                "图纸示意标示 B",
+                "图纸示意标示 B"
+              ],
+              [
+                "C 总高",
+                "图纸示意标示 C（官网未单独列数值表）",
+                "图纸示意标示 C（官网未单独列数值表）"
+              ],
+              [
+                "总宽 (mm，图纸标注)",
+                "205",
+                "205"
+              ],
+              [
+                "总深 (mm，图纸标注)",
+                "168（后背距接口中心 68）",
+                "166.5（后背距接口中心 68）"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "lora-smart-diaphragm-meter",
+        "casingMaterial": "蓝色钢壳滚边基表 + 蓝黄撞色智能控制前盖（大面积亮黄色下翻盖）",
+        "primaryColors": [
+          "#4B83C3（真兰蓝壳体与前盖上部）",
+          "#FACC15（亮黄色下翻盖）",
+          "#DC2626（红色圆按键）"
+        ],
+        "frontPanelFeatures": "极具辨识度的蓝+亮黄双色前盖：上部为蓝框机械字轮窗，中部LCD屏+红按钮，下部为醒目的亮黄色弧顶大翻盖",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2（标准）"
+        },
+        "overallDimensionsMm": {
+          "width": 205,
+          "depth": "168 / 166.5",
+          "backToPortCenter": 68,
+          "note": "官网图纸未标注 A/B/C 具体数字表"
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.226,
+          "depth": 0.168
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg",
+          "images/product-02.jpg"
+        ],
+        "features": [],
+        "params": [],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:48.708Z",
+      "finalizedAt": "2026-11-27T01:16:15.736Z",
+      "relativeDir": "02-smart-meters/204-lora-lorawan-wireless-meter"
+    },
+    {
+      "id": "205",
+      "slug": "205-residential-ic-cpu-card-meter",
+      "category": {
+        "id": "smart-meters",
+        "name": "智能燃气表系列"
+      },
+      "name": "民用IC卡(CPU卡)膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/znrqb/205.html",
+      "pageFormat": "html-2019",
+      "overview": "预付费用气 : 先交费后用气，解决收费和入户抄表的难题",
+      "models": [
+        "IG1.6",
+        "IG2.5",
+        "IG1.6S",
+        "IG2.5S",
+        "IG4S",
+        "IWG2.5S",
+        "IG1.6SM",
+        "IG2.5SM",
+        "IG1.6AM",
+        "IG2.5AM"
+      ],
+      "features": [
+        {
+          "title": "预付费用气",
+          "detail": "先交费后用气，解决收费和入户抄表的难题;"
+        },
+        {
+          "title": "提示功能",
+          "detail": "剩余气量及电池电量低于设定值时，即提示用户购气和更换电池，故障时提示异常代码;"
+        },
+        {
+          "title": "报警功能",
+          "detail": "当发生阀门、超流量、磁干扰等故障时，燃气表会以声音和显示的方式报警提示;"
+        },
+        {
+          "title": "信息返写功能",
+          "detail": "燃气表可通过IC卡将气量信息、表状态及故障信息，返回到信息管理系统中，以便燃气公司了解用户燃气表的历史使用信息;"
+        },
+        {
+          "title": "防囤气功能",
+          "detail": "可设定购气限额，防止用户囤气，减少燃气公司因气价波动而带来的损失;"
+        },
+        {
+          "title": "防磁干扰功能",
+          "detail": "当检测到外界磁场干扰时，燃气表会自动关闭阀门，切断供气;"
+        },
+        {
+          "title": "透支功能",
+          "detail": "软件系统可自由设定是否允许透支用气。"
+        },
+        {
+          "title": "计量准确",
+          "detail": "采用真兰三大核心的宽量程基表，准确计量燃气用量，有效降低输差;"
+        },
+        {
+          "title": "IP等级高",
+          "detail": "采用全密封结构的防尘防水设计，IP防护等级经权威检验可达IP65，使用可靠;"
+        },
+        {
+          "title": "超低功耗",
+          "detail": "采用三节或四节碱性电池供电，使用寿命可达两年以上;"
+        },
+        {
+          "title": "一表一卡",
+          "detail": "燃气表与用户卡一一对应，防止窜用，且数据经过多重加密，安全可靠;"
+        },
+        {
+          "title": "安全可靠",
+          "detail": "采用滚边压工艺，密封与防腐性能优异，抗内压能力强，安全性高;"
+        },
+        {
+          "title": "操作简单",
+          "detail": "燃气表只需简单设置即可使用;软件界面直观，开户、购气等操作简单易用;"
+        },
+        {
+          "title": "可选功能",
+          "detail": "可根据要求增加机械温度补偿和阶梯气价计费功能。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "技术参数/型号",
+            "条件/分项",
+            "IG1.6",
+            "IG2.5",
+            "IG1.6S",
+            "IG2.5S",
+            "IG4S",
+            "IWG2.5S",
+            "IG1.6SM",
+            "IG2.5SM",
+            "IG1.6AM",
+            "IG2.5AM"
+          ],
+          "rows": [
+            [
+              "公称流量m³/h",
+              "-",
+              "1.6",
+              "2.5",
+              "1.6",
+              "2.5",
+              "4",
+              "2.5",
+              "1.6",
+              "2.5",
+              "1.6",
+              "2.5"
+            ],
+            [
+              "最大流量m³/h",
+              "-",
+              "2.5",
+              "4",
+              "2.5",
+              "4",
+              "6",
+              "6",
+              "2.5",
+              "4",
+              "2.5",
+              "4"
+            ],
+            [
+              "最小流量m³/h",
+              "-",
+              "0.016",
+              "0.025",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016",
+              "0.016",
+              "0.025",
+              "0.016",
+              "0.025"
+            ],
+            [
+              "工作压力 kPa",
+              "-",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50",
+              "0.5~50"
+            ],
+            [
+              "基本误差",
+              "0.1qmax≤q≤qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "基本误差",
+              "qmin≤0.1qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "回转体积dm³",
+              "-",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "1.2",
+              "0.8",
+              "0.8",
+              "0.8",
+              "0.8"
+            ],
+            [
+              "工作电压 VCD",
+              "-",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）",
+              "4.5/6（3节或4节5#碱性电池）"
+            ],
+            [
+              "电池寿命 Year",
+              "-",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2",
+              "2"
+            ],
+            [
+              "脉冲常数 m³/Pulse",
+              "-",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01",
+              "0.1或0.01"
+            ],
+            [
+              "总压力损失 Pa",
+              "-",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250",
+              "≤250"
+            ],
+            [
+              "静态电流 μA",
+              "-",
+              "<10",
+              "<10",
+              "<10",
+              "<10",
+              "<10",
+              "<10",
+              "<10",
+              "<10",
+              "<10",
+              "<10"
+            ],
+            [
+              "最大电流 mA",
+              "-",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200",
+              "<200"
+            ]
+          ]
+        },
+        {
+          "tableTitle": "补充技术参数 2",
+          "headers": [
+            "可选项目",
+            "具体配置",
+            "备 注"
+          ],
+          "rows": [
+            [
+              "补偿计量",
+              "机械温度补偿、温压补偿",
+              "实现温度或温度压力的计量补偿"
+            ],
+            [
+              "防逆功能",
+              "钢、铝壳表均可选装防逆流装置",
+              "实现燃气表反装不过气"
+            ],
+            [
+              "泄露报警",
+              "可选配外接燃气泄漏报警器",
+              "实现燃气泄漏报警并自动关阀"
+            ],
+            [
+              "计量方式",
+              "气量计量、金额计量可切换",
+              "满足不同应用需求，金额计量可调价"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "note": "官网本页面未提供外形尺寸图与尺寸表（基表尺寸可参考同系列 G1.6~G4S / SM / AM 规格）"
+        },
+        "tables": []
+      },
+      "modelingHints": {
+        "equipmentCategory": "ic-card-diaphragm-meter",
+        "casingMaterial": "蓝色钢壳基表 + 一体化蓝色斜肩前盖与米白色下部插卡/电池翻盖",
+        "primaryColors": [
+          "#4B83C3（蓝色壳体与面板）",
+          "#E5E3DA（米白色下部插卡仓盖）",
+          "#DC2626（红色按键）"
+        ],
+        "frontPanelFeatures": "前挂式IC卡智能控制盒，顶部为机械计数器，中部为LCD液晶余额/余量显示窗（示例显示2.20）与红色插卡触发键，底部米白翻盖内藏IC卡读卡槽与电池盒",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2（以具体基表型号为准）"
+        },
+        "overallDimensionsMm": {
+          "note": "官网未提供本产品独立尺寸表，外形与同代 S/SM/AM 表体相近"
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.205,
+          "height": 0.226,
+          "depth": 0.168
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg",
+          "images/product-02.jpg"
+        ],
+        "features": [],
+        "params": [],
+        "dimensions": [],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:48.992Z",
+      "finalizedAt": "2026-11-27T01:16:15.738Z",
+      "relativeDir": "02-smart-meters/205-residential-ic-cpu-card-meter"
+    },
+    {
+      "id": "379",
+      "slug": "379-residential-ultrasonic-gas-meter",
+      "category": {
+        "id": "ultrasonic-meters",
+        "name": "超声波燃气表系列"
+      },
+      "name": "民用超声波燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/chaoshengboranqibiaoxilie/379.html",
+      "pageFormat": "image-2025",
+      "overview": "民用超声波燃气表是真兰自主研发生产的宽量程、高精度、低功耗、长寿命的电子式计量仪表。该仪表采用自研的超声波计量模组，搭载低功耗高集成度SoC芯片，搭配声时测量控制核心算法，内部无机械可动部件，计量精准稳定可靠，有效降低计量输差。",
+      "models": [
+        "UG1.6S",
+        "UG2.5S",
+        "UG4S",
+        "UWG4S"
+      ],
+      "features": [
+        {
+          "title": "高精度",
+          "detail": "精度曲线平滑，电子化校准高精度修正"
+        },
+        {
+          "title": "长寿命",
+          "detail": "全电子结构，无机械传动运行无噪声"
+        },
+        {
+          "title": "结构精巧",
+          "detail": "体积小、重量轻，易于运输、安装"
+        },
+        {
+          "title": "数据双备份",
+          "detail": "独立数据存储模块，确保计量数据准确可靠"
+        },
+        {
+          "title": "温压补偿",
+          "detail": "搭载高精度温度、压力传感器，实现工况和标况下的精确计量"
+        },
+        {
+          "title": "反向流检测",
+          "detail": "判别流体方向，对表具反向安装进行报警"
+        },
+        {
+          "title": "声速防拆",
+          "detail": "判断表具是否被拆除，增强用气安全性"
+        },
+        {
+          "title": "异常流量分析",
+          "detail": "对于超大流、微小流、恒流，判断更为精确及时"
+        },
+        {
+          "title": "模组特点·计量更稳定",
+          "detail": "复现性好、小流不漂移；量程范围宽，抗过载能力1.5Qmax；支持天然气/人工煤气/液化石油气"
+        },
+        {
+          "title": "模组特点·使用更放心",
+          "detail": "防攻击（电磁场/振动/流场/电池）；模组即是基表，独立计量，计量数据独立存储，不依赖远传控制板"
+        },
+        {
+          "title": "模组特点·数据更丰富",
+          "detail": "集成温度/温压传感器，可配合控制板实现保压检漏；实时自诊断、故障告警；提供多种原始数据，可供数据挖掘"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "单位/条件",
+            "UG1.6S",
+            "UG2.5S",
+            "UG4S",
+            "UWG4S"
+          ],
+          "rows": [
+            [
+              "公称流量",
+              "m³/h",
+              "1.6",
+              "2.5",
+              "4",
+              "4"
+            ],
+            [
+              "最大流量",
+              "m³/h",
+              "2.5",
+              "4",
+              "6",
+              "6"
+            ],
+            [
+              "最小流量",
+              "m³/h",
+              "0.016",
+              "0.025",
+              "0.04",
+              "0.016"
+            ],
+            [
+              "压力损失",
+              "Pa",
+              "≤200",
+              "≤200",
+              "≤200",
+              "≤200"
+            ],
+            [
+              "最大工作压力",
+              "kPa",
+              "50",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差",
+              "Qt≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "Qmin≤Q<Qt",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "准确度等级",
+              "-",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "工作电压",
+              "-",
+              "外部DC6V 4节5#碱性电池 (锂电池DC3.6V)",
+              "外部DC6V 4节5#碱性电池 (锂电池DC3.6V)",
+              "外部DC6V 4节5#碱性电池 (锂电池DC3.6V)",
+              "外部DC6V 4节5#碱性电池 (锂电池DC3.6V)"
+            ],
+            [
+              "供电方式",
+              "-",
+              "干电/锂电",
+              "干电/锂电",
+              "干电/锂电",
+              "干电/锂电"
+            ],
+            [
+              "防护等级",
+              "-",
+              "干电池IP65、锂电IP67",
+              "干电池IP65、锂电IP67",
+              "干电池IP65、锂电IP67",
+              "干电池IP65、锂电IP67"
+            ],
+            [
+              "数据采集方式",
+              "-",
+              "超声波测量",
+              "超声波测量",
+              "超声波测量",
+              "超声波测量"
+            ],
+            [
+              "环境参数",
+              "-",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "总高度（壳体底至接口顶部）",
+          "C": "表体总宽度",
+          "D": "表体前后总深度",
+          "E": "表体背面至接口中心距",
+          "M": "顶部接口螺纹规格"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形及安装尺寸",
+            "headers": [
+              "尺寸代号",
+              "UG1.6S-4S / UWG4S"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "130±0.50"
+              ],
+              [
+                "B (mm) 总高",
+                "132"
+              ],
+              [
+                "C (mm) 总宽",
+                "203"
+              ],
+              [
+                "D (mm) 总深",
+                "101"
+              ],
+              [
+                "E (mm) 背面至接口中心",
+                "30"
+              ],
+              [
+                "M (mm) 接口螺纹",
+                "M30×2"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "residential-ultrasonic-gas-meter",
+        "casingMaterial": "紧凑扁平式蓝色金属背腔 + 浅灰白全包覆ABS流线型正面壳体（带横向三条装饰凹槽电池盖）",
+        "primaryColors": [
+          "#ECECE8（浅灰白正面主壳）",
+          "#2563EB（背部金属壳体与顶部蓝帽）",
+          "#DC2626（红色圆形按键）",
+          "#374151（宽屏LCD）"
+        ],
+        "frontPanelFeatures": "扁平横向电子表造型（厚度仅101mm、高度仅132mm！）：无机械字轮，左侧集中布置宽幅LCD液晶屏、红外光口、红色与白色双按键及蜂鸣/通信孔，右侧为带3条水平筋槽的电池仓门",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": 130,
+          "threadSpec": "M30×2"
+        },
+        "overallDimensionsMm": {
+          "width": 203,
+          "height": 132,
+          "depth": 101,
+          "portCenterDistance": 130,
+          "backToPortCenter": 30
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.203,
+          "height": 0.132,
+          "depth": 0.101
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:49.912Z",
+      "finalizedAt": "2026-11-27T01:16:15.740Z",
+      "relativeDir": "03-ultrasonic-meters/379-residential-ultrasonic-gas-meter"
+    },
+    {
+      "id": "380",
+      "slug": "380-commercial-ultrasonic-gas-meter",
+      "category": {
+        "id": "ultrasonic-meters",
+        "name": "超声波燃气表系列"
+      },
+      "name": "工商业超声波燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/chaoshengboranqibiaoxilie/380.html",
+      "pageFormat": "image-2025",
+      "overview": "工商业超声波燃气表是真兰自主研发生产的宽量程、高精度、低功耗、长寿命的电子式计量仪表。该仪表采用自研的超声波计量模组，搭载低功耗高集成度SoC芯片，搭配声时测量控制核心算法，内部无机械可动部件，计量精准稳定可靠，有效降低计量输差。",
+      "models": [
+        "UG6S",
+        "UG10S",
+        "UG16S",
+        "UG25S",
+        "UG40S"
+      ],
+      "features": [
+        {
+          "title": "高精度",
+          "detail": "精度曲线平滑，电子化校准高精度修正"
+        },
+        {
+          "title": "长寿命",
+          "detail": "全电子结构，无机械传动运行无噪声"
+        },
+        {
+          "title": "结构精巧",
+          "detail": "体积小、重量轻，易于运输、安装"
+        },
+        {
+          "title": "数据双备份",
+          "detail": "独立数据存储模块，确保计量数据准确可靠"
+        },
+        {
+          "title": "温压补偿",
+          "detail": "搭载高精度温度、压力传感器，实现工况和标况下的精确计量"
+        },
+        {
+          "title": "反向流检测",
+          "detail": "判别流体方向，对表具反向安装进行报警"
+        },
+        {
+          "title": "声速防拆",
+          "detail": "判断表具是否被拆除，增强用气安全性"
+        },
+        {
+          "title": "异常流量分析",
+          "detail": "对于超大流、微小流、恒流，判断更为精确及时"
+        },
+        {
+          "title": "模组特点·计量更稳定",
+          "detail": "复现性好、小流不漂移；量程范围宽，抗过载能力1.5Qmax；支持天然气/人工煤气/液化石油气"
+        },
+        {
+          "title": "模组特点·使用更放心",
+          "detail": "防攻击（电磁场/振动/流场/电池）；模组即是基表，独立计量，计量数据独立存储，不依赖远传控制板"
+        },
+        {
+          "title": "模组特点·数据更丰富",
+          "detail": "集成温度/温压传感器，可配合控制板实现保压检漏；实时自诊断、故障告警；提供多种原始数据，可供数据挖掘"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "单位/条件",
+            "UG6S",
+            "UG10S",
+            "UG16S",
+            "UG25S",
+            "UG40S"
+          ],
+          "rows": [
+            [
+              "公称流量",
+              "m³/h",
+              "6",
+              "10",
+              "16",
+              "25",
+              "40"
+            ],
+            [
+              "最大流量",
+              "m³/h",
+              "10",
+              "16",
+              "25",
+              "40",
+              "65"
+            ],
+            [
+              "最小流量",
+              "m³/h",
+              "0.06",
+              "0.1",
+              "0.16",
+              "0.25",
+              "0.4"
+            ],
+            [
+              "最大工作压力",
+              "kPa",
+              "50",
+              "50",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差",
+              "Qt≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "Qmin≤Q<Qt",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "准确度等级",
+              "-",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "工作电压",
+              "-",
+              "双锂电池DC3.6V、碱性电池",
+              "双锂电池DC3.6V、碱性电池",
+              "双锂电池DC3.6V、碱性电池",
+              "双锂电池DC3.6V、碱性电池",
+              "双锂电池DC3.6V、碱性电池"
+            ],
+            [
+              "保护等级",
+              "-",
+              "干电池IP65、锂电IP67",
+              "干电池IP65、锂电IP67",
+              "干电池IP65、锂电IP67",
+              "干电池IP65、锂电IP67",
+              "干电池IP65、锂电IP67"
+            ],
+            [
+              "数据采集方式",
+              "-",
+              "超声波测量",
+              "超声波测量",
+              "超声波测量",
+              "超声波测量",
+              "超声波测量"
+            ],
+            [
+              "环境参数",
+              "-",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-25℃~+55℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "总高度（壳体底至接头顶部）",
+          "C": "表体含腰环总宽度",
+          "D": "含前挂电子面板总深度",
+          "E": "表体背面至接口中心距",
+          "M": "顶部接口螺纹规格"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "产品型号",
+              "UG6S",
+              "UG10S-16S",
+              "UG25S-40S"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "152.4±0.5",
+                "220±0.5",
+                "220±0.5"
+              ],
+              [
+                "B (mm) 总高",
+                "182",
+                "246",
+                "246"
+              ],
+              [
+                "C (mm) 总宽",
+                "224.6",
+                "330",
+                "330"
+              ],
+              [
+                "D (mm) 总深",
+                "165.1",
+                "183.6",
+                "183.6"
+              ],
+              [
+                "E (mm) 背面至接口中心",
+                "66.7",
+                "77",
+                "77"
+              ],
+              [
+                "M (mm) 接口螺纹",
+                "G1¼″B",
+                "G2″B",
+                "G2½″B"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "commercial-ultrasonic-gas-meter",
+        "casingMaterial": "蓝色重型钢制滚边基腔 + 前挂横置圆角矩形灰白/蓝色双区电子表头（右侧接头带黄铜压力/测温取压口）",
+        "primaryColors": [
+          "#4B83C3（钢壳主体与电池盖板）",
+          "#E5E5E0（前挂电子表框）",
+          "#C4A747（黄铜大口径接口与测压旋钮）"
+        ],
+        "frontPanelFeatures": "横向大尺寸电子控制面板：左半区为全电子LCD屏（无机械字轮）、双功能键、红外光电口与Type-C/调试口，右半区为4颗螺钉固定的蓝色跑道圆电池仓门；顶部大口径金属螺纹口右侧带测压嘴",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": "152.4 (UG6S) / 220 (UG10S-40S)",
+          "threadSpec": "G1-1/4B / G2B / G2-1/2B"
+        },
+        "overallDimensionsMm": {
+          "UG6S": {
+            "width": 224.6,
+            "height": 182,
+            "depth": 165.1,
+            "portCenterDistance": 152.4,
+            "backToPortCenter": 66.7
+          },
+          "UG10S_16S": {
+            "width": 330,
+            "height": 246,
+            "depth": 183.6,
+            "portCenterDistance": 220,
+            "backToPortCenter": 77
+          },
+          "UG25S_40S": {
+            "width": 330,
+            "height": 246,
+            "depth": 183.6,
+            "portCenterDistance": 220,
+            "backToPortCenter": 77
+          }
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.33,
+          "height": 0.246,
+          "depth": 0.184
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:50.230Z",
+      "finalizedAt": "2026-11-27T01:16:15.742Z",
+      "relativeDir": "03-ultrasonic-meters/380-commercial-ultrasonic-gas-meter"
+    },
+    {
+      "id": "206",
+      "slug": "206-commercial-iot-diaphragm-meter",
+      "category": {
+        "id": "commercial-meters",
+        "name": "工商业燃气表系列"
+      },
+      "name": "工商业物联网膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/gsyb/206.html",
+      "pageFormat": "image-2025",
+      "overview": "工商业智能膜式燃气表是在真兰工商业宽量程膜式燃气表的基础上，采用NB-loT、4G物联网无线通信技术实现工商用户用气数据传输的智能燃气计量产品，它不但具有工商业膜式燃气表的精确计量功能，还实现了定期上报用气数据（自动抄表）、物联网远程充值、IC卡预付费、远程阀控、远程调价、故障自动上报、用气记录等功能，安全可靠，方便实用，为燃气经营部门实现科学、高效的管理提供了有效措施，是燃气公司有效提升管理水平的机电一体化高科技产品。",
+      "models": [
+        "IG6SM",
+        "IG10S(II)",
+        "IG16S(II)",
+        "IG25S(II)",
+        "IWG6SM",
+        "IWG10S(II)",
+        "IWG16S(II)",
+        "IWG25S(II)"
+      ],
+      "features": [
+        {
+          "title": "远程抄表",
+          "detail": "无需人工上门抄表，系统自动进行数据采集、用量统计与费用核算；"
+        },
+        {
+          "title": "远程阀控",
+          "detail": "可远程控制开关阀，对阀门状态实时监测异常时自动关阀；"
+        },
+        {
+          "title": "远程缴费",
+          "detail": "通过APP或微信公众号即可完成自助缴费、余额查询与充值缴费；"
+        },
+        {
+          "title": "智能防拆",
+          "detail": "内置位置监测系统，实时感知异常情况，一旦检测到位移，立即自动关阀；"
+        },
+        {
+          "title": "表警联动",
+          "detail": "与燃气报警器联动，当报警器检测到燃气泄漏时，立即自动关阀；"
+        },
+        {
+          "title": "智能流量监测",
+          "detail": "可精准识别超大流、恒流、微小流等异常情况，一旦触发阈值，立即自动关阀；"
+        },
+        {
+          "title": "故障上报",
+          "detail": "当出现磁干扰、阀门异常、过载流量、低电等异常时，自动关阀并主动上报；"
+        },
+        {
+          "title": "可选功能",
+          "detail": "可根据要求增加阶梯计费功能，实现多达5阶6价的阶梯计费方案。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "IG6SM",
+            "IG10S(II)",
+            "IG16S(II)",
+            "IG25S(II)",
+            "IWG6SM",
+            "IWG10S(II)",
+            "IWG16S(II)",
+            "IWG25S(II)"
+          ],
+          "rows": [
+            [
+              "公称流量 (m³/h)",
+              "6",
+              "10",
+              "16",
+              "25",
+              "6",
+              "10",
+              "16",
+              "25"
+            ],
+            [
+              "最大流量 (m³/h)",
+              "10",
+              "16",
+              "25",
+              "40",
+              "10",
+              "16",
+              "25",
+              "40"
+            ],
+            [
+              "最小流量 (m³/h)",
+              "0.06",
+              "0.1",
+              "0.16",
+              "0.25",
+              "0.04",
+              "0.06",
+              "0.1",
+              "0.16"
+            ],
+            [
+              "压力损失 (Pa)",
+              "≤250",
+              "≤375",
+              "≤375",
+              "≤375",
+              "≤250",
+              "≤375",
+              "≤375",
+              "≤375"
+            ],
+            [
+              "最大工作压力 (kPa)",
+              "30",
+              "30",
+              "30",
+              "30",
+              "30",
+              "30",
+              "30",
+              "30"
+            ],
+            [
+              "示值误差 0.1Qmax≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差 Qmin≤Q<0.1Qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "准确度等级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "工作电压",
+              "外部DC6V (4节5#碱性电池)/(锂电)",
+              "外部DC6V (4节5#碱性电池)/(锂电)",
+              "外部DC6V (4节5#碱性电池)/(锂电)",
+              "外部DC6V (4节5#碱性电池)/(锂电)",
+              "外部DC6V (4节5#碱性电池)/(锂电)",
+              "外部DC6V (4节5#碱性电池)/(锂电)",
+              "外部DC6V (4节5#碱性电池)/(锂电)",
+              "外部DC6V (4节5#碱性电池)/(锂电)"
+            ],
+            [
+              "电池寿命",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上",
+              "根据数据上报周期而不同，可达1年以上"
+            ],
+            [
+              "数据采集方式",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲",
+              "双霍尔脉冲"
+            ],
+            [
+              "支持频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段",
+              "NB-IoT公共网络授权频段"
+            ],
+            [
+              "通讯距离",
+              "NB-IoT网络覆盖",
+              "NB-IoT网络覆盖",
+              "NB-IoT网络覆盖",
+              "NB-IoT网络覆盖",
+              "NB-IoT网络覆盖",
+              "NB-IoT网络覆盖",
+              "NB-IoT网络覆盖",
+              "NB-IoT网络覆盖"
+            ],
+            [
+              "通讯周期",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月",
+              "可自定义小时、天、月"
+            ],
+            [
+              "环境参数",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结",
+              "工作温度:-10℃~+40℃、储存温度:-20℃~+60℃、湿度:5%~95% 无凝结"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "表体顶部接头外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "D": "含前挂智能控制盒总深度",
+          "E": "基表壳体含腰环前后深度",
+          "F": "基表含腰环总宽度",
+          "M": "配套管接头内螺纹规格"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "产品型号",
+              "IG6SM",
+              "IG10S(II)",
+              "IG16S(II)",
+              "IG25S(II)"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "152.4±0.5",
+                "250±0.5",
+                "280±0.5",
+                "335±0.5"
+              ],
+              [
+                "B (mm) 表接头螺纹",
+                "G1¼″",
+                "G2″",
+                "G2″",
+                "G2½″"
+              ],
+              [
+                "C (mm) 总高",
+                "242.5",
+                "328",
+                "376",
+                "428"
+              ],
+              [
+                "D (mm) 总深",
+                "185.4",
+                "226",
+                "248.4",
+                "296"
+              ],
+              [
+                "E (mm) 壳体深",
+                "152",
+                "191",
+                "214",
+                "263"
+              ],
+              [
+                "F (mm) 总宽",
+                "226.2",
+                "366",
+                "395.4",
+                "473.8"
+              ],
+              [
+                "M (mm) 接管内螺纹",
+                "R1″",
+                "R1½″",
+                "R1½″",
+                "R2″"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "commercial-iot-diaphragm-meter",
+        "casingMaterial": "大尺寸蓝色镀锌钢板滚边压封工商业壳体 + 不锈钢腰箍环 + 居中前挂蓝色物联网控制盒（配米灰底盖）",
+        "primaryColors": [
+          "#4B83C3（大型钢壳与控制盒上盖）",
+          "#E2DFD5（控制盒下翻盖）",
+          "#D8DDE3（不锈钢腰环）",
+          "#DC2626（红按键）"
+        ],
+        "frontPanelFeatures": "宽大蓝色矩形表箱居中悬挂同款民用规格竖向智能控制盒（含机械字轮窗+LCD屏+红色按钮+米白翻盖），顶部左右两侧为大口径镀锌金属气口",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": "152.4 / 250 / 280 / 335",
+          "threadSpec": "G1-1/4 / G2 / G2-1/2"
+        },
+        "overallDimensionsMm": {
+          "IG6SM": {
+            "width": 226.2,
+            "height": 242.5,
+            "depth": 185.4,
+            "bodyDepth": 152,
+            "portCenterDistance": 152.4
+          },
+          "IG10S_II": {
+            "width": 366,
+            "height": 328,
+            "depth": 226,
+            "bodyDepth": 191,
+            "portCenterDistance": 250
+          },
+          "IG16S_II": {
+            "width": 395.4,
+            "height": 376,
+            "depth": 248.4,
+            "bodyDepth": 214,
+            "portCenterDistance": 280
+          },
+          "IG25S_II": {
+            "width": 473.8,
+            "height": 428,
+            "depth": 296,
+            "bodyDepth": 263,
+            "portCenterDistance": 335
+          }
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.395,
+          "height": 0.376,
+          "depth": 0.248
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:51.310Z",
+      "finalizedAt": "2026-11-27T01:16:15.744Z",
+      "relativeDir": "04-commercial-meters/206-commercial-iot-diaphragm-meter"
+    },
+    {
+      "id": "207",
+      "slug": "207-commercial-ic-card-diaphragm-meter",
+      "category": {
+        "id": "commercial-meters",
+        "name": "工商业燃气表系列"
+      },
+      "name": "工商业IC卡膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/gsyb/207.html",
+      "pageFormat": "html-2019",
+      "overview": "真兰工商业IC卡膜式燃气表是一款具有预付费用气及控制功能的大流量燃气表，采用IC卡作为信息载体，具有宽量程准确计量，性能稳定、安全可靠、简单易用、美观小巧等优点，适用于大流量用户(如工厂锅炉、酒店、饭店等)的预付费计量。具有计量准确、预付费用控制、阶梯气价(可选)、防囤积气量，信息上传、防磁干扰盗气、可选透支、信息提示、报警提示等功能，是燃气公司解决入户抄表和收费难问题，提高管理水平和经济效益的理想选择。\n\n该产品符合如下标准:\n\nA、GB/T6968-2011《膜式燃气表》\n\nB、CJ/T112-2008《IC卡膜式燃气表》",
+      "models": [
+        "IWG6S",
+        "IWG10S",
+        "IWG16S",
+        "IWG25S",
+        "IG40S",
+        "IG65S",
+        "IG100S"
+      ],
+      "features": [
+        {
+          "title": "低功耗",
+          "detail": "四节碱性电池，使用寿命超过1年；"
+        },
+        {
+          "title": "一表一卡",
+          "detail": "燃气表与用户卡一 一对应，防止窜用，且数据经过特殊加密；"
+        },
+        {
+          "title": "操作简单",
+          "detail": "燃气表只需简单设置即可使用，软件界面直观，开户、购气等操作简单易用；"
+        },
+        {
+          "title": "性能特点",
+          "detail": "采用真兰宽量程膜式燃气表基表，计量范围更宽，适用范围更广，可有效降低小端流量的计量损失；"
+        },
+        {
+          "title": "性能特点",
+          "detail": "电池盒采用双层环绕防水墙设计，能保证电池的防水密封，有效提高电池的使用时间；"
+        },
+        {
+          "title": "可选配置",
+          "detail": "可根据要求增加机械温度补偿，电子温度补偿，电子压力补偿，电子温压补偿和阶梯计费功能。"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "技术参数/型号",
+            "条件/分项",
+            "IWG6S",
+            "IWG10S",
+            "IWG16S",
+            "IWG25S",
+            "IG40S",
+            "IG65S",
+            "IG100S"
+          ],
+          "rows": [
+            [
+              "公称流量m³/h",
+              "-",
+              "6",
+              "10",
+              "16",
+              "25",
+              "40",
+              "65",
+              "100"
+            ],
+            [
+              "最大流量m³/h",
+              "-",
+              "10",
+              "16",
+              "25",
+              "40",
+              "65",
+              "100",
+              "160"
+            ],
+            [
+              "最小流量m³/h",
+              "-",
+              "0.04",
+              "0.06",
+              "0.1",
+              "0.16",
+              "0.4",
+              "0.65",
+              "1.0"
+            ],
+            [
+              "压力损失 Pa",
+              "-",
+              "≤250",
+              "≤375",
+              "≤375",
+              "≤375",
+              "≤375",
+              "≤500",
+              "≤500"
+            ],
+            [
+              "脉冲常数 m³/Pulse",
+              "-",
+              "0.1",
+              "0.1",
+              "0.1",
+              "0.1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "工作压力范围 kPa",
+              "-",
+              "0.5~30",
+              "0.5~30",
+              "0.5~30",
+              "0.5~30",
+              "0.5~30",
+              "0.5~30",
+              "0.5~30"
+            ],
+            [
+              "示值误差",
+              "0.1qmax≤q≤qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "qmin≤0.1qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "工作电压",
+              "-",
+              "DC6V(4节5#碱性电池)",
+              "DC6V(4节5#碱性电池)",
+              "DC6V(4节5#碱性电池)",
+              "DC6V(4节5#碱性电池)",
+              "DC6V(4节5#碱性电池)",
+              "DC6V(4节5#碱性电池)",
+              "DC6V(4节5#碱性电池)"
+            ],
+            [
+              "电池寿命",
+              "-",
+              "正常条件下可用1年以上",
+              "正常条件下可用1年以上",
+              "正常条件下可用1年以上",
+              "正常条件下可用1年以上",
+              "正常条件下可用1年以上",
+              "正常条件下可用1年以上",
+              "正常条件下可用1年以上"
+            ],
+            [
+              "静态工作电流",
+              "-",
+              "≤30μA",
+              "≤30μA",
+              "≤30μA",
+              "≤30μA",
+              "≤30μA",
+              "≤30μA",
+              "≤30μA"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "图1_IWG6S_25S": "A=中心距, B=表接头螺纹, C=总高, D=总深, E=背壁距接口中心, F=总宽, M=接管螺纹",
+          "图2_G6_G100带外挂阀组": "H1=含顶部电动控制阀总高, H2=基表体高, S=中心距, L=表体宽, B=表体含前凸总深, D=背壁距接口中心"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸（IWG6S ~ IWG25S 标准一体化结构）",
+            "headers": [
+              "型号规格",
+              "IWG6S",
+              "IWG10S",
+              "IWG16S",
+              "IWG25S"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "160±0.50",
+                "200±0.50",
+                "240±0.50",
+                "300±0.50"
+              ],
+              [
+                "B (mm) 表接头螺纹",
+                "G1¼\"",
+                "G2\"",
+                "G2\"",
+                "M80×3"
+              ],
+              [
+                "C (mm) 总高",
+                "273.5",
+                "327.5",
+                "375.5",
+                "437"
+              ],
+              [
+                "D (mm) 总深",
+                "203",
+                "226",
+                "249",
+                "297"
+              ],
+              [
+                "E (mm) 背面至接口中心",
+                "85",
+                "96",
+                "107",
+                "132"
+              ],
+              [
+                "F (mm) 总宽",
+                "254.5",
+                "316",
+                "355.5",
+                "438.8"
+              ],
+              [
+                "M (mm) 接管螺纹",
+                "R1",
+                "R1½",
+                "R1½",
+                "R2"
+              ]
+            ]
+          },
+          {
+            "tableTitle": "外形尺寸（G6 ~ G100 外挂立式阀控器结构）",
+            "headers": [
+              "型号规格",
+              "G6",
+              "G10",
+              "G16",
+              "G25",
+              "G40",
+              "G65",
+              "G100"
+            ],
+            "rows": [
+              [
+                "H1 (mm) 含阀总高",
+                "571",
+                "575",
+                "623",
+                "685",
+                "828",
+                "990",
+                "990"
+              ],
+              [
+                "H2 (mm) 基表高度",
+                "273.5",
+                "327.5",
+                "375.5",
+                "437",
+                "568",
+                "730",
+                "730"
+              ],
+              [
+                "S (mm) 接口中心距",
+                "160",
+                "200",
+                "240",
+                "300",
+                "320",
+                "380",
+                "380"
+              ],
+              [
+                "L (mm) 基表宽度",
+                "254.5",
+                "316",
+                "355.5",
+                "438.8",
+                "508",
+                "635",
+                "635"
+              ],
+              [
+                "B (mm) 总深",
+                "192",
+                "216",
+                "238",
+                "285.5",
+                "420",
+                "522",
+                "522"
+              ],
+              [
+                "D (mm) 背面至接口中心",
+                "85",
+                "96",
+                "107",
+                "132",
+                "208",
+                "258",
+                "258"
+              ],
+              [
+                "表接头螺纹",
+                "G1¼\"",
+                "G2\"",
+                "G2\"",
+                "M80×3",
+                "M80×3",
+                "M120×4",
+                "M120×4"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "commercial-ic-card-diaphragm-meter",
+        "casingMaterial": "蓝色重型钢制滚边工商业基表 + 两种结构形态（小表体一体前挂式 / 大表体左侧口立式外接金属阀体+信号线+顶部IC卡控制箱）",
+        "primaryColors": [
+          "#4B83C3（蓝色主箱与控制箱）",
+          "#E5E3DA（米白IC卡仓翻盖）",
+          "#C0C5CE（立式铸铝/不锈钢阀体与脉冲信号线）"
+        ],
+        "frontPanelFeatures": "提供双构型建模参考：左侧大流量表在左接口上方串接侧向电动截止阀与智能IC卡控制器（通过白色信号线连接正面机械计数器盒）；右侧中小表将IC卡控制器直接前挂在表箱中央",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical (或顶部阀体侧向接出)",
+          "centerDistanceMm": "160 ~ 380",
+          "threadSpec": "G1-1/4 / G2 / M80×3 / M120×4"
+        },
+        "overallDimensionsMm": {
+          "IWG6S": {
+            "width": 254.5,
+            "height": 273.5,
+            "depth": 203
+          },
+          "IWG25S": {
+            "width": 438.8,
+            "height": 437,
+            "depth": 297
+          },
+          "G40": {
+            "width": 508,
+            "height_with_valve": 828,
+            "body_height": 568,
+            "depth": 420
+          },
+          "G100": {
+            "width": 635,
+            "height_with_valve": 990,
+            "body_height": 730,
+            "depth": 522
+          }
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.439,
+          "height": 0.685,
+          "depth": 0.297
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg"
+        ],
+        "features": [],
+        "params": [],
+        "dimensions": [
+          "images/dimensions-01.png",
+          "images/dimensions-02.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:51.243Z",
+      "finalizedAt": "2026-11-27T01:16:15.747Z",
+      "relativeDir": "04-commercial-meters/207-commercial-ic-card-diaphragm-meter"
+    },
+    {
+      "id": "208",
+      "slug": "208-wide-range-commercial-diaphragm-meter",
+      "category": {
+        "id": "commercial-meters",
+        "name": "工商业燃气表系列"
+      },
+      "name": "宽量程工商业膜式燃气表",
+      "sourceUrl": "https://www.zenner-metering.com/gsyb/208.html",
+      "pageFormat": "image-2025",
+      "overview": "宽量程工商业燃气表采用宽量程计量精度调整工艺，确保燃气表的误差曲线更平直，以提高燃气表的计量精度，减小误差分散性。G6、G10、G16、G25每种表型均为独立型号规格，且回转体积不同，更适应于不同应用场合的精确计量，产品体积小，重量轻，适用于多种场合使用。",
+      "models": [
+        "WG6SM",
+        "WG10S(II)",
+        "WG16S(II)",
+        "WG25S(II)"
+      ],
+      "features": [
+        {
+          "title": "宽量程",
+          "detail": "量程比高达250倍，实现更宽流量范围的准确计量；"
+        },
+        {
+          "title": "冗余设计",
+          "detail": "采用阀系冗余设计技术，实现燃气表的长期准确计量；"
+        },
+        {
+          "title": "密封性好",
+          "detail": "采用一体式不锈钢封圈，保证燃气表长期密封性；"
+        },
+        {
+          "title": "耐压等级高",
+          "detail": "可承受75kPa的高压密封性测试，使用更安全；"
+        },
+        {
+          "title": "耐腐蚀",
+          "detail": "优质镀锌钢板外壳，防腐性能好；"
+        },
+        {
+          "title": "自主专利",
+          "detail": "20多项自主专利技术，为产品质量保驾护航；"
+        },
+        {
+          "title": "规格齐全",
+          "detail": "G6、G10、G16、G25为独立型号，精准适配不同应用场景；"
+        },
+        {
+          "title": "可拓展",
+          "detail": "预留脉冲输出接口，为拓展成智能燃气表；"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "产品型号",
+            "单位/条件",
+            "WG6SM",
+            "WG10S(II)",
+            "WG16S(II)",
+            "WG25S(II)"
+          ],
+          "rows": [
+            [
+              "公称流量",
+              "m³/h",
+              "6",
+              "10",
+              "16",
+              "25"
+            ],
+            [
+              "最大流量",
+              "m³/h",
+              "10",
+              "16",
+              "25",
+              "40"
+            ],
+            [
+              "最小流量",
+              "m³/h",
+              "0.04",
+              "0.06",
+              "0.1",
+              "0.16"
+            ],
+            [
+              "最大工作压力",
+              "kPa",
+              "50",
+              "50",
+              "50",
+              "50"
+            ],
+            [
+              "示值误差",
+              "0.1Qmax≤Q≤Qmax",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%",
+              "±1.5%"
+            ],
+            [
+              "示值误差",
+              "Qmin≤Q<0.1Qmax",
+              "±3%",
+              "±3%",
+              "±3%",
+              "±3%"
+            ],
+            [
+              "压力损失",
+              "Pa",
+              "≤200",
+              "≤300",
+              "≤300",
+              "≤300"
+            ],
+            [
+              "最大读数",
+              "m³",
+              "99999.9998",
+              "999999.998",
+              "999999.998",
+              "999999.998"
+            ],
+            [
+              "最小读数",
+              "m³",
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ],
+            [
+              "准确度等级",
+              "-",
+              "1.5级",
+              "1.5级",
+              "1.5级",
+              "1.5级"
+            ],
+            [
+              "重量",
+              "kg",
+              "2.4",
+              "7.8",
+              "9.8",
+              "15.6"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "A": "顶部双气口中心距",
+          "B": "表接头外螺纹规格",
+          "C": "表体底面至接头顶部总高",
+          "D": "含前突机械计数器总深度",
+          "E": "基表壳体含腰环前后深度",
+          "F": "基表含腰环总宽度",
+          "M": "配套管接头内螺纹规格"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形尺寸",
+            "headers": [
+              "产品型号",
+              "WG6SM",
+              "WG10S(II)",
+              "WG16S(II)",
+              "WG25S(II)"
+            ],
+            "rows": [
+              [
+                "A (mm) 接口中心距",
+                "152.4±0.5",
+                "250±0.5",
+                "280±0.5",
+                "335±0.5"
+              ],
+              [
+                "B (mm) 表接头螺纹",
+                "G1¼″",
+                "G2″",
+                "G2″",
+                "M80×3"
+              ],
+              [
+                "C (mm) 总高",
+                "242.5",
+                "328",
+                "376",
+                "437"
+              ],
+              [
+                "D (mm) 总深",
+                "182",
+                "218",
+                "240",
+                "287.5"
+              ],
+              [
+                "E (mm) 壳体深",
+                "152",
+                "191",
+                "214",
+                "263"
+              ],
+              [
+                "F (mm) 总宽",
+                "226.2",
+                "366",
+                "395.4",
+                "473.8"
+              ],
+              [
+                "M (mm) 接管螺纹",
+                "R1″",
+                "R1½″",
+                "R1½″",
+                "R1½″"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "commercial-base-diaphragm-meter",
+        "casingMaterial": "系列化蓝色镀锌钢板滚边工商业基表 + 居中不锈钢腰环 + 右偏/居中透明PC机械字轮计数窗",
+        "primaryColors": [
+          "#4B83C3（真兰蓝烤漆）",
+          "#D8DDE3（不锈钢腰环）",
+          "#E53935（四颗红封帽与小数轮）"
+        ],
+        "frontPanelFeatures": "纯基表（无智能电子控制盒）：上右方镶嵌矩形透明PC机械计数器（带4颗红帽），支持从G6到G25四档等比放大建模",
+        "portConfig": {
+          "count": 2,
+          "orientation": "top-vertical",
+          "centerDistanceMm": "152.4 / 250 / 280 / 335",
+          "threadSpec": "G1-1/4 / G2 / M80×3"
+        },
+        "overallDimensionsMm": {
+          "WG6SM": {
+            "width": 226.2,
+            "height": 242.5,
+            "depth": 182,
+            "portCenterDistance": 152.4
+          },
+          "WG10S_II": {
+            "width": 366,
+            "height": 328,
+            "depth": 218,
+            "portCenterDistance": 250
+          },
+          "WG16S_II": {
+            "width": 395.4,
+            "height": 376,
+            "depth": 240,
+            "portCenterDistance": 280
+          },
+          "WG25S_II": {
+            "width": 473.8,
+            "height": 437,
+            "depth": 287.5,
+            "portCenterDistance": 335
+          }
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.395,
+          "height": 0.376,
+          "depth": 0.24
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:52.518Z",
+      "finalizedAt": "2026-11-27T01:16:15.749Z",
+      "relativeDir": "04-commercial-meters/208-wide-range-commercial-diaphragm-meter"
+    },
+    {
+      "id": "610",
+      "slug": "610-jt-zl-combustible-gas-detector",
+      "category": {
+        "id": "gas-detectors",
+        "name": "气体探测器"
+      },
+      "name": "JT-ZL型家用可燃气体探测器",
+      "sourceUrl": "https://www.zenner-metering.com/list_155/610.html",
+      "pageFormat": "image-2025",
+      "overview": "家用燃气报警器是一款检测燃气泄漏的报警器，当环境燃气浓度达到报警设定值时，报警器将发出声光报警信号，将报警信号输出给联动设备，同时告知燃气公司及用户，便于及时维护检修。",
+      "models": [
+        "JT-ZL"
+      ],
+      "features": [
+        {
+          "title": "响应快",
+          "detail": "当天然气浓度达到报警阈值，立刻发出高分贝声光报警信号"
+        },
+        {
+          "title": "功耗低",
+          "detail": "低功耗设计，待机功率低，更为节能"
+        },
+        {
+          "title": "灵敏度高",
+          "detail": "内置高精度传感器，实时监测天然气浓度"
+        },
+        {
+          "title": "安全耐用",
+          "detail": "采用ABS阻燃材质，迷宫防尘结构设计，更加安全耐用"
+        },
+        {
+          "title": "表警联动",
+          "detail": "通过蓝牙、LoRa、星闪无线通信或有线连接的方式，与燃气表联动"
+        },
+        {
+          "title": "远程监测",
+          "detail": "通过NB-IoT连接平台系统，实现远程报警"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "参数项目",
+            "指标值"
+          ],
+          "rows": [
+            [
+              "额定电压",
+              "AC 220V±15%"
+            ],
+            [
+              "检测气体",
+              "甲烷"
+            ],
+            [
+              "报警值",
+              "10%LEL"
+            ],
+            [
+              "传感器类型",
+              "半导体式"
+            ],
+            [
+              "外形尺寸",
+              "86mm×86mm×32mm"
+            ],
+            [
+              "报警音量",
+              "≥70dB"
+            ],
+            [
+              "执行标准",
+              "GB15322.2.2019"
+            ],
+            [
+              "工作环境",
+              "温度:-10℃~55℃ 湿度:≤93%RH"
+            ],
+            [
+              "量程",
+              "0~20%LEL"
+            ],
+            [
+              "报警方式",
+              "声光报警"
+            ],
+            [
+              "采样方式",
+              "自然扩散"
+            ],
+            [
+              "功耗",
+              "静态功耗<0.3W 动态功耗<0.9W"
+            ],
+            [
+              "防护等级",
+              "IP30"
+            ],
+            [
+              "安装方式",
+              "壁挂式"
+            ],
+            [
+              "重量",
+              "150g"
+            ],
+            [
+              "预热时间",
+              "3分钟"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "note": "参数表直接标明整机三维尺寸 86mm×86mm×32mm；dimensions-01.png 为表警联动系统解决方案拓扑图"
+        },
+        "tables": [
+          {
+            "tableTitle": "外形与安装规格",
+            "headers": [
+              "尺寸/安装项",
+              "规格值"
+            ],
+            "rows": [
+              [
+                "长 × 宽 × 厚 (mm)",
+                "86 × 86 × 32"
+              ],
+              [
+                "重量 (g)",
+                "150"
+              ],
+              [
+                "安装方式",
+                "壁挂式"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "wall-mounted-combustible-gas-detector",
+        "casingMaterial": "阻燃ABS工程塑料（圆角方形盒体，正面环形点阵透气孔+侧边百叶散热孔）",
+        "primaryColors": [
+          "#F8FAFC（上半部纯白面板）",
+          "#1D4ED8（下半部波浪拼接亮蓝面板）"
+        ],
+        "frontPanelFeatures": "86盒尺度的圆角方体：顶部居中带ZENNER白标凹台，中央为环形进气开槽，蓝白波浪分界下方左侧排列3颗指示灯（报警红/故障黄/工作绿，标注状态/失效/通讯），右侧为方形“自检”按键",
+        "portConfig": {
+          "count": 0,
+          "orientation": "wall-mounted-backplate",
+          "note": "壁挂安装+电源线/无线联动"
+        },
+        "overallDimensionsMm": {
+          "width": 86,
+          "height": 86,
+          "depth": 32
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.086,
+          "height": 0.086,
+          "depth": 0.032
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg",
+          "images/product-02.jpg",
+          "images/product-03.jpg"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png"
+        ],
+        "dimensions": [
+          "images/dimensions-01.png"
+        ],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:52.960Z",
+      "finalizedAt": "2026-11-27T01:16:15.751Z",
+      "relativeDir": "05-gas-detectors/610-jt-zl-combustible-gas-detector"
+    },
+    {
+      "id": "686",
+      "slug": "686-corrugated-pipe-pvc-flame-retardant",
+      "category": {
+        "id": "corrugated-pipes",
+        "name": "波纹管"
+      },
+      "name": "燃气用具连接用不锈钢波纹管（PVC阻燃）",
+      "sourceUrl": "https://www.zenner-metering.com/bowenguan12/686.html",
+      "pageFormat": "image-2025",
+      "overview": "传承工匠精神，以“真兰”品牌为依托，在制造领域自主生产、研发不锈钢波纹管及卡压式管件。公司自国外引进自动化智能设备及自动化生产配套设备，为客户提供燃气用具、不锈钢波纹管、燃气输送用不锈钢波纹管及管件等。",
+      "models": [
+        "DN10 (II型管)",
+        "DN13 (I型管)"
+      ],
+      "features": [
+        {
+          "title": "应用场景",
+          "detail": "适用于燃气灶具与燃气管道间的连接"
+        },
+        {
+          "title": "优异耐候性",
+          "detail": "抗压耐腐，柔韧性好，阻燃性优"
+        },
+        {
+          "title": "安装耐久",
+          "detail": "安装方便，使用寿命长"
+        },
+        {
+          "title": "质量承保",
+          "detail": "产品由中国太平洋保险（集团）股份有限公司承保"
+        },
+        {
+          "title": "产品材质·内管",
+          "detail": "SUS304不锈钢，U型密波工艺"
+        },
+        {
+          "title": "产品材质·包覆层",
+          "detail": "阻燃PVC"
+        },
+        {
+          "title": "产品材质·密封垫",
+          "detail": "加厚丁腈橡胶"
+        },
+        {
+          "title": "产品材质·接头",
+          "detail": "304不锈钢/铜"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "参数项目",
+            "DN10 (II型管)",
+            "DN13 (I型管)"
+          ],
+          "rows": [
+            [
+              "公称通径",
+              "DN10",
+              "DN13"
+            ],
+            [
+              "适用介质",
+              "天然气、石油液化气、煤层气、沼气等",
+              "天然气、石油液化气、煤层气、沼气等"
+            ],
+            [
+              "波纹管壁厚 (mm)",
+              "0.2",
+              "0.25"
+            ],
+            [
+              "内孔径 (mm)",
+              "9.5",
+              "12.5"
+            ],
+            [
+              "外径 (mm)",
+              "16",
+              "17"
+            ],
+            [
+              "工作压力",
+              "PN≤0.01MPa",
+              "PN≤0.01MPa"
+            ],
+            [
+              "承受压力",
+              "PN≤0.6MPa",
+              "PN≤0.6MPa"
+            ],
+            [
+              "工作温度",
+              "-20℃~100℃",
+              "-20℃~100℃"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "note": "从技术参数图提取管径规格；示例产品图管身印字 RLB-ZL-CS-DN10×300-3000 (长度 300mm~3000mm)"
+        },
+        "tables": [
+          {
+            "tableTitle": "管径外形参数",
+            "headers": [
+              "规格",
+              "内孔径 (mm)",
+              "壁厚 (mm)",
+              "外径 (mm)"
+            ],
+            "rows": [
+              [
+                "DN10 (II型管)",
+                "9.5",
+                "0.2",
+                "16"
+              ],
+              [
+                "DN13 (I型管)",
+                "12.5",
+                "0.25",
+                "17"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "corrugated-gas-hose-pvc",
+        "casingMaterial": "SUS304 U型密波不锈钢内管 + 亮黄色阻燃PVC波纹护套 + 两端不锈钢六角活接头",
+        "primaryColors": [
+          "#FACC15（阻燃亮黄外护套）",
+          "#CBD5E1（金属六角螺母接头）"
+        ],
+        "frontPanelFeatures": "柔性波纹软管，黄色PVC外皮印有黑色规格文字（RLB-ZL-CS-DN10×300-3000 / CJ/T 197），两端为不锈钢滚压袖套与六角内螺纹活接螺母",
+        "portConfig": {
+          "count": 2,
+          "orientation": "hose-two-ends",
+          "diameterMm": "16 / 17"
+        },
+        "overallDimensionsMm": {
+          "outerDiameter": "16 (DN10) / 17 (DN13)",
+          "innerDiameter": "9.5 (DN10) / 12.5 (DN13)",
+          "lengthNote": "成品软管常见 300~3000mm"
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.5,
+          "height": 0.03,
+          "depth": 0.5
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png",
+          "images/features-02.png"
+        ],
+        "params": [
+          "images/params-01.png",
+          "images/params-02.png"
+        ],
+        "dimensions": [],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:53.944Z",
+      "finalizedAt": "2026-11-27T01:16:15.753Z",
+      "relativeDir": "06-corrugated-pipes/686-corrugated-pipe-pvc-flame-retardant"
+    },
+    {
+      "id": "685",
+      "slug": "685-corrugated-pipe-pe-flame-retardant",
+      "category": {
+        "id": "corrugated-pipes",
+        "name": "波纹管"
+      },
+      "name": "燃气用具连接用不锈钢波纹管（PE阻燃）",
+      "sourceUrl": "https://www.zenner-metering.com/bowenguan12/685.html",
+      "pageFormat": "image-2025",
+      "overview": "产品采用304不锈钢编织制造，不易老化、不易脱落、使用寿命长，管外面包覆层为阻燃PVC管，内管为NBR阻燃内管",
+      "models": [
+        "DN10 (II型管)",
+        "DN13 (I型管)"
+      ],
+      "features": [
+        {
+          "title": "应用场景",
+          "detail": "适用于燃气灶具与燃气管道间的连接"
+        },
+        {
+          "title": "优异耐候性",
+          "detail": "抗压耐腐，柔韧性好，阻燃性优"
+        },
+        {
+          "title": "安装耐久",
+          "detail": "安装方便，使用寿命长"
+        },
+        {
+          "title": "质量承保",
+          "detail": "产品由中国太平洋保险（集团）股份有限公司承保"
+        },
+        {
+          "title": "产品材质·内管",
+          "detail": "SUS304不锈钢，U型密波工艺（注：概述文本亦提及NBR阻燃内管/编织说明）"
+        },
+        {
+          "title": "产品材质·包覆层",
+          "detail": "阻燃PVC/PE"
+        },
+        {
+          "title": "产品材质·密封垫",
+          "detail": "加厚丁腈橡胶"
+        },
+        {
+          "title": "产品材质·接头",
+          "detail": "304不锈钢/铜"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "参数项目",
+            "DN10 (II型管)",
+            "DN13 (I型管)"
+          ],
+          "rows": [
+            [
+              "公称通径",
+              "DN10",
+              "DN13"
+            ],
+            [
+              "适用介质",
+              "天然气、石油液化气、煤层气、沼气等",
+              "天然气、石油液化气、煤层气、沼气等"
+            ],
+            [
+              "波纹管壁厚 (mm)",
+              "0.2",
+              "0.25"
+            ],
+            [
+              "内孔径 (mm)",
+              "9.5",
+              "12.5"
+            ],
+            [
+              "外径 (mm)",
+              "16",
+              "17"
+            ],
+            [
+              "工作压力",
+              "PN≤0.01MPa",
+              "PN≤0.01MPa"
+            ],
+            [
+              "承受压力",
+              "PN≤0.6MPa",
+              "PN≤0.6MPa"
+            ],
+            [
+              "工作温度",
+              "-20℃~100℃",
+              "-20℃~100℃"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "note": "从技术参数图提取管径规格（页面特点与参数图与686共用模板）"
+        },
+        "tables": [
+          {
+            "tableTitle": "管径外形参数",
+            "headers": [
+              "规格",
+              "内孔径 (mm)",
+              "壁厚 (mm)",
+              "外径 (mm)"
+            ],
+            "rows": [
+              [
+                "DN10 (II型管)",
+                "9.5",
+                "0.2",
+                "16"
+              ],
+              [
+                "DN13 (I型管)",
+                "12.5",
+                "0.25",
+                "17"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "corrugated-gas-hose-pe",
+        "casingMaterial": "密波不锈钢内管 + 黄色波纹塑料包覆层 + 亮银金属内丝六角螺母",
+        "primaryColors": [
+          "#FDE047（黄色波纹外皮）",
+          "#E2E8F0（抛光不锈钢六角接头）"
+        ],
+        "frontPanelFeatures": "主图近景清晰展示密纹黄色护套剥露出的金属环形波纹、卡压过渡环及内部带内螺纹的六角锁紧螺母",
+        "portConfig": {
+          "count": 2,
+          "orientation": "hose-two-ends",
+          "diameterMm": "16 / 17"
+        },
+        "overallDimensionsMm": {
+          "outerDiameter": "16 (DN10) / 17 (DN13)",
+          "innerDiameter": "9.5 (DN10) / 12.5 (DN13)"
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.5,
+          "height": 0.03,
+          "depth": 0.5
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg"
+        ],
+        "features": [
+          "images/features-01.png",
+          "images/features-02.png"
+        ],
+        "params": [
+          "images/params-01.png",
+          "images/params-02.png"
+        ],
+        "dimensions": [],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:54.362Z",
+      "finalizedAt": "2026-11-27T01:16:15.755Z",
+      "relativeDir": "06-corrugated-pipes/685-corrugated-pipe-pe-flame-retardant"
+    },
+    {
+      "id": "684",
+      "slug": "684-corrugated-pipe-gas-delivery",
+      "category": {
+        "id": "corrugated-pipes",
+        "name": "波纹管"
+      },
+      "name": "燃气输送用不锈钢波纹管",
+      "sourceUrl": "https://www.zenner-metering.com/bowenguan12/684.html",
+      "pageFormat": "image-2025",
+      "overview": "燃气输送用不锈钢波纹管，外层包覆阻燃套，外表美观，任意切割，快速连接，安装方便，用于明装、埋墙等多种链接，使用寿命长，为现代整体厨卫理想的燃气产品。",
+      "models": [
+        "RSB-10-GB/T 26002",
+        "RSB-13-GB/T 26002",
+        "RSB-15-GB/T 26002",
+        "RSB-20-GB/T 26002",
+        "DN25",
+        "DN32"
+      ],
+      "features": [
+        {
+          "title": "复合结构",
+          "detail": "由不锈钢波纹软管和PVC外包覆层组成"
+        },
+        {
+          "title": "柔韧耐久",
+          "detail": "弯曲性好，耐高温、耐老化、耐腐蚀"
+        },
+        {
+          "title": "安全经济",
+          "detail": "阻燃、抗拉力大、更经济等优势"
+        },
+        {
+          "title": "产品材质·内管",
+          "detail": "S30408不锈钢，U型密波工艺"
+        },
+        {
+          "title": "产品材质·包覆层",
+          "detail": "阻燃PVC"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "参数项目",
+            "指标值"
+          ],
+          "rows": [
+            [
+              "公称通径",
+              "DN10 / DN13 / DN15 / DN20 / DN25 / DN32"
+            ],
+            [
+              "适用介质",
+              "城镇燃气"
+            ],
+            [
+              "工作温度",
+              "-20℃~70℃"
+            ],
+            [
+              "波纹管壁厚",
+              "DN10 ≥0.23mm；DN13 ≥0.23mm；DN15 ≥0.23mm；DN20 ≥0.23mm"
+            ],
+            [
+              "内孔径",
+              "DN10-9.8mm；DN13-12.8mm；DN15-14.8mm；DN20-19.8mm"
+            ],
+            [
+              "外径",
+              "DN10-13.7mm；DN13-16.2mm；DN15-18.7mm；DN20-25mm"
+            ],
+            [
+              "工作压力 / 承受压力",
+              "工作压力 PN≤0.2MPa；承受压力 PN≤0.6MPa"
+            ]
+          ]
+        },
+        {
+          "tableTitle": "常用规格",
+          "headers": [
+            "规格型号",
+            "公称通径",
+            "长度 (m)"
+          ],
+          "rows": [
+            [
+              "RSB-10-GB/T 26002",
+              "DN10",
+              "30 / 50"
+            ],
+            [
+              "RSB-13-GB/T 26002",
+              "DN13",
+              "30 / 50"
+            ],
+            [
+              "RSB-15-GB/T 26002",
+              "DN15",
+              "30 / 50"
+            ],
+            [
+              "RSB-20-GB/T 26002",
+              "DN20",
+              "30 / 50"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "note": "燃气输送用定尺/盘卷管道，支持现场任意切割与卡压式管件连接"
+        },
+        "tables": [
+          {
+            "tableTitle": "输送管径与盘卷长度",
+            "headers": [
+              "规格型号",
+              "内孔径 (mm)",
+              "外径 (mm)",
+              "壁厚 (mm)",
+              "盘卷长度 (m)"
+            ],
+            "rows": [
+              [
+                "RSB-10-GB/T 26002 (DN10)",
+                "9.8",
+                "13.7",
+                "≥0.23",
+                "30 / 50"
+              ],
+              [
+                "RSB-13-GB/T 26002 (DN13)",
+                "12.8",
+                "16.2",
+                "≥0.23",
+                "30 / 50"
+              ],
+              [
+                "RSB-15-GB/T 26002 (DN15)",
+                "14.8",
+                "18.7",
+                "≥0.23",
+                "30 / 50"
+              ],
+              [
+                "RSB-20-GB/T 26002 (DN20)",
+                "19.8",
+                "25.0",
+                "≥0.23",
+                "30 / 50"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "corrugated-gas-delivery-pipe-coil",
+        "casingMaterial": "S30408不锈钢波纹管 + 光滑/微纹橙黄色阻燃PVC护套",
+        "primaryColors": [
+          "#F59E0B（橙黄色阻燃外护套）",
+          "#F8FAFC（白色打包带）"
+        ],
+        "frontPanelFeatures": "大盘卷工程输送用不锈钢波纹管，用于明装/暗埋管道敷设（30m/50m成卷），在3D场景中可作为立管/墙面明装支管或物料盘管展示",
+        "portConfig": {
+          "count": 2,
+          "orientation": "continuous-pipe-segment",
+          "diameterMm": "13.7 ~ 25.0"
+        },
+        "overallDimensionsMm": {
+          "outerDiameter": "13.7 ~ 25.0",
+          "rollLengthMeters": "30 / 50"
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.6,
+          "height": 0.25,
+          "depth": 0.6
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.png"
+        ],
+        "features": [
+          "images/features-01.png"
+        ],
+        "params": [
+          "images/params-01.png",
+          "images/params-02.png"
+        ],
+        "dimensions": [],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:55.114Z",
+      "finalizedAt": "2026-11-27T01:16:15.756Z",
+      "relativeDir": "06-corrugated-pipes/684-corrugated-pipe-gas-delivery"
+    },
+    {
+      "id": "683",
+      "slug": "683-corrugated-pipe-high-density",
+      "category": {
+        "id": "corrugated-pipes",
+        "name": "波纹管"
+      },
+      "name": "燃气用具连接用不锈钢波纹管（高密度压缩）",
+      "sourceUrl": "https://www.zenner-metering.com/bowenguan12/683.html",
+      "pageFormat": "image-2025",
+      "overview": "产品采用304不锈钢钢材材质制造通过德国进口机器压膨胀成环波型，管体更柔软;该产品使用螺绞连接方式，安装更加方便、安全;耐腐蚀、伸缩好、使用寿命长等优点;管外包覆层阻燃PE套管",
+      "models": [
+        "DN10 (II型管)",
+        "DN13 (I型管)"
+      ],
+      "features": [
+        {
+          "title": "应用场景",
+          "detail": "适用于燃气灶具与燃气管道间的连接"
+        },
+        {
+          "title": "优异耐候性",
+          "detail": "抗压耐腐，柔韧性好，阻燃性优"
+        },
+        {
+          "title": "安装耐久",
+          "detail": "安装方便，使用寿命长"
+        },
+        {
+          "title": "质量承保",
+          "detail": "产品由中国太平洋保险（集团）股份有限公司承保"
+        },
+        {
+          "title": "产品材质·内管",
+          "detail": "SUS304不锈钢，U型密波工艺"
+        },
+        {
+          "title": "产品材质·包覆层",
+          "detail": "阻燃PE/PVC"
+        },
+        {
+          "title": "产品材质·密封垫",
+          "detail": "加厚丁腈橡胶"
+        },
+        {
+          "title": "产品材质·接头",
+          "detail": "304不锈钢/铜"
+        }
+      ],
+      "technicalParameters": [
+        {
+          "tableTitle": "技术参数",
+          "headers": [
+            "参数项目",
+            "DN10 (II型管)",
+            "DN13 (I型管)"
+          ],
+          "rows": [
+            [
+              "公称通径",
+              "DN10",
+              "DN13"
+            ],
+            [
+              "适用介质",
+              "天然气、石油液化气、煤层气、沼气等",
+              "天然气、石油液化气、煤层气、沼气等"
+            ],
+            [
+              "波纹管壁厚 (mm)",
+              "0.2",
+              "0.25"
+            ],
+            [
+              "内孔径 (mm)",
+              "9.5",
+              "12.5"
+            ],
+            [
+              "外径 (mm)",
+              "16",
+              "17"
+            ],
+            [
+              "工作压力",
+              "PN≤0.01MPa",
+              "PN≤0.01MPa"
+            ],
+            [
+              "承受压力",
+              "PN≤0.6MPa",
+              "PN≤0.6MPa"
+            ],
+            [
+              "工作温度",
+              "-20℃~100℃",
+              "-20℃~100℃"
+            ]
+          ]
+        }
+      ],
+      "dimensions": {
+        "unit": "mm",
+        "legend": {
+          "note": "高密度环波压缩工艺（比普通波纹更密更柔软），附带加厚丁腈橡胶密封垫片"
+        },
+        "tables": [
+          {
+            "tableTitle": "管径外形参数",
+            "headers": [
+              "规格",
+              "内孔径 (mm)",
+              "壁厚 (mm)",
+              "外径 (mm)"
+            ],
+            "rows": [
+              [
+                "DN10 (II型管)",
+                "9.5",
+                "0.2",
+                "16"
+              ],
+              [
+                "DN13 (I型管)",
+                "12.5",
+                "0.25",
+                "17"
+              ]
+            ]
+          }
+        ]
+      },
+      "modelingHints": {
+        "equipmentCategory": "corrugated-gas-hose-high-density",
+        "casingMaterial": "高密度压缩304不锈钢环波管 + 黄色阻燃PE套管 + 不锈钢双六角螺母接头 + 黑色丁腈橡胶平垫圈",
+        "primaryColors": [
+          "#FDE047（黄色高密波纹外皮）",
+          "#E2E8F0（不锈钢双六角接头）",
+          "#1F2937（黑色丁腈橡胶垫片）"
+        ],
+        "frontPanelFeatures": "特写展示高密度密集波纹外包黄色PE层，端部配双级六角金属接头与独立黑色橡胶密封垫",
+        "portConfig": {
+          "count": 2,
+          "orientation": "hose-two-ends",
+          "diameterMm": "16 / 17"
+        },
+        "overallDimensionsMm": {
+          "outerDiameter": "16 (DN10) / 17 (DN13)",
+          "innerDiameter": "9.5 (DN10) / 12.5 (DN13)"
+        },
+        "estimatedBoundingBoxMeters": {
+          "width": 0.5,
+          "height": 0.03,
+          "depth": 0.5
+        }
+      },
+      "images": {
+        "product": [
+          "images/product-01.jpg"
+        ],
+        "features": [
+          "images/features-01.png",
+          "images/features-02.png"
+        ],
+        "params": [
+          "images/params-01.png",
+          "images/params-02.png"
+        ],
+        "dimensions": [],
+        "extra": []
+      },
+      "needsVisionTranscription": false,
+      "collectedAt": "2026-11-27T01:11:55.786Z",
+      "finalizedAt": "2026-11-27T01:16:15.757Z",
+      "relativeDir": "06-corrugated-pipes/683-corrugated-pipe-high-density"
+    }
+  ]
+}

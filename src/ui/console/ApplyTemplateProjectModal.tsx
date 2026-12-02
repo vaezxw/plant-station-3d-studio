@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, type FC } from 'react';
-import { get } from 'idb-keyval';
 import { ArrowRight, Check, FolderOpen, LayoutDashboard, Search, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { isRemoteBackendEnabled, projectsApi } from '../../api/backendApi';
 import { getCatalogItem } from '../../domain/catalog';
-import type { CardTemplateSchema, ProjectSchema, SceneNode } from '../../domain/schema';
+import type { CardTemplateSchema, SceneNode } from '../../domain/schema';
 import { useEditorStore } from '../../store/useEditorStore';
+import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
+import { GlassSelect } from '../components/GlassSelect';
 
 type Props = {
   template: CardTemplateSchema;
@@ -34,6 +36,17 @@ const ApplyTemplateProjectModal: FC<Props> = ({ template, onClose }) => {
       void hydrateFromStorage();
     }
   }, [hydrateFromStorage, savedProjects.length]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !useFeedbackStore.getState().activeDialog) {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const projectOptions = useMemo(() => {
     const base = savedProjects.some((p) => p.id === activeProject.id)
@@ -65,9 +78,13 @@ const ApplyTemplateProjectModal: FC<Props> = ({ template, onClose }) => {
       let nodes: SceneNode[] = [];
       if (selectedProjectId === activeProject.id) {
         nodes = activeProject.nodes;
-      } else {
-        const stored = await get<ProjectSchema>(`plant-studio:lib:${selectedProjectId}`);
-        if (stored?.nodes) nodes = stored.nodes;
+      } else if (isRemoteBackendEnabled()) {
+        try {
+          const remote = await projectsApi.get(selectedProjectId);
+          if (remote?.schema?.nodes) nodes = remote.schema.nodes;
+        } catch {
+          // ignore
+        }
       }
       if (cancelled) return;
       const filtered = template.bindCatalogKind
@@ -164,8 +181,8 @@ const ApplyTemplateProjectModal: FC<Props> = ({ template, onClose }) => {
                       onClick={() => setSelectedProjectId(p.id)}
                       className={`w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ${
                         active
-                          ? 'border-accent bg-accent-soft/60'
-                          : 'border-border-subtle bg-bg-canvas/70 hover:border-border-strong'
+                          ? 'border-accent bg-accent-soft'
+                          : 'border-border-subtle bg-bg-canvas hover:border-border-strong'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -188,7 +205,7 @@ const ApplyTemplateProjectModal: FC<Props> = ({ template, onClose }) => {
                       <span
                         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
                           active
-                            ? 'bg-accent border-accent text-slate-950'
+                            ? 'bg-accent border-accent text-accent-fg'
                             : 'border-border-subtle text-transparent'
                         }`}
                       >
@@ -205,18 +222,17 @@ const ApplyTemplateProjectModal: FC<Props> = ({ template, onClose }) => {
             <div className="text-[11px] font-semibold text-text-secondary">
               2. 默认绑定 3D 设备节点（可选）
             </div>
-            <select
+            <GlassSelect
               value={selectedNodeId}
-              onChange={(e) => setSelectedNodeId(e.target.value)}
-              className="w-full h-9 px-3 rounded-xl bg-bg-canvas border border-border-subtle text-xs text-text-primary focus:outline-none focus:border-border-strong"
-            >
-              <option value="">跟随 3D 画布当前选中设备（推荐通用联动）</option>
-              {candidateNodes.map((n) => (
-                <option key={n.id} value={n.id}>
-                  [{n.tag}] {n.name} · {n.section}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedNodeId}
+              options={[
+                { value: '', label: '跟随 3D 画布当前选中设备（推荐通用联动）' },
+                ...candidateNodes.map((n) => ({
+                  value: n.id,
+                  label: `[${n.tag}] ${n.name} · ${n.section}`,
+                })),
+              ]}
+            />
             <p className="text-[10px] text-text-muted">
               {bindMeta
                 ? `该模板预设适配设备「${bindMeta.labelZh}」，已自动为您筛选该厂站内的匹配设备。`
@@ -237,7 +253,7 @@ const ApplyTemplateProjectModal: FC<Props> = ({ template, onClose }) => {
             type="button"
             disabled={!selectedProjectId || submitting}
             onClick={() => void handleConfirm()}
-            className="h-8 px-4 rounded-lg bg-accent hover:brightness-110 disabled:opacity-50 text-slate-950 text-xs font-semibold flex items-center gap-1.5"
+            className="h-8 px-4 rounded-lg bg-accent hover:brightness-110 disabled:opacity-50 text-accent-fg text-xs font-semibold flex items-center gap-1.5"
           >
             {submitting ? '正在写入大屏...' : '确认添加并进入大屏编排'}
             <ArrowRight className="w-3.5 h-3.5" />

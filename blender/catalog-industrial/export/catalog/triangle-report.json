@@ -1,0 +1,90 @@
+{
+  "spec": "dn100-pn16-v2",
+  "assets": {
+    "FLANGE": {
+      "file": "flange.glb",
+      "triangles": 4692,
+      "bytes": 92044
+    },
+    "PIPE": {
+      "file": "pipe.glb",
+      "triangles": 9260,
+      "bytes": 142156
+    },
+    "PIPE_ELBOW": {
+      "file": "pipe-elbow.glb",
+      "triangles": 11548,
+      "bytes": 181912
+    },
+    "HOV": {
+      "file": "hov.glb",
+      "triangles": 9932,
+      "bytes": 175924
+    },
+    "MOV": {
+      "file": "mov.glb",
+      "triangles": 10336,
+      "bytes": 199176
+    },
+    "SSV": {
+      "file": "ssv.glb",
+      "triangles": 10272,
+      "bytes": 192724
+    },
+    "PCV": {
+      "file": "pcv.glb",
+      "triangles": 10060,
+      "bytes": 178416
+    },
+    "PV": {
+      "file": "pv.glb",
+      "triangles": 9440,
+      "bytes": 151284
+    },
+    "UF": {
+      "file": "uf.glb",
+      "triangles": 9612,
+      "bytes": 165120
+    },
+    "FS": {
+      "file": "fs.glb",
+      "triangles": 10472,
+      "bytes": 198516
+    },
+    "INSTR": {
+      "file": "instr.glb",
+      "triangles": 832,
+      "bytes": 49660
+    },
+    "TANK": {
+      "file": "tank.glb",
+      "triangles": 19300,
+      "bytes": 275264
+    },
+    "HENG_GUANG_SKID": {
+      "file": "heng-guang-skid.glb",
+      "triangles": 16848,
+      "bytes": 370716
+    },
+    "ELEC_CB": {
+      "file": "elec-cb.glb",
+      "triangles": 96,
+      "bytes": 14672
+    },
+    "ELEC_M": {
+      "file": "elec-m.glb",
+      "triangles": 264,
+      "bytes": 21624
+    },
+    "ELEC_GND": {
+      "file": "elec-gnd.glb",
+      "triangles": 96,
+      "bytes": 13344
+    },
+    "TEXT": {
+      "file": "text.glb",
+      "triangles": 80,
+      "bytes": 13316
+    }
+  }
+}

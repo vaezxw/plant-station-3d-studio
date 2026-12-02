@@ -82,6 +82,15 @@ const CardTemplateDetailViewer: FC<Props> = ({
     return () => window.clearInterval(timer);
   }, [simPlaying, stepSimulation]);
 
+  // 支持按 Escape 键快速关闭弹窗
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const sampleNode = useMemo(() => buildPreviewSampleNode(template), [template]);
   const bindCatalogMeta = template.bindCatalogKind
     ? getCatalogItem(template.bindCatalogKind)
@@ -186,12 +195,12 @@ const CardTemplateDetailViewer: FC<Props> = ({
         {/* 主体：左/中实时渲染空间 + 右结构检查区 */}
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
           {/* 左/中渲染舞台 */}
-          <div className="flex-1 min-w-0 flex flex-col bg-[#050a14] relative overflow-hidden">
+          <div className="flex-1 min-w-0 flex flex-col bg-bg-canvas relative overflow-hidden">
             {/* 顶部画布环境控制条 */}
-            <div className="px-4 py-2.5 border-b border-slate-800/80 bg-slate-950/70 flex items-center justify-between gap-2 flex-wrap z-10">
+            <div className="px-4 py-2.5 border-b border-border-subtle bg-bg-panel/90 flex items-center justify-between gap-2 flex-wrap z-10">
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-slate-400 flex items-center gap-1 mr-1">
-                  <Maximize2 className="w-3 h-3 text-sky-400" /> 画布尺寸:
+                <span className="text-[11px] text-text-muted flex items-center gap-1 mr-1">
+                  <Maximize2 className="w-3 h-3 text-accent" /> 画布尺寸:
                 </span>
                 {SIZE_PRESETS.map((p) => (
                   <button
@@ -200,8 +209,8 @@ const CardTemplateDetailViewer: FC<Props> = ({
                     onClick={() => setSizePreset(p.id)}
                     className={`px-2 py-1 rounded-md text-[11px] border transition ${
                       sizePreset === p.id
-                        ? 'bg-sky-500/20 border-sky-400/50 text-sky-300 font-semibold'
-                        : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                        ? 'bg-accent-soft border-border-strong text-accent font-semibold'
+                        : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary hover:bg-bg-hover'
                     }`}
                   >
                     {p.id === 'default'
@@ -212,27 +221,27 @@ const CardTemplateDetailViewer: FC<Props> = ({
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-slate-400 flex items-center gap-1 mr-1">
-                  <Layers className="w-3 h-3 text-sky-400" /> 背景底图:
+                <span className="text-[11px] text-text-muted flex items-center gap-1 mr-1">
+                  <Layers className="w-3 h-3 text-accent" /> 背景底图:
                 </span>
                 <button
                   type="button"
                   onClick={() => setBackdropMode('grid')}
-                  className={`px-2 py-1 rounded-md text-[11px] border ${
+                  className={`px-2 py-1 rounded-md text-[11px] border transition ${
                     backdropMode === 'grid'
-                      ? 'bg-sky-500/20 border-sky-400/50 text-sky-300 font-semibold'
-                      : 'border-slate-800 bg-slate-900/70 text-slate-400'
+                      ? 'bg-accent-soft border-border-strong text-accent font-semibold'
+                      : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary hover:bg-bg-hover'
                   }`}
                 >
-                  深空点阵网格
+                  点阵网格
                 </button>
                 <button
                   type="button"
                   onClick={() => setBackdropMode('scene')}
-                  className={`px-2 py-1 rounded-md text-[11px] border ${
+                  className={`px-2 py-1 rounded-md text-[11px] border transition ${
                     backdropMode === 'scene'
-                      ? 'bg-sky-500/20 border-sky-400/50 text-sky-300 font-semibold'
-                      : 'border-slate-800 bg-slate-900/70 text-slate-400'
+                      ? 'bg-accent-soft border-border-strong text-accent font-semibold'
+                      : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary hover:bg-bg-hover'
                   }`}
                 >
                   模拟 3D 厂站场景
@@ -247,24 +256,24 @@ const CardTemplateDetailViewer: FC<Props> = ({
                 backdropMode === 'scene'
                   ? {
                       background:
-                        'radial-gradient(circle at 30% 25%, rgba(14,165,233,0.22), transparent 55%), radial-gradient(circle at 75% 75%, rgba(16,185,129,0.16), transparent 50%), linear-gradient(160deg, #071326 0%, #030712 100%)',
+                        'radial-gradient(circle at 30% 25%, var(--accent-glow), transparent 55%), radial-gradient(circle at 75% 75%, var(--accent-soft), transparent 50%), var(--bg-canvas)',
                     }
                   : {
                       backgroundImage:
-                        'radial-gradient(rgba(56,189,248,0.18) 1px, transparent 1px)',
+                        'radial-gradient(var(--border-strong) 1px, transparent 1px)',
                       backgroundSize: '20px 20px',
                     }
               }
             >
               {backdropMode === 'scene' ? (
                 <div className="absolute inset-0 pointer-events-none opacity-25 flex items-center justify-center">
-                  <div className="w-[520px] h-[260px] rounded-full border border-sky-400/40 rotate-[-14deg] blur-[1px]" />
+                  <div className="w-[520px] h-[260px] rounded-full border border-border-strong rotate-[-14deg] blur-[1px]" />
                 </div>
               ) : null}
 
               {/* 真实比例卡片本体 */}
               <div
-                className="relative studio-glass rounded-xl flex flex-col overflow-hidden shadow-2xl border border-sky-400/30 transition-all duration-300"
+                className="relative studio-glass rounded-xl flex flex-col overflow-hidden shadow-2xl border border-border-strong transition-all duration-300"
                 style={{
                   width: `${cardWidthPx}px`,
                   minHeight: `${cardMinHeightPx}px`,
@@ -274,7 +283,7 @@ const CardTemplateDetailViewer: FC<Props> = ({
                   backdropFilter: cs?.blurPx !== undefined ? `blur(${cs.blurPx}px)` : undefined,
                 }}
               >
-                <div className="h-8 px-3 border-b border-border-subtle flex items-center justify-between shrink-0 bg-slate-950/40">
+                <div className="h-8 px-3 border-b border-border-subtle flex items-center justify-between shrink-0 bg-bg-elevated/70">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={`w-2 h-2 rounded-full ${
@@ -319,15 +328,15 @@ const CardTemplateDetailViewer: FC<Props> = ({
               {template.bindCatalogKind && bindCatalogMeta ? (
                 <div className="hidden md:block absolute bottom-4 left-4 z-10">
                   {show3DWidget ? (
-                    <div className="w-44 rounded-xl border border-sky-500/35 bg-slate-950/90 backdrop-blur-md p-2 shadow-xl space-y-1.5">
+                    <div className="w-44 rounded-xl border border-border-strong bg-bg-elevated/95 backdrop-blur-md p-2 shadow-xl space-y-1.5">
                       <div className="flex items-center justify-between text-[10px]">
-                        <span className="text-sky-300 font-semibold flex items-center gap-1 truncate">
+                        <span className="text-accent font-semibold flex items-center gap-1 truncate">
                           <Box className="w-3 h-3 shrink-0" /> {bindCatalogMeta.labelZh}
                         </span>
                         <button
                           type="button"
                           onClick={() => setShow3DWidget(false)}
-                          className="text-slate-400 hover:text-slate-200 px-1"
+                          className="text-text-muted hover:text-text-primary px-1"
                         >
                           收起
                         </button>
@@ -338,7 +347,7 @@ const CardTemplateDetailViewer: FC<Props> = ({
                         hovered={true}
                         className="h-24"
                       />
-                      <div className="text-[9px] font-mono text-slate-400 truncate">
+                      <div className="text-[9px] font-mono text-text-muted truncate">
                         样本位号：{sampleNode.tag}
                       </div>
                     </div>
@@ -346,7 +355,7 @@ const CardTemplateDetailViewer: FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => setShow3DWidget(true)}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-sky-500/35 text-[11px] text-sky-300 flex items-center gap-1 shadow-lg"
+                      className="px-2.5 py-1.5 rounded-lg bg-bg-elevated/95 border border-border-strong text-[11px] text-accent hover:bg-bg-hover flex items-center gap-1 shadow-lg transition"
                     >
                       <Box className="w-3.5 h-3.5" /> 展开关联 3D 设备
                     </button>
@@ -356,7 +365,7 @@ const CardTemplateDetailViewer: FC<Props> = ({
             </div>
 
             {/* 底部仿真控制条 */}
-            <div className="px-4 py-2.5 border-t border-slate-800/80 bg-slate-950/85 flex items-center justify-between gap-3 flex-wrap">
+            <div className="px-4 py-2.5 border-t border-border-subtle bg-bg-panel/90 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
@@ -364,26 +373,26 @@ const CardTemplateDetailViewer: FC<Props> = ({
                   className={`h-7 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition ${
                     simPlaying
                       ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                      : 'bg-slate-900 border-slate-700 text-slate-300'
+                      : 'bg-bg-elevated border-border-subtle text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   {simPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   {simPlaying ? '实时仿真推流中' : '仿真已暂停'}
                 </button>
 
-                <div className="h-4 w-px bg-slate-800" />
+                <div className="h-4 w-px bg-border-subtle" />
 
-                <span className="text-[11px] text-slate-400">工况模拟：</span>
+                <span className="text-[11px] text-text-muted">工况模拟：</span>
                 <button
                   type="button"
                   onClick={() => {
                     setCondition('normal');
                     setManualScalePct(0);
                   }}
-                  className={`px-2 py-1 rounded-md text-[11px] border flex items-center gap-1 ${
+                  className={`px-2 py-1 rounded-md text-[11px] border flex items-center gap-1 transition ${
                     condition === 'normal'
                       ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 font-semibold'
-                      : 'border-slate-800 bg-slate-900 text-slate-400'
+                      : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   <CheckCircle2 className="w-3 h-3" /> 正常
@@ -394,10 +403,10 @@ const CardTemplateDetailViewer: FC<Props> = ({
                     setCondition('warn');
                     setManualScalePct(0);
                   }}
-                  className={`px-2 py-1 rounded-md text-[11px] border flex items-center gap-1 ${
+                  className={`px-2 py-1 rounded-md text-[11px] border flex items-center gap-1 transition ${
                     condition === 'warn'
                       ? 'bg-amber-500/20 border-amber-400/50 text-amber-300 font-semibold'
-                      : 'border-slate-800 bg-slate-900 text-slate-400'
+                      : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   <Activity className="w-3 h-3" /> 预警
@@ -408,18 +417,18 @@ const CardTemplateDetailViewer: FC<Props> = ({
                     setCondition('alarm');
                     setManualScalePct(0);
                   }}
-                  className={`px-2 py-1 rounded-md text-[11px] border flex items-center gap-1 ${
+                  className={`px-2 py-1 rounded-md text-[11px] border flex items-center gap-1 transition ${
                     condition === 'alarm'
                       ? 'bg-red-500/20 border-red-400/50 text-red-300 font-semibold'
-                      : 'border-slate-800 bg-slate-900 text-slate-400'
+                      : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   <AlertTriangle className="w-3 h-3" /> 超限告警
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] text-slate-300">
-                <Sliders className="w-3.5 h-3.5 text-sky-400" />
+              <div className="flex items-center gap-2 text-[11px] text-text-secondary">
+                <Sliders className="w-3.5 h-3.5 text-accent" />
                 <span>测点幅值微调</span>
                 <input
                   type="range"
@@ -428,9 +437,9 @@ const CardTemplateDetailViewer: FC<Props> = ({
                   step={1}
                   value={manualScalePct}
                   onChange={(e) => setManualScalePct(Number(e.target.value))}
-                  className="w-24 accent-sky-400 cursor-pointer"
+                  className="w-24 cursor-pointer"
                 />
-                <span className="font-mono w-10 text-right text-sky-300">
+                <span className="font-mono w-10 text-right text-accent">
                   {manualScalePct >= 0 ? `+${manualScalePct}%` : `${manualScalePct}%`}
                 </span>
               </div>
@@ -487,7 +496,7 @@ const CardTemplateDetailViewer: FC<Props> = ({
                         onClick={() => setSelectedElId(el.id)}
                         className={`w-full text-left px-2.5 py-2 rounded-xl border transition ${
                           active
-                            ? 'border-cyan-400/70 bg-cyan-500/10'
+                            ? 'border-border-strong bg-accent-soft'
                             : 'border-border-subtle bg-bg-canvas/60 hover:border-border-strong'
                         }`}
                       >
@@ -510,13 +519,13 @@ const CardTemplateDetailViewer: FC<Props> = ({
               {selectedElement ? (
                 <div className="p-3 rounded-xl bg-bg-canvas/75 border border-border-subtle space-y-2">
                   <div className="text-[11px] font-semibold text-text-primary flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-accent" />
                     选中元素：{selectedElement.name}
                   </div>
                   <div className="text-[10px] font-mono text-text-secondary space-y-1">
                     <div>
                       解析测点：
-                      <span className="text-cyan-300">
+                      <span className="text-accent">
                         {resolveTemplateElementPointKey(selectedElement, sampleNode) ?? '静态/设备属性'}
                       </span>
                     </div>
@@ -574,7 +583,7 @@ const CardTemplateDetailViewer: FC<Props> = ({
               <button
                 type="button"
                 onClick={() => onApplyToProject(template)}
-                className="w-full h-9 rounded-xl bg-accent hover:brightness-110 text-slate-950 font-semibold text-xs flex items-center justify-center gap-1.5 shadow-lg transition"
+                className="w-full h-9 rounded-xl bg-accent hover:brightness-110 text-accent-fg font-semibold text-xs flex items-center justify-center gap-1.5 shadow-lg transition"
               >
                 <LayoutDashboard className="w-4 h-4" /> 应用到厂站工程大屏
               </button>

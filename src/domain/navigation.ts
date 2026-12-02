@@ -162,10 +162,17 @@ export const CONSOLE_NAV_GROUPS: ConsoleNavGroup[] = [
   },
 ];
 
+export const CONSOLE_NAV_ITEMS: ConsoleNavItem[] = CONSOLE_NAV_GROUPS.flatMap((g) => g.items);
+
 export function findNavItemByPath(pathname: string): ConsoleNavItem | undefined {
   for (const g of CONSOLE_NAV_GROUPS) {
     const hit = g.items.find((it) => pathname === it.path || pathname.startsWith(`${it.path}/`));
     if (hit) return hit;
   }
   return undefined;
+}
+
+export function resolveFirstAccessiblePath(permissions: readonly PermissionCode[]): string {
+  const first = CONSOLE_NAV_ITEMS.find((it) => !it.perm || permissions.includes(it.perm));
+  return first?.path ?? '/403';
 }

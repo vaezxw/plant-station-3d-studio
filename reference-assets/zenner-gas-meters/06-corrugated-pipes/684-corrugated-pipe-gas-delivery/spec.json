@@ -1,0 +1,199 @@
+{
+  "id": "684",
+  "slug": "684-corrugated-pipe-gas-delivery",
+  "category": {
+    "id": "corrugated-pipes",
+    "name": "波纹管"
+  },
+  "name": "燃气输送用不锈钢波纹管",
+  "sourceUrl": "https://www.zenner-metering.com/bowenguan12/684.html",
+  "pageFormat": "image-2025",
+  "overview": "燃气输送用不锈钢波纹管，外层包覆阻燃套，外表美观，任意切割，快速连接，安装方便，用于明装、埋墙等多种链接，使用寿命长，为现代整体厨卫理想的燃气产品。",
+  "models": [
+    "RSB-10-GB/T 26002",
+    "RSB-13-GB/T 26002",
+    "RSB-15-GB/T 26002",
+    "RSB-20-GB/T 26002",
+    "DN25",
+    "DN32"
+  ],
+  "features": [
+    {
+      "title": "复合结构",
+      "detail": "由不锈钢波纹软管和PVC外包覆层组成"
+    },
+    {
+      "title": "柔韧耐久",
+      "detail": "弯曲性好，耐高温、耐老化、耐腐蚀"
+    },
+    {
+      "title": "安全经济",
+      "detail": "阻燃、抗拉力大、更经济等优势"
+    },
+    {
+      "title": "产品材质·内管",
+      "detail": "S30408不锈钢，U型密波工艺"
+    },
+    {
+      "title": "产品材质·包覆层",
+      "detail": "阻燃PVC"
+    }
+  ],
+  "technicalParameters": [
+    {
+      "tableTitle": "技术参数",
+      "headers": [
+        "参数项目",
+        "指标值"
+      ],
+      "rows": [
+        [
+          "公称通径",
+          "DN10 / DN13 / DN15 / DN20 / DN25 / DN32"
+        ],
+        [
+          "适用介质",
+          "城镇燃气"
+        ],
+        [
+          "工作温度",
+          "-20℃~70℃"
+        ],
+        [
+          "波纹管壁厚",
+          "DN10 ≥0.23mm；DN13 ≥0.23mm；DN15 ≥0.23mm；DN20 ≥0.23mm"
+        ],
+        [
+          "内孔径",
+          "DN10-9.8mm；DN13-12.8mm；DN15-14.8mm；DN20-19.8mm"
+        ],
+        [
+          "外径",
+          "DN10-13.7mm；DN13-16.2mm；DN15-18.7mm；DN20-25mm"
+        ],
+        [
+          "工作压力 / 承受压力",
+          "工作压力 PN≤0.2MPa；承受压力 PN≤0.6MPa"
+        ]
+      ]
+    },
+    {
+      "tableTitle": "常用规格",
+      "headers": [
+        "规格型号",
+        "公称通径",
+        "长度 (m)"
+      ],
+      "rows": [
+        [
+          "RSB-10-GB/T 26002",
+          "DN10",
+          "30 / 50"
+        ],
+        [
+          "RSB-13-GB/T 26002",
+          "DN13",
+          "30 / 50"
+        ],
+        [
+          "RSB-15-GB/T 26002",
+          "DN15",
+          "30 / 50"
+        ],
+        [
+          "RSB-20-GB/T 26002",
+          "DN20",
+          "30 / 50"
+        ]
+      ]
+    }
+  ],
+  "dimensions": {
+    "unit": "mm",
+    "legend": {
+      "note": "燃气输送用定尺/盘卷管道，支持现场任意切割与卡压式管件连接"
+    },
+    "tables": [
+      {
+        "tableTitle": "输送管径与盘卷长度",
+        "headers": [
+          "规格型号",
+          "内孔径 (mm)",
+          "外径 (mm)",
+          "壁厚 (mm)",
+          "盘卷长度 (m)"
+        ],
+        "rows": [
+          [
+            "RSB-10-GB/T 26002 (DN10)",
+            "9.8",
+            "13.7",
+            "≥0.23",
+            "30 / 50"
+          ],
+          [
+            "RSB-13-GB/T 26002 (DN13)",
+            "12.8",
+            "16.2",
+            "≥0.23",
+            "30 / 50"
+          ],
+          [
+            "RSB-15-GB/T 26002 (DN15)",
+            "14.8",
+            "18.7",
+            "≥0.23",
+            "30 / 50"
+          ],
+          [
+            "RSB-20-GB/T 26002 (DN20)",
+            "19.8",
+            "25.0",
+            "≥0.23",
+            "30 / 50"
+          ]
+        ]
+      }
+    ]
+  },
+  "modelingHints": {
+    "equipmentCategory": "corrugated-gas-delivery-pipe-coil",
+    "casingMaterial": "S30408不锈钢波纹管 + 光滑/微纹橙黄色阻燃PVC护套",
+    "primaryColors": [
+      "#F59E0B（橙黄色阻燃外护套）",
+      "#F8FAFC（白色打包带）"
+    ],
+    "frontPanelFeatures": "大盘卷工程输送用不锈钢波纹管，用于明装/暗埋管道敷设（30m/50m成卷），在3D场景中可作为立管/墙面明装支管或物料盘管展示",
+    "portConfig": {
+      "count": 2,
+      "orientation": "continuous-pipe-segment",
+      "diameterMm": "13.7 ~ 25.0"
+    },
+    "overallDimensionsMm": {
+      "outerDiameter": "13.7 ~ 25.0",
+      "rollLengthMeters": "30 / 50"
+    },
+    "estimatedBoundingBoxMeters": {
+      "width": 0.6,
+      "height": 0.25,
+      "depth": 0.6
+    }
+  },
+  "images": {
+    "product": [
+      "images/product-01.png"
+    ],
+    "features": [
+      "images/features-01.png"
+    ],
+    "params": [
+      "images/params-01.png",
+      "images/params-02.png"
+    ],
+    "dimensions": [],
+    "extra": []
+  },
+  "needsVisionTranscription": false,
+  "collectedAt": "2026-11-27T01:11:55.114Z",
+  "finalizedAt": "2026-11-27T01:16:15.756Z"
+}

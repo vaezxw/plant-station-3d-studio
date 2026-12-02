@@ -1,8 +1,11 @@
-import { del, get, keys, set } from 'idb-keyval';
+import { del, get, set } from 'idb-keyval';
 import { create } from 'zustand';
+import { loadStoredSession } from '../api/authClient';
+import { isRemoteBackendEnabled, projectsApi } from '../api/backendApi';
 import { getCatalogItem, type CatalogKind } from '../domain/catalog';
 import { PROJECT_PRESETS } from '../domain/presets';
 import { captureProjectCompositeSnapshot } from '../engine/CompositeThumbnail';
+import { getEffectiveTheme, useEditorStore } from './useEditorStore';
 import {
   createDefaultDataSources,
   createDefaultGroundConfig,
@@ -22,8 +25,22 @@ import {
 } from '../domain/schema';
 
 const MAX_HISTORY = 50;
+function getHistoryLimit(): number {
+  if (typeof window === 'undefined') return MAX_HISTORY;
+  try {
+    const raw = window.localStorage.getItem('plant-studio:preferences:v1');
+    if (!raw) return MAX_HISTORY;
+    const parsed = JSON.parse(raw) as { maxHistorySteps?: number };
+    if (typeof parsed.maxHistorySteps === 'number' && parsed.maxHistorySteps >= 10) {
+      return Math.min(200, parsed.maxHistorySteps);
+    }
+  } catch {
+    // ignore
+  }
+  return MAX_HISTORY;
+}
 const ACTIVE_PROJECT_IDB_KEY = 'plant-studio:active-project:v2';
-const LIBRARY_PREFIX = 'plant-studio:lib:';
+const ACTIVE_PROJECT_OWNER_KEY = 'plant-studio:active-project-owner:v1';
 
 export type SavedProjectSummary = {
   id: string;
@@ -34,6 +51,8 @@ export type SavedProjectSummary = {
   stationCode?: string;
   publishedSceneId?: string;
   thumbnailDataUrl?: string;
+  ownerId?: string | null;
+  ownerName?: string | null;
   updatedAt: number;
 };
 
@@ -43,9 +62,15 @@ type ProjectState = {
   future: ProjectSchema[];
   savedProjects: SavedProjectSummary[];
   hydrated: boolean;
+  isDirty: boolean;
+  saving: boolean;
+  lastSavedAt: number | null;
+  activeProjectOwnerId: string | null;
+  activeProjectFromLibrary: boolean;
 
   hydrateFromStorage: () => Promise<void>;
   refreshLibrary: () => Promise<void>;
+  resetActiveProjectForAccount: (nextUserId: string | null) => void;
   saveCurrentToLibrary: () => Promise<void>;
   loadFromLibrary: (id: string) => Promise<void>;
   deleteFromLibrary: (id: string) => Promise<void>;
@@ -58,14 +83,21 @@ type ProjectState = {
     patch: Partial<
       Pick<
         ProjectSchema,
-        'name' | 'description' | 'themeId' | 'dashboardTemplate' | 'publishedSceneId' | 'stationCode' | 'thumbnailDataUrl'
+        | 'name'
+        | 'description'
+        | 'themeId'
+        | 'customTheme'
+        | 'dashboardTemplate'
+        | 'publishedSceneId'
+        | 'stationCode'
+        | 'thumbnailDataUrl'
       >
     >,
   ) => void;
   updateGroundConfig: (patch: Partial<GroundConfig>, recordHistory?: boolean) => void;
 
   addNodeFromCatalog: (kind: CatalogKind, position: Vec3) => SceneNode;
-  addCustomGlbNode: (customGlbId: string, name: string, position: Vec3) => SceneNode;
+  addCustomGlbNode: (customGlbId: string, name: string, position: Vec3, customGlbUrl?: string) => SceneNode;
   updateNode: (id: string, patch: Partial<SceneNode>, recordHistory?: boolean) => void;
   duplicateNode: (id: string) => SceneNode | null;
   removeNode: (id: string) => void;
@@ -125,12 +157,52 @@ function nextTagForPrefix(nodes: SceneNode[], prefix: string): string {
   return `${fullPrefix}${String(max + 1).padStart(3, '0')}`;
 }
 
+function getCurrentUserId(): string | null {
+  if (typeof window === 'undefined') return null;
+  return loadStoredSession()?.user.id ?? null;
+}
+
+function readStoredActiveOwnerId(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(ACTIVE_PROJECT_OWNER_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredActiveOwnerId(userId: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (userId) window.localStorage.setItem(ACTIVE_PROJECT_OWNER_KEY, userId);
+    else window.localStorage.removeItem(ACTIVE_PROJECT_OWNER_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 function cloneProject(p: ProjectSchema): ProjectSchema {
   return JSON.parse(JSON.stringify(p)) as ProjectSchema;
 }
 
-function persistActive(project: ProjectSchema) {
+function persistActive(project: ProjectSchema, ownerId: string | null = getCurrentUserId()) {
   void set(ACTIVE_PROJECT_IDB_KEY, project);
+  writeStoredActiveOwnerId(ownerId);
+}
+
+function withActiveThemeSnapshot(p: ProjectSchema): ProjectSchema {
+  const active = getEffectiveTheme();
+  return {
+    ...p,
+    themeId: active.id,
+    customTheme: active.isCustom ? active : undefined,
+  };
+}
+
+function registerSchemaCustomTheme(schema: ProjectSchema): void {
+  if (schema.customTheme) {
+    useEditorStore.getState().importCustomThemeIfMissing(schema.customTheme);
+  }
 }
 
 function getNormalizedWidgets(p: ProjectSchema): DashboardWidgetConfig[] {
@@ -150,113 +222,304 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
   future: [],
   savedProjects: [],
   hydrated: false,
+  isDirty: false,
+  saving: false,
+  lastSavedAt: null,
+  activeProjectOwnerId: getCurrentUserId(),
+  activeProjectFromLibrary: false,
 
   hydrateFromStorage: async () => {
     if (getState().hydrated) {
       await getState().refreshLibrary();
       return;
     }
+    const currentUserId = getCurrentUserId();
+    const storedOwnerId = readStoredActiveOwnerId();
     try {
       const stored = await get<ProjectSchema>(ACTIVE_PROJECT_IDB_KEY);
-      if (stored && stored.version === 2 && Array.isArray(stored.nodes)) {
-        setState({ project: stored, hydrated: true });
+      const belongsToCurrentAccount =
+        Boolean(currentUserId) && (storedOwnerId === null || storedOwnerId === currentUserId);
+
+      if (stored && stored.version === 2 && Array.isArray(stored.nodes) && belongsToCurrentAccount) {
+        writeStoredActiveOwnerId(currentUserId);
+        setState({
+          project: stored,
+          hydrated: true,
+          isDirty: false,
+          activeProjectOwnerId: currentUserId,
+        });
       } else {
-        setState({ hydrated: true });
+        if (stored) {
+          void del(ACTIVE_PROJECT_IDB_KEY);
+        }
+        writeStoredActiveOwnerId(currentUserId);
+        setState({
+          project: PROJECT_PRESETS[0].create(),
+          past: [],
+          future: [],
+          hydrated: true,
+          isDirty: false,
+          lastSavedAt: null,
+          activeProjectOwnerId: currentUserId,
+          activeProjectFromLibrary: false,
+        });
       }
       await getState().refreshLibrary();
     } catch {
-      setState({ hydrated: true });
+      setState({ hydrated: true, isDirty: false, savedProjects: [] });
+    }
+  },
+
+  resetActiveProjectForAccount: (nextUserId) => {
+    const state = getState();
+    const curOwner = state.activeProjectOwnerId ?? readStoredActiveOwnerId();
+    const shouldResetProject =
+      nextUserId === null ||
+      state.activeProjectFromLibrary ||
+      (curOwner !== null && curOwner !== nextUserId) ||
+      (!curOwner && !state.project.id.startsWith('preset-'));
+
+    if (shouldResetProject) {
+      const fresh = PROJECT_PRESETS[0].create();
+      void del(ACTIVE_PROJECT_IDB_KEY);
+      writeStoredActiveOwnerId(nextUserId);
+      setState({
+        project: fresh,
+        past: [],
+        future: [],
+        savedProjects: [],
+        isDirty: false,
+        lastSavedAt: null,
+        activeProjectOwnerId: nextUserId,
+        activeProjectFromLibrary: false,
+      });
+    } else {
+      writeStoredActiveOwnerId(nextUserId);
+      setState({
+        savedProjects: [],
+        activeProjectOwnerId: nextUserId,
+      });
     }
   },
 
   refreshLibrary: async () => {
-    try {
-      const allKeys = await keys();
-      const libKeys = allKeys.filter(
-        (k): k is string => typeof k === 'string' && k.startsWith(LIBRARY_PREFIX),
-      );
-      const list: SavedProjectSummary[] = [];
-      for (const k of libKeys) {
-        const proj = await get<ProjectSchema>(k);
-        if (proj && proj.id) {
-          list.push({
-            id: proj.id,
-            name: proj.name,
-            industry: proj.industry,
-            nodeCount: proj.nodes.length,
-            widgetCount: (proj.dashboardWidgets ?? []).filter((w) => w.visible).length,
-            stationCode: proj.stationCode,
-            publishedSceneId: proj.publishedSceneId,
-            thumbnailDataUrl: proj.thumbnailDataUrl,
-            updatedAt: proj.updatedAt,
-          });
-        }
+    const session = typeof window !== 'undefined' ? loadStoredSession() : null;
+    if (!session?.token || !isRemoteBackendEnabled()) {
+      const state = getState();
+      const curOwner = state.activeProjectOwnerId ?? readStoredActiveOwnerId();
+      if (state.activeProjectFromLibrary || (curOwner !== null && curOwner !== (session?.user.id ?? null))) {
+        void del(ACTIVE_PROJECT_IDB_KEY);
+        writeStoredActiveOwnerId(null);
+        setState({
+          project: PROJECT_PRESETS[0].create(),
+          past: [],
+          future: [],
+          savedProjects: [],
+          isDirty: false,
+          lastSavedAt: null,
+          activeProjectOwnerId: null,
+          activeProjectFromLibrary: false,
+        });
+      } else {
+        setState({ savedProjects: [] });
       }
-      list.sort((a, b) => b.updatedAt - a.updatedAt);
-      setState({ savedProjects: list });
+      return;
+    }
+
+    try {
+      const remoteList = await projectsApi.list();
+      const sorted = [...remoteList].sort((a, b) => b.updatedAt - a.updatedAt);
+      const state = getState();
+      const curOwner = state.activeProjectOwnerId ?? readStoredActiveOwnerId();
+      const inLibrary = sorted.some((p) => p.id === state.project.id);
+      const belongsToOtherAccount = curOwner !== null && curOwner !== session.user.id;
+      const staleLibraryProject = state.activeProjectFromLibrary && !inLibrary;
+
+      if (belongsToOtherAccount || staleLibraryProject) {
+        void del(ACTIVE_PROJECT_IDB_KEY);
+        writeStoredActiveOwnerId(session.user.id);
+        setState({
+          project: PROJECT_PRESETS[0].create(),
+          past: [],
+          future: [],
+          savedProjects: sorted,
+          isDirty: false,
+          lastSavedAt: null,
+          activeProjectOwnerId: session.user.id,
+          activeProjectFromLibrary: false,
+        });
+      } else {
+        writeStoredActiveOwnerId(session.user.id);
+        setState({
+          savedProjects: sorted,
+          activeProjectOwnerId: session.user.id,
+          activeProjectFromLibrary: inLibrary ? true : state.activeProjectFromLibrary,
+        });
+      }
     } catch {
-      // ignore IndexedDB errors
+      const latestSession = typeof window !== 'undefined' ? loadStoredSession() : null;
+      if (!latestSession?.token && getState().activeProjectFromLibrary) {
+        void del(ACTIVE_PROJECT_IDB_KEY);
+        writeStoredActiveOwnerId(null);
+        setState({
+          project: PROJECT_PRESETS[0].create(),
+          past: [],
+          future: [],
+          savedProjects: [],
+          isDirty: false,
+          lastSavedAt: null,
+          activeProjectOwnerId: null,
+          activeProjectFromLibrary: false,
+        });
+        return;
+      }
+      setState({ savedProjects: [] });
     }
   },
 
   saveCurrentToLibrary: async () => {
-    const cur = cloneProject(getState().project);
-    cur.updatedAt = Date.now();
-    if (!cur.id || cur.id.startsWith('preset-')) {
-      cur.id = `proj-${Date.now()}`;
+    if (getState().saving) return;
+    const session = typeof window !== 'undefined' ? loadStoredSession() : null;
+    if (!session?.token || !isRemoteBackendEnabled()) {
+      setState({ savedProjects: [], saving: false });
+      throw new Error('请先登录后再保存工程到账号工程库');
     }
-    const shot = await captureProjectCompositeSnapshot(cur);
-    if (shot) cur.thumbnailDataUrl = shot;
-    await set(`${LIBRARY_PREFIX}${cur.id}`, cur);
-    await set(ACTIVE_PROJECT_IDB_KEY, cur);
-    setState({ project: cur });
-    await getState().refreshLibrary();
+
+    setState({ saving: true });
+    try {
+      const cur = withActiveThemeSnapshot(cloneProject(getState().project));
+      cur.updatedAt = Date.now();
+      if (!cur.id || cur.id.startsWith('preset-')) {
+        cur.id = `proj-${Date.now()}`;
+      }
+      try {
+        const shot = await captureProjectCompositeSnapshot(cur);
+        if (shot) cur.thumbnailDataUrl = shot;
+      } catch {
+        // keep existing thumbnail when snapshot capture fails
+      }
+
+      await projectsApi.upsert(cur.id, cur, cur.thumbnailDataUrl);
+      persistActive(cur, session.user.id);
+      setState({
+        project: cur,
+        activeProjectOwnerId: session.user.id,
+        activeProjectFromLibrary: true,
+        isDirty: false,
+        saving: false,
+        lastSavedAt: Date.now(),
+      });
+      await getState().refreshLibrary();
+    } catch (err) {
+      setState({ saving: false });
+      throw err;
+    }
   },
 
   loadFromLibrary: async (id) => {
-    const proj = await get<ProjectSchema>(`${LIBRARY_PREFIX}${id}`);
+    const session = typeof window !== 'undefined' ? loadStoredSession() : null;
+    if (!session?.token || !isRemoteBackendEnabled()) {
+      setState({ savedProjects: [] });
+      return;
+    }
+    const res = await projectsApi.get(id);
+    const proj = res?.schema;
     if (!proj) return;
+    registerSchemaCustomTheme(proj);
     const prev = cloneProject(getState().project);
-    const past = [...getState().past, prev].slice(-MAX_HISTORY);
-    persistActive(proj);
-    setState({ project: proj, past, future: [] });
+    const past = [...getState().past, prev].slice(-getHistoryLimit());
+    persistActive(proj, session.user.id);
+    setState({
+      project: proj,
+      past,
+      future: [],
+      isDirty: false,
+      lastSavedAt: proj.updatedAt ?? Date.now(),
+      activeProjectOwnerId: session.user.id,
+      activeProjectFromLibrary: true,
+    });
   },
 
   deleteFromLibrary: async (id) => {
-    await del(`${LIBRARY_PREFIX}${id}`);
-    await getState().refreshLibrary();
+    const session = typeof window !== 'undefined' ? loadStoredSession() : null;
+    if (!session?.token || !isRemoteBackendEnabled()) {
+      setState({ savedProjects: [] });
+      return;
+    }
+    try {
+      await projectsApi.remove(id);
+      if (getState().project.id === id) {
+        const fresh = PROJECT_PRESETS[0].create();
+        void del(ACTIVE_PROJECT_IDB_KEY);
+        writeStoredActiveOwnerId(session.user.id);
+        setState({
+          project: fresh,
+          past: [],
+          future: [],
+          isDirty: false,
+          lastSavedAt: null,
+          activeProjectOwnerId: session.user.id,
+          activeProjectFromLibrary: false,
+        });
+      }
+    } finally {
+      await getState().refreshLibrary();
+    }
   },
 
   loadPreset: (presetId) => {
     const preset = PROJECT_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     const prev = cloneProject(getState().project);
-    const next = preset.create();
-    const past = [...getState().past, prev].slice(-MAX_HISTORY);
+    const next = withActiveThemeSnapshot(preset.create());
+    const past = [...getState().past, prev].slice(-getHistoryLimit());
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({
+      project: next,
+      past,
+      future: [],
+      isDirty: false,
+      lastSavedAt: null,
+      activeProjectFromLibrary: false,
+    });
   },
 
   importProject: (schema) => {
     if (!schema || !Array.isArray(schema.nodes)) return;
+    registerSchemaCustomTheme(schema);
     const prev = cloneProject(getState().project);
     const next: ProjectSchema = { ...cloneProject(schema), version: 2, updatedAt: Date.now() };
-    const past = [...getState().past, prev].slice(-MAX_HISTORY);
+    const past = [...getState().past, prev].slice(-getHistoryLimit());
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({
+      project: next,
+      past,
+      future: [],
+      isDirty: true,
+      activeProjectFromLibrary: false,
+    });
   },
 
   loadRuntimeProject: (schema) => {
     if (!schema || !Array.isArray(schema.nodes)) return;
     const next: ProjectSchema = { ...cloneProject(schema), version: 2 };
-    setState({ project: next, past: [], future: [] });
+    setState({ project: next, past: [], future: [], isDirty: false });
   },
 
   updateProjectMeta: (patch) => {
     const cur = getState().project;
     const next = { ...cur, ...patch, updatedAt: Date.now() };
+    const definedKeys = (Object.keys(patch) as (keyof typeof patch)[]).filter(
+      (k) => patch[k] !== undefined,
+    );
+    const isThumbnailOnly =
+      definedKeys.length > 0 && definedKeys.every((k) => k === 'thumbnailDataUrl');
     persistActive(next);
-    setState({ project: next });
+    if (isThumbnailOnly) {
+      setState({ project: next });
+    } else {
+      setState({ project: next, isDirty: true });
+    }
   },
 
   updateGroundConfig: (patch, recordHistory = true) => {
@@ -269,10 +532,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     };
     persistActive(next);
     if (recordHistory) {
-      const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
-      setState({ project: next, past, future: [] });
+      const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
+      setState({ project: next, past, future: [], isDirty: true });
     } else {
-      setState({ project: next });
+      setState({ project: next, isDirty: true });
     }
   },
 
@@ -301,13 +564,13 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     };
     const prev = cloneProject(cur);
     const next = { ...cur, nodes: [...cur.nodes, node], updatedAt: Date.now() };
-    const past = [...getState().past, prev].slice(-MAX_HISTORY);
+    const past = [...getState().past, prev].slice(-getHistoryLimit());
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
     return node;
   },
 
-  addCustomGlbNode: (customGlbId, name, position) => {
+  addCustomGlbNode: (customGlbId, name, position, customGlbUrl) => {
     const cur = getState().project;
     const tag = nextTagForPrefix(cur.nodes, 'IMP');
     const node: SceneNode = {
@@ -317,6 +580,7 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       section: '自定义模型',
       kind: 'CUSTOM_GLB',
       customGlbId,
+      customGlbUrl,
       position,
       rotation: [0, 0, 0],
       scale: [1, 1, 1],
@@ -326,9 +590,9 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     };
     const prev = cloneProject(cur);
     const next = { ...cur, nodes: [...cur.nodes, node], updatedAt: Date.now() };
-    const past = [...getState().past, prev].slice(-MAX_HISTORY);
+    const past = [...getState().past, prev].slice(-getHistoryLimit());
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
     return node;
   },
 
@@ -340,10 +604,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     const next = { ...cur, nodes, updatedAt: Date.now() };
     persistActive(next);
     if (recordHistory) {
-      const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
-      setState({ project: next, past, future: [] });
+      const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
+      setState({ project: next, past, future: [], isDirty: true });
     } else {
-      setState({ project: next });
+      setState({ project: next, isDirty: true });
     }
   },
 
@@ -360,17 +624,17 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       name: `${src.name} 副本`,
       position: [src.position[0] + 0.75, src.position[1], src.position[2] + 0.75],
     };
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, nodes: [...cur.nodes, copy], updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
     return copy;
   },
 
   removeNode: (id) => {
     const cur = getState().project;
     if (!cur.nodes.some((n) => n.id === id)) return;
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = {
       ...cur,
       nodes: cur.nodes.filter((n) => n.id !== id),
@@ -378,7 +642,7 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       updatedAt: Date.now(),
     };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   addPipe: (pipe) => {
@@ -388,10 +652,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       flow: pipe.flow ?? createDefaultPipeFlow(),
       id: `pipe-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     };
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, pipes: [...cur.pipes, created], updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
     return created;
   },
 
@@ -402,24 +666,24 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     const next = { ...cur, pipes, updatedAt: Date.now() };
     persistActive(next);
     if (recordHistory) {
-      const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
-      setState({ project: next, past, future: [] });
+      const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
+      setState({ project: next, past, future: [], isDirty: true });
     } else {
-      setState({ project: next });
+      setState({ project: next, isDirty: true });
     }
   },
 
   removePipe: (id) => {
     const cur = getState().project;
     if (!cur.pipes.some((p) => p.id === id)) return;
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = {
       ...cur,
       pipes: cur.pipes.filter((p) => p.id !== id),
       updatedAt: Date.now(),
     };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   setDashboardTemplate: (dashboardTemplate) => {
@@ -431,14 +695,14 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       updatedAt: Date.now(),
     };
     persistActive(next);
-    setState({ project: next });
+    setState({ project: next, isDirty: true });
   },
 
   setDashboardWidgets: (dashboardWidgets) => {
     const cur = getState().project;
     const next = { ...cur, dashboardWidgets, updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next });
+    setState({ project: next, isDirty: true });
   },
 
   addCustomCardWidget: (title, elements, opts) => {
@@ -461,10 +725,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       elements,
       sceneBinding: opts?.sceneBinding,
     };
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, dashboardWidgets: [...widgets, created], updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
     return created;
   },
 
@@ -502,10 +766,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     const next = { ...cur, dashboardWidgets: nextWidgets, updatedAt: Date.now() };
     persistActive(next);
     if (recordHistory) {
-      const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
-      setState({ project: next, past, future: [] });
+      const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
+      setState({ project: next, past, future: [], isDirty: true });
     } else {
-      setState({ project: next });
+      setState({ project: next, isDirty: true });
     }
   },
 
@@ -526,10 +790,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
         id: `el-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 5)}`,
       }));
     }
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, dashboardWidgets: [...widgets, copy], updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
     return copy;
   },
 
@@ -537,14 +801,14 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     const cur = getState().project;
     const widgets = getNormalizedWidgets(cur);
     if (!widgets.some((w) => w.id === id)) return;
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = {
       ...cur,
       dashboardWidgets: widgets.filter((w) => w.id !== id),
       updatedAt: Date.now(),
     };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   addCardElement: (widgetId, element) => {
@@ -563,10 +827,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
         elements: nextElements,
       };
     });
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, dashboardWidgets: nextWidgets, updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   updateCardElement: (widgetId, elementId, patch, recordHistory = true) => {
@@ -582,10 +846,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     const next = { ...cur, dashboardWidgets: nextWidgets, updatedAt: Date.now() };
     persistActive(next);
     if (recordHistory) {
-      const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
-      setState({ project: next, past, future: [] });
+      const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
+      setState({ project: next, past, future: [], isDirty: true });
     } else {
-      setState({ project: next });
+      setState({ project: next, isDirty: true });
     }
   },
 
@@ -603,10 +867,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       }
       return { ...w, elements: reordered };
     });
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, dashboardWidgets: nextWidgets, updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   removeCardElement: (widgetId, elementId) => {
@@ -617,10 +881,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
         ? { ...w, elements: (w.elements ?? []).filter((el) => el.id !== elementId) }
         : w,
     );
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, dashboardWidgets: nextWidgets, updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   upsertDataSource: (ds) => {
@@ -628,20 +892,20 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     const base = cur.dataSources ?? createDefaultDataSources();
     const exists = base.some((d) => d.id === ds.id);
     const nextSources = exists ? base.map((d) => (d.id === ds.id ? ds : d)) : [...base, ds];
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, dataSources: nextSources, updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   removeDataSource: (id) => {
     if (id === 'builtin-sim') return;
     const cur = getState().project;
     const base = cur.dataSources ?? createDefaultDataSources();
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, dataSources: base.filter((d) => d.id !== id), updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   setKindTemplateMapping: (kind, templateId) => {
@@ -649,10 +913,10 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     const map = { ...(cur.kindTemplateMap ?? {}) };
     if (templateId) map[kind] = templateId;
     else delete map[kind];
-    const past = [...getState().past, cloneProject(cur)].slice(-MAX_HISTORY);
+    const past = [...getState().past, cloneProject(cur)].slice(-getHistoryLimit());
     const next = { ...cur, kindTemplateMap: map, updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next, past, future: [] });
+    setState({ project: next, past, future: [], isDirty: true });
   },
 
   addBookmark: (name, position, target) => {
@@ -665,7 +929,7 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     };
     const next = { ...cur, bookmarks: [...cur.bookmarks, bm], updatedAt: Date.now() };
     persistActive(next);
-    setState({ project: next });
+    setState({ project: next, isDirty: true });
   },
 
   removeBookmark: (id) => {
@@ -676,7 +940,7 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       updatedAt: Date.now(),
     };
     persistActive(next);
-    setState({ project: next });
+    setState({ project: next, isDirty: true });
   },
 
   undo: () => {
@@ -689,6 +953,7 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
       project: previous,
       past: nextPast,
       future: [cloneProject(project), ...future].slice(0, MAX_HISTORY),
+      isDirty: true,
     });
   },
 
@@ -700,8 +965,9 @@ export const useProjectStore = create<ProjectState>((setState, getState) => ({
     persistActive(next);
     setState({
       project: next,
-      past: [...past, cloneProject(project)].slice(-MAX_HISTORY),
+      past: [...past, cloneProject(project)].slice(-getHistoryLimit()),
       future: nextFuture,
+      isDirty: true,
     });
   },
 }));

@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import type { CatalogKind } from '../domain/catalog';
-import { disposeAssetObject, instantiateAssetObject, subscribeAssets } from './AssetManager';
+import {
+  disposeAssetObject,
+  getAssetLoadStatus,
+  instantiateAssetObject,
+  isAssetReady,
+  preloadAllAssets,
+  subscribeAssets,
+} from './AssetManager';
 import { createIndustrialEnvTexture } from './MaterialLibrary';
 
 export const THUMB_WIDTH = 160;
@@ -14,6 +21,11 @@ class ThumbnailHub {
   private camera: THREE.PerspectiveCamera;
   private cache = new Map<CatalogKind, string>();
   private listeners = new Set<() => void>();
+
+  private pendingHover: {
+    kind: CatalogKind;
+    ctx: CanvasRenderingContext2D;
+  } | null = null;
 
   private hoverState: {
     kind: CatalogKind;
@@ -57,14 +69,20 @@ class ThumbnailHub {
 
     this.camera = new THREE.PerspectiveCamera(34, THUMB_WIDTH / THUMB_HEIGHT, 0.05, 60);
 
+    preloadAllAssets();
+
     subscribeAssets(() => {
-      this.cache.clear();
-      if (this.hoverState) {
-        const { kind, ctx } = this.hoverState;
-        this.stopHover();
+      for (const cachedKind of Array.from(this.cache.keys())) {
+        if (!isAssetReady(cachedKind)) {
+          this.cache.delete(cachedKind);
+        }
+      }
+      if (this.pendingHover && isAssetReady(this.pendingHover.kind)) {
+        const { kind, ctx } = this.pendingHover;
+        this.pendingHover = null;
         this.startHover(kind, ctx);
       }
-      for (const fn of this.listeners) fn();
+      for (const fn of Array.from(this.listeners)) fn();
     });
   }
 
@@ -97,6 +115,14 @@ class ThumbnailHub {
     const cached = this.cache.get(kind);
     if (cached) return cached;
 
+    // 防方块保证：模型未就绪前禁止截图与写入缓存
+    if (!isAssetReady(kind)) {
+      if (getAssetLoadStatus(kind) !== 'failed') {
+        preloadAllAssets();
+      }
+      return '';
+    }
+
     const pivot = new THREE.Group();
     const obj = instantiateAssetObject(kind, {
       nodeId: `__thumb_${kind}`,
@@ -113,12 +139,23 @@ class ThumbnailHub {
     this.scene.remove(pivot);
     disposeAssetObject(obj);
 
-    this.cache.set(kind, dataUrl);
+    if (dataUrl && dataUrl.length > 22) {
+      this.cache.set(kind, dataUrl);
+    }
     return dataUrl;
   }
 
   startHover(kind: CatalogKind, ctx: CanvasRenderingContext2D) {
     this.stopHover();
+    if (!isAssetReady(kind)) {
+      if (getAssetLoadStatus(kind) !== 'failed') {
+        preloadAllAssets();
+      }
+      ctx.clearRect(0, 0, THUMB_WIDTH, THUMB_HEIGHT);
+      this.pendingHover = { kind, ctx };
+      return;
+    }
+
     const pivot = new THREE.Group();
     const obj = instantiateAssetObject(kind, {
       nodeId: `__hover_${kind}`,
@@ -155,6 +192,7 @@ class ThumbnailHub {
   }
 
   stopHover() {
+    this.pendingHover = null;
     if (!this.hoverState) return;
     cancelAnimationFrame(this.hoverState.raf);
     this.scene.remove(this.hoverState.root);

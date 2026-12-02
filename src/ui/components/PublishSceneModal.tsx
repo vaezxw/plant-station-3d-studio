@@ -33,6 +33,8 @@ import {
 import { useEditorStore } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { usePublishStore } from '../../store/usePublishStore';
+import { useRbacStore } from '../../store/useRbacStore';
+import { GlassSelect } from './GlassSelect';
 
 type PublishTab = 'publish' | 'library' | 'sandbox';
 
@@ -107,8 +109,11 @@ const PublishSceneModal: FC = () => {
       setShareToken(existing.shareToken);
       setRequireToken(existing.requireToken);
       setEmbedDefaultDataMode(existing.embedDefaultDataMode);
-    } else if (!shareToken) {
-      setShareToken(generateShareToken());
+    } else {
+      setRequireToken(useRbacStore.getState().systemConfig.requirePublishTokenByDefault);
+      if (!shareToken) {
+        setShareToken(generateShareToken());
+      }
     }
   }, [open, publishedList, project.publishedSceneId, shareToken]);
 
@@ -277,7 +282,7 @@ const PublishSceneModal: FC = () => {
         </div>
 
         {/* 导航 Tabs */}
-        <div className="px-4 py-2 border-b border-border-subtle bg-bg-panel/80 flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-2 border-b border-border-subtle bg-bg-panel flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1">
             {(
               [
@@ -295,7 +300,7 @@ const PublishSceneModal: FC = () => {
                   onClick={() => setTab(item.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
                     active
-                      ? 'bg-accent text-slate-950 font-semibold'
+                      ? 'bg-accent text-accent-fg font-semibold'
                       : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
                   }`}
                 >
@@ -316,7 +321,7 @@ const PublishSceneModal: FC = () => {
             <div className="grid grid-cols-12 gap-4">
               {/* 左侧发布表单 */}
               <div className="col-span-7 space-y-3">
-                <div className="p-3.5 rounded-xl bg-bg-canvas/60 border border-border-subtle space-y-3">
+                <div className="p-3.5 rounded-xl bg-bg-canvas border border-border-subtle space-y-3">
                   <div className="font-semibold text-accent flex items-center justify-between">
                     <span>1. 厂站关联与发布元数据</span>
                     {project.publishedSceneId ? (
@@ -353,19 +358,19 @@ const PublishSceneModal: FC = () => {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="space-y-1">
+                    <div className="space-y-1">
                       <span className="text-[11px] text-text-muted">独立打开时默认数据模式</span>
-                      <select
+                      <GlassSelect<DataFeedMode>
                         value={embedDefaultDataMode}
-                        onChange={(e) => setEmbedDefaultDataMode(e.target.value as DataFeedMode)}
-                        className="w-full h-8 px-2 rounded-lg bg-bg-elevated border border-border-subtle text-text-primary"
-                      >
-                        <option value="auto">自动（有外部直连走直连，否则演示仿真）</option>
-                        <option value="direct">仅直连（使用数据源弹窗 HTTP/WS 接口）</option>
-                        <option value="sim">内置工艺仿真（适合演示投屏）</option>
-                        <option value="bridge">强制等待宿主 postMessage 推送</option>
-                      </select>
-                    </label>
+                        onChange={setEmbedDefaultDataMode}
+                        options={[
+                          { value: 'auto', label: '自动（有外部直连走直连，否则演示仿真）' },
+                          { value: 'direct', label: '仅直连（使用数据源弹窗 HTTP/WS 接口）' },
+                          { value: 'sim', label: '内置工艺仿真（适合演示投屏）' },
+                          { value: 'bridge', label: '强制等待宿主 postMessage 推送' },
+                        ]}
+                      />
+                    </div>
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[11px] text-text-muted">
@@ -408,7 +413,7 @@ const PublishSceneModal: FC = () => {
                     type="button"
                     disabled={publishing}
                     onClick={() => void handlePublish()}
-                    className="h-9 px-5 rounded-xl bg-accent hover:brightness-110 text-slate-950 font-semibold flex items-center gap-1.5 shrink-0 shadow-lg disabled:opacity-50"
+                    className="h-9 px-5 rounded-xl bg-accent hover:brightness-110 text-accent-fg font-semibold flex items-center gap-1.5 shrink-0 shadow-lg disabled:opacity-50"
                   >
                     <Rocket className="w-4 h-4" />
                     {publishing
@@ -433,7 +438,7 @@ const PublishSceneModal: FC = () => {
                 ) : null}
 
                 {urls && activeSummary ? (
-                  <div className="p-3.5 rounded-xl bg-bg-canvas/75 border border-border-strong space-y-3">
+                  <div className="p-3.5 rounded-xl bg-bg-canvas border border-border-strong space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-accent">
                         2. 已生成可用预览链接（{activeSummary.sceneId} · v{activeSummary.revision}）
@@ -444,7 +449,7 @@ const PublishSceneModal: FC = () => {
                           setTab('sandbox');
                           setSandboxRunning(true);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-accent/15 border border-border-strong text-accent hover:bg-accent/25 flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-accent-soft border border-border-strong text-accent hover:bg-bg-hover flex items-center gap-1"
                       >
                         <Play className="w-3 h-3" /> 进入联调沙盒测试
                       </button>
@@ -513,7 +518,7 @@ const PublishSceneModal: FC = () => {
 
               {/* 右侧场景预览抓图 */}
               <div className="col-span-5 space-y-3">
-                <div className="p-3.5 rounded-xl bg-bg-canvas/60 border border-border-subtle space-y-2.5">
+                <div className="p-3.5 rounded-xl bg-bg-canvas border border-border-subtle space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-text-primary">实时 3D 视口缩略图快照</span>
                     <button
@@ -528,7 +533,7 @@ const PublishSceneModal: FC = () => {
                       <Camera className="w-3 h-3" /> 重新合成抓图
                     </button>
                   </div>
-                  <div className="aspect-video rounded-lg bg-slate-950 border border-border-subtle overflow-hidden flex items-center justify-center">
+                  <div className="aspect-video rounded-lg bg-bg-elevated border border-border-subtle overflow-hidden flex items-center justify-center">
                     {thumbUrl ? (
                       <img src={thumbUrl} alt="3D预览缩略图" className="w-full h-full object-cover" />
                     ) : (
@@ -559,7 +564,7 @@ const PublishSceneModal: FC = () => {
           {tab === 'library' ? (
             <div className="space-y-4">
               {/* 存储适配器配置（选项B 预留切换） */}
-              <div className="p-3.5 rounded-xl bg-bg-canvas/65 border border-border-subtle space-y-3">
+              <div className="p-3.5 rounded-xl bg-bg-canvas border border-border-subtle space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="font-semibold text-accent flex items-center gap-1.5">
                     <Server className="w-4 h-4" /> 发布存储适配模式（选择 B 后端接口预留）
@@ -570,7 +575,7 @@ const PublishSceneModal: FC = () => {
                       onClick={() => updateSettings({ storageMode: 'local-mock' })}
                       className={`px-2.5 py-1 rounded-lg border text-[11px] flex items-center gap-1 ${
                         settings.storageMode === 'local-mock'
-                          ? 'bg-accent text-slate-950 border-transparent font-semibold'
+                          ? 'bg-accent text-accent-fg border-transparent font-semibold'
                           : 'bg-bg-elevated text-text-secondary border-border-subtle'
                       }`}
                     >
@@ -581,7 +586,7 @@ const PublishSceneModal: FC = () => {
                       onClick={() => updateSettings({ storageMode: 'remote-api' })}
                       className={`px-2.5 py-1 rounded-lg border text-[11px] flex items-center gap-1 ${
                         settings.storageMode === 'remote-api'
-                          ? 'bg-accent text-slate-950 border-transparent font-semibold'
+                          ? 'bg-accent text-accent-fg border-transparent font-semibold'
                           : 'bg-bg-elevated text-text-secondary border-border-subtle'
                       }`}
                     >
@@ -597,7 +602,7 @@ const PublishSceneModal: FC = () => {
                       <input
                         value={settings.apiBaseUrl}
                         onChange={(e) => updateSettings({ apiBaseUrl: e.target.value })}
-                        placeholder="https://scada.maobaoinfo.com/hub/api/scene3d"
+                        placeholder="/api/scene3d"
                         className="w-full h-7 px-2 rounded bg-bg-elevated border border-border-subtle font-mono text-text-primary"
                       />
                     </label>
@@ -630,7 +635,7 @@ const PublishSceneModal: FC = () => {
                             if (r.ok) void refreshList();
                           });
                         }}
-                        className="w-full h-7 rounded bg-accent/15 border border-border-strong text-accent hover:bg-accent/25 font-medium"
+                        className="w-full h-7 rounded bg-accent-soft border border-border-strong text-accent hover:bg-bg-hover font-medium"
                       >
                         {testingConn ? '探测中...' : '测试连通性'}
                       </button>
@@ -661,7 +666,7 @@ const PublishSceneModal: FC = () => {
                 <button
                   type="button"
                   onClick={() => void refreshList()}
-                  className="px-2.5 py-1 rounded border border-border-subtle bg-bg-canvas/60 text-text-secondary hover:text-text-primary flex items-center gap-1"
+                  className="px-2.5 py-1 rounded border border-border-subtle bg-bg-canvas text-text-secondary hover:text-text-primary flex items-center gap-1"
                 >
                   <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} /> 刷新
                 </button>
@@ -683,20 +688,20 @@ const PublishSceneModal: FC = () => {
                     return (
                       <div
                         key={item.sceneId}
-                        className="p-3 rounded-xl bg-bg-canvas/70 border border-border-subtle hover:border-border-strong flex gap-3 transition"
+                        className="p-3 rounded-xl bg-bg-canvas border border-border-subtle hover:border-border-strong flex gap-3 transition"
                       >
-                        <div className="w-28 h-20 rounded-lg bg-slate-950 border border-border-subtle overflow-hidden shrink-0 flex items-center justify-center">
+                        <div className="w-28 h-20 rounded-lg bg-bg-elevated border border-border-subtle overflow-hidden shrink-0 flex items-center justify-center">
                           {item.thumbnailDataUrl ? (
                             <img src={item.thumbnailDataUrl} alt={item.title} className="w-full h-full object-cover" />
                           ) : (
-                            <Layers className="w-5 h-5 text-slate-600" />
+                            <Layers className="w-5 h-5 text-text-muted" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0 flex flex-col justify-between">
                           <div>
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-semibold text-text-primary truncate">{item.title}</span>
-                              <span className="px-1.5 py-0.5 rounded bg-accent/15 text-accent font-mono text-[10px] shrink-0">
+                              <span className="px-1.5 py-0.5 rounded bg-accent-soft text-accent font-mono text-[10px] shrink-0">
                                 v{item.revision}
                               </span>
                             </div>
@@ -772,7 +777,7 @@ const PublishSceneModal: FC = () => {
                       className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 ${
                         sandboxRunning
                           ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50'
-                          : 'bg-accent text-slate-950'
+                          : 'bg-accent text-accent-fg'
                       }`}
                     >
                       <Play className="w-3 h-3" /> {sandboxRunning ? '停止沙盒实例' : '启动嵌入沙盒加载预览'}
@@ -780,14 +785,14 @@ const PublishSceneModal: FC = () => {
                   ) : null}
                 </div>
 
-                <div className="flex-1 min-h-0 rounded-xl border border-border-strong bg-slate-950 overflow-hidden relative">
+                <div className="flex-1 min-h-0 rounded-xl border border-border-strong bg-bg-canvas overflow-hidden relative">
                   {!urls ? (
                     <div className="h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
                       <div className="text-text-muted">请先发布当前 3D 大屏生成预览链接，再进入沙盒模拟 SCADA 通信</div>
                       <button
                         type="button"
                         onClick={() => void handlePublish().then(() => setSandboxRunning(true))}
-                        className="px-4 py-2 rounded-xl bg-accent text-slate-950 font-semibold flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-xl bg-accent text-accent-fg font-semibold flex items-center gap-1.5"
                       >
                         <Rocket className="w-4 h-4" /> 一键发布并启动联调沙盒
                       </button>
@@ -803,7 +808,7 @@ const PublishSceneModal: FC = () => {
                           setBridgeLogs([]);
                           setSandboxRunning(true);
                         }}
-                        className="px-4 py-2 rounded-xl bg-accent text-slate-950 font-semibold flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-xl bg-accent text-accent-fg font-semibold flex items-center gap-1.5"
                       >
                         <Play className="w-4 h-4" /> 加载 SCADA 嵌入 iframe 并握手
                       </button>
@@ -822,7 +827,7 @@ const PublishSceneModal: FC = () => {
 
               {/* 右侧模拟控制与双向通信报文监控 */}
               <div className="col-span-5 flex flex-col gap-2.5 min-h-0">
-                <div className="p-3 rounded-xl bg-bg-canvas/70 border border-border-subtle space-y-2 shrink-0">
+                <div className="p-3 rounded-xl bg-bg-canvas border border-border-subtle space-y-2 shrink-0">
                   <div className="font-semibold text-text-primary flex items-center gap-1.5">
                     <Activity className="w-3.5 h-3.5 text-accent" /> 模拟 SCADA 宿主发送指令
                   </div>
@@ -831,7 +836,7 @@ const PublishSceneModal: FC = () => {
                       type="button"
                       disabled={!sandboxRunning}
                       onClick={sendTelemetryPulse}
-                      className="h-8 px-2.5 rounded-lg bg-accent/15 border border-border-strong text-accent hover:bg-accent/25 disabled:opacity-40 flex items-center justify-center gap-1 font-medium"
+                      className="h-8 px-2.5 rounded-lg bg-accent-soft border border-border-strong text-accent hover:bg-bg-hover disabled:opacity-40 flex items-center justify-center gap-1 font-medium"
                     >
                       <Send className="w-3.5 h-3.5" /> 推送 MQTT 实时测点帧
                     </button>
@@ -851,17 +856,17 @@ const PublishSceneModal: FC = () => {
                   </div>
 
                   <div className="flex gap-1.5">
-                    <select
-                      value={sandboxFocusTag}
-                      onChange={(e) => setSandboxFocusTag(e.target.value)}
-                      className="flex-1 h-7 px-2 rounded bg-bg-elevated border border-border-subtle text-text-primary"
-                    >
-                      {project.nodes.map((n) => (
-                        <option key={n.id} value={n.tag}>
-                          {n.tag} · {n.name}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex-1 min-w-0">
+                      <GlassSelect
+                        size="sm"
+                        value={sandboxFocusTag}
+                        onChange={setSandboxFocusTag}
+                        options={project.nodes.map((n) => ({
+                          value: n.tag,
+                          label: `${n.tag} · ${n.name}`,
+                        }))}
+                      />
+                    </div>
                     <button
                       type="button"
                       disabled={!sandboxRunning}
@@ -873,7 +878,7 @@ const PublishSceneModal: FC = () => {
                   </div>
                 </div>
 
-                <div className="flex-1 min-h-0 p-3 rounded-xl bg-bg-canvas/70 border border-border-subtle flex flex-col gap-1.5">
+                <div className="flex-1 min-h-0 p-3 rounded-xl bg-bg-canvas border border-border-subtle flex flex-col gap-1.5">
                   <div className="flex items-center justify-between shrink-0">
                     <span className="font-semibold text-text-primary">双向 postMessage 通信监视器</span>
                     <button
@@ -893,7 +898,7 @@ const PublishSceneModal: FC = () => {
                       bridgeLogs.map((log) => (
                         <div
                           key={log.id}
-                          className="p-1.5 rounded bg-bg-elevated/80 border border-border-subtle space-y-0.5"
+                          className="p-1.5 rounded bg-bg-elevated border border-border-subtle space-y-0.5"
                         >
                           <div className="flex items-center justify-between">
                             <span

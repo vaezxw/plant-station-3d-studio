@@ -1,5 +1,6 @@
 import type { Quality } from '../data/points';
 import type { DataFeedMode, ProjectSchema, SceneNode } from '../domain/schema';
+import { resolveThemeById } from '../domain/themes';
 import { useEditorStore } from '../store/useEditorStore';
 import { useProjectStore } from '../store/useProjectStore';
 import {
@@ -400,7 +401,9 @@ export function startScadaBridge(opts: {
 
       case 'SET_THEME': {
         if (msg.payload?.themeId) {
-          useEditorStore.getState().setThemeId(msg.payload.themeId);
+          const state = useEditorStore.getState();
+          const nextTheme = resolveThemeById(msg.payload.themeId, state.customThemes);
+          state.setRuntimeThemeOverride(nextTheme);
         }
         break;
       }

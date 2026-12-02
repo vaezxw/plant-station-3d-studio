@@ -25,17 +25,24 @@ export interface AuthAdapter {
 export function loadAuthSettings(): AuthEndpointSettings {
   const envBase = (import.meta.env.VITE_AUTH_API_BASE as string | undefined) ?? '';
   const fallback: AuthEndpointSettings = {
-    authMode: envBase ? 'remote-api' : 'local-mock',
-    apiBaseUrl: envBase || 'https://scada.maobaoinfo.com/hub/api/auth',
+    authMode: 'remote-api',
+    apiBaseUrl: envBase || '/api/auth',
   };
   try {
     const raw = window.localStorage.getItem(AUTH_SETTINGS_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<AuthEndpointSettings>;
-    return {
-      authMode: parsed.authMode === 'remote-api' ? 'remote-api' : 'local-mock',
-      apiBaseUrl: (parsed.apiBaseUrl ?? fallback.apiBaseUrl).trim(),
+    const rawUrl = (parsed.apiBaseUrl ?? '').trim();
+    // 清理早期版本遗留的示例占位域名缓存
+    const cleanUrl = !rawUrl || rawUrl.includes('scada.maobaoinfo.com') ? fallback.apiBaseUrl : rawUrl;
+    const next: AuthEndpointSettings = {
+      authMode: parsed.authMode === 'local-mock' ? 'local-mock' : 'remote-api',
+      apiBaseUrl: cleanUrl,
     };
+    if (rawUrl !== cleanUrl) {
+      saveAuthSettings(next);
+    }
+    return next;
   } catch {
     return fallback;
   }
@@ -164,14 +171,23 @@ class RemoteApiAuthAdapter implements AuthAdapter {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
     });
-    if (!res.ok) throw new Error(`登录失败 (HTTP ${res.status})`);
+    if (!res.ok) {
+      let msg = `登录失败 (HTTP ${res.status})`;
+      try {
+        const err = (await res.json()) as { message?: string };
+        if (err.message) msg = err.message;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
     const raw = (await res.json()) as { data?: AuthSession } & Partial<AuthSession>;
     const session = (raw.data ?? raw) as AuthSession;
     return { ...session, authMode: 'remote-api' };
   }
 
   async loginAsRole(): Promise<AuthSession> {
-    throw new Error('远程后端认证模式不支持免密体验角色登录');
+    throw new Error('远程后端认证模式请使用账号密码登录');
   }
 
   async exchangeSsoToken(ssoToken: string): Promise<AuthSession> {

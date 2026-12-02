@@ -1,0 +1,202 @@
+{
+  "id": "243",
+  "slug": "243-aluminum-case-diaphragm-meter-g16-g25",
+  "category": {
+    "id": "base-meters",
+    "name": "基表系列"
+  },
+  "name": "G1.6AM/G2.5AM铝壳膜式燃气表",
+  "sourceUrl": "https://www.zenner-metering.com/jbxl/243.html",
+  "pageFormat": "image-2025",
+  "overview": "真兰G1.6AM/G2.5AM铝壳膜式燃气表，采用0.8dm³回转体积设计，更适用于广泛需求G1.6与G2.5规格的场合；燃气表阀系使用冗余控制技术，确保燃气表的长期的准确的计量。",
+  "models": [
+    "G1.6AM",
+    "G2.5AM"
+  ],
+  "features": [
+    {
+      "title": "体积小",
+      "detail": "独立计量机芯设计，广泛适用于G1.6与G2.5规格的场合；"
+    },
+    {
+      "title": "精度高",
+      "detail": "出厂误差控制在±0.8%，计量精度达到1.0级；"
+    },
+    {
+      "title": "寿命长",
+      "detail": "采用阀系冗余控制技术，实现燃气表的长期准确计量；"
+    },
+    {
+      "title": "防腐强",
+      "detail": "全铝壳材质，特殊表面处理工艺，防腐性能更强；"
+    },
+    {
+      "title": "更灵敏",
+      "detail": "始动流量小于3dm³/h，通气运行更加灵敏；"
+    },
+    {
+      "title": "材料优",
+      "detail": "关键部件采用进口原料自行生产，性能更优；"
+    }
+  ],
+  "technicalParameters": [
+    {
+      "tableTitle": "技术参数",
+      "headers": [
+        "产品型号",
+        "单位/条件",
+        "G1.6AM",
+        "G2.5AM"
+      ],
+      "rows": [
+        [
+          "公称流量",
+          "m³/h",
+          "1.6",
+          "2.5"
+        ],
+        [
+          "最大流量",
+          "m³/h",
+          "2.5",
+          "4"
+        ],
+        [
+          "最小流量",
+          "m³/h",
+          "0.016",
+          "0.025"
+        ],
+        [
+          "最大工作压力",
+          "kPa",
+          "50",
+          "50"
+        ],
+        [
+          "示值误差",
+          "0.1Qmax≤Q≤Qmax",
+          "±1.5%",
+          "±1.5%"
+        ],
+        [
+          "示值误差",
+          "Qmin≤Q<0.1Qmax",
+          "±3%",
+          "±3%"
+        ],
+        [
+          "压力损失",
+          "Pa",
+          "≤160",
+          "≤160"
+        ],
+        [
+          "准确度等级",
+          "-",
+          "1.5级",
+          "1.5级"
+        ],
+        [
+          "回转体积",
+          "dm³",
+          "0.8",
+          "0.8"
+        ],
+        [
+          "重量",
+          "kg",
+          "1.55",
+          "1.55"
+        ]
+      ]
+    }
+  ],
+  "dimensions": {
+    "unit": "mm",
+    "legend": {
+      "A": "顶部双气口中心距",
+      "B": "顶部气口外螺纹规格",
+      "C": "表体底面至接头顶部总高",
+      "width": "全铝压铸腰缘总宽（图纸标注 173）",
+      "depth": "含前突机械计数器总深（图纸标注 158，后壳至接口中心 61.8）"
+    },
+    "tables": [
+      {
+        "tableTitle": "外形尺寸",
+        "headers": [
+          "尺寸代号",
+          "G1.6AM / G2.5AM"
+        ],
+        "rows": [
+          [
+            "A (mm) 接口中心距",
+            "130±0.5"
+          ],
+          [
+            "B (mm) 接口螺纹",
+            "M30×2"
+          ],
+          [
+            "C (mm) 总高",
+            "195.5"
+          ],
+          [
+            "总宽 (mm，图纸标注)",
+            "173"
+          ],
+          [
+            "总深 (mm，图纸标注)",
+            "158（后背距接口中心 61.8）"
+          ]
+        ]
+      }
+    ]
+  },
+  "modelingHints": {
+    "equipmentCategory": "aluminum-case-diaphragm-meter",
+    "casingMaterial": "压铸铝合金上下半壳（同色螺栓法兰合箱，无外露不锈钢箍环） + 透明PC计数器窗",
+    "primaryColors": [
+      "#447EC0（全铝壳蓝烤漆，法兰腰缘同色）",
+      "#1D4ED8（接口蓝帽）",
+      "#E53935（四颗红封帽）"
+    ],
+    "frontPanelFeatures": "铝壳紧贴左右两侧气口呈双肩凸耳造型，中间螺栓合模法兰呈锯齿状，正面矩形透明机械字轮计数器带4颗红帽，底部圆润倒角",
+    "portConfig": {
+      "count": 2,
+      "orientation": "top-vertical",
+      "centerDistanceMm": 130,
+      "threadSpec": "M30×2"
+    },
+    "overallDimensionsMm": {
+      "width": 173,
+      "height": 195.5,
+      "depth": 158,
+      "portCenterDistance": 130,
+      "backToPortCenter": 61.8
+    },
+    "estimatedBoundingBoxMeters": {
+      "width": 0.173,
+      "height": 0.1955,
+      "depth": 0.158
+    }
+  },
+  "images": {
+    "product": [
+      "images/product-01.png"
+    ],
+    "features": [
+      "images/features-01.png"
+    ],
+    "params": [
+      "images/params-01.png"
+    ],
+    "dimensions": [
+      "images/dimensions-01.png"
+    ],
+    "extra": []
+  },
+  "needsVisionTranscription": false,
+  "collectedAt": "2026-11-27T01:11:44.856Z",
+  "finalizedAt": "2026-11-27T01:16:15.722Z"
+}

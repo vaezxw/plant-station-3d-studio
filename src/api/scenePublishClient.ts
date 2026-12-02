@@ -6,6 +6,7 @@ import type {
   PublishedSceneRecord,
   PublishedSceneSummary,
 } from '../domain/schema';
+import { loadStoredSession } from './authClient';
 
 const PUBLISH_IDB_PREFIX = 'plant-studio:pub:v1:';
 const SETTINGS_STORAGE_KEY = 'plant-studio:publish-settings:v1';
@@ -61,8 +62,8 @@ export function generateShareToken(): string {
 export function getDefaultPublishSettings(): PublishEndpointSettings {
   const envBase = (import.meta.env.VITE_SCENE_API_BASE as string | undefined) ?? '';
   return {
-    storageMode: envBase ? 'remote-api' : 'local-mock',
-    apiBaseUrl: envBase || 'https://scada.maobaoinfo.com/hub/api/scene3d',
+    storageMode: 'remote-api',
+    apiBaseUrl: envBase || '/api/scene3d',
     authHeaderName: 'Authorization',
     authHeaderValue: '',
   };
@@ -74,12 +75,22 @@ export function loadPublishSettings(): PublishEndpointSettings {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PublishEndpointSettings>;
-    return {
-      storageMode: parsed.storageMode === 'remote-api' ? 'remote-api' : 'local-mock',
-      apiBaseUrl: (parsed.apiBaseUrl ?? fallback.apiBaseUrl).trim(),
+    const rawUrl = (parsed.apiBaseUrl ?? '').trim();
+    const isStalePlaceholder = rawUrl.includes('scada.maobaoinfo.com');
+    const next: PublishEndpointSettings = {
+      storageMode: isStalePlaceholder
+        ? 'remote-api'
+        : parsed.storageMode === 'local-mock'
+          ? 'local-mock'
+          : 'remote-api',
+      apiBaseUrl: !rawUrl || isStalePlaceholder ? fallback.apiBaseUrl : rawUrl,
       authHeaderName: (parsed.authHeaderName ?? fallback.authHeaderName).trim() || 'Authorization',
       authHeaderValue: parsed.authHeaderValue ?? '',
     };
+    if (isStalePlaceholder || !rawUrl) {
+      savePublishSettings(next);
+    }
+    return next;
   } catch {
     return fallback;
   }
@@ -226,7 +237,12 @@ class RemoteApiPublishAdapter implements ScenePublishAdapter {
     };
     const key = this.settings.authHeaderName.trim();
     const val = this.settings.authHeaderValue.trim();
-    if (key && val) h[key] = val;
+    if (key && val) {
+      h[key] = val;
+    } else {
+      const jwt = loadStoredSession()?.token;
+      if (jwt) h.Authorization = `Bearer ${jwt}`;
+    }
     return h;
   }
 

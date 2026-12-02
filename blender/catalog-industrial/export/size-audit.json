@@ -1,0 +1,396 @@
+{
+  "source": "E:\\catalog-industrial-blender\\export\\catalog",
+  "rows": [
+    {
+      "kind": "FLANGE",
+      "file": "flange.glb",
+      "bytes": 92044,
+      "aabb_xyz_m": [
+        0.152,
+        0.22,
+        0.252
+      ],
+      "aabb_min": [
+        -0.14,
+        -0.11,
+        -0.11
+      ],
+      "aabb_max": [
+        0.012,
+        0.11,
+        0.142
+      ],
+      "flange_od_guess_m": 0.156,
+      "flange_mesh": "Flange_A_Body_RF",
+      "face_to_face_or_length_m": 0.152
+    },
+    {
+      "kind": "PIPE",
+      "file": "pipe.glb",
+      "bytes": 142156,
+      "aabb_xyz_m": [
+        1.024,
+        0.22,
+        0.22
+      ],
+      "aabb_min": [
+        -0.512,
+        -0.11,
+        -0.11
+      ],
+      "aabb_max": [
+        0.512,
+        0.11,
+        0.11
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "Flange_A_Body",
+      "face_to_face_or_length_m": 1.024
+    },
+    {
+      "kind": "PIPE_ELBOW",
+      "file": "pipe-elbow.glb",
+      "bytes": 181912,
+      "aabb_xyz_m": [
+        0.3615,
+        0.3615,
+        0.22
+      ],
+      "aabb_min": [
+        -0.08,
+        -0.2815,
+        -0.11
+      ],
+      "aabb_max": [
+        0.2815,
+        0.08,
+        0.11
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "Flange_B_Body.001",
+      "face_to_face_or_length_m": 0.3615
+    },
+    {
+      "kind": "HOV",
+      "file": "hov.glb",
+      "bytes": 175924,
+      "aabb_xyz_m": [
+        0.512,
+        0.22,
+        0.3672
+      ],
+      "aabb_min": [
+        -0.212,
+        -0.11,
+        -0.11
+      ],
+      "aabb_max": [
+        0.3,
+        0.11,
+        0.2572
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "Flange_A_Body.002",
+      "face_to_face_or_length_m": 0.512
+    },
+    {
+      "kind": "MOV",
+      "file": "mov.glb",
+      "bytes": 199176,
+      "aabb_xyz_m": [
+        0.522,
+        0.34,
+        0.53
+      ],
+      "aabb_min": [
+        -0.212,
+        -0.16,
+        -0.11
+      ],
+      "aabb_max": [
+        0.31,
+        0.18,
+        0.42
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "Flange_A_Body.003",
+      "face_to_face_or_length_m": 0.522
+    },
+    {
+      "kind": "SSV",
+      "file": "ssv.glb",
+      "bytes": 192724,
+      "aabb_xyz_m": [
+        0.424,
+        0.22,
+        0.69
+      ],
+      "aabb_min": [
+        -0.212,
+        -0.11,
+        -0.11
+      ],
+      "aabb_max": [
+        0.212,
+        0.11,
+        0.58
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "Flange_A_Body.004",
+      "face_to_face_or_length_m": 0.424
+    },
+    {
+      "kind": "PCV",
+      "file": "pcv.glb",
+      "bytes": 178416,
+      "aabb_xyz_m": [
+        0.424,
+        0.26,
+        0.37
+      ],
+      "aabb_min": [
+        -0.212,
+        -0.13,
+        -0.11
+      ],
+      "aabb_max": [
+        0.212,
+        0.13,
+        0.26
+      ],
+      "flange_od_guess_m": 0.26,
+      "flange_mesh": "DiaphFlange",
+      "face_to_face_or_length_m": 0.424
+    },
+    {
+      "kind": "PV",
+      "file": "pv.glb",
+      "bytes": 151284,
+      "aabb_xyz_m": [
+        0.242,
+        0.22,
+        0.451
+      ],
+      "aabb_min": [
+        -0.132,
+        -0.11,
+        -0.11
+      ],
+      "aabb_max": [
+        0.11,
+        0.11,
+        0.341
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "Flange_B_Body.006",
+      "face_to_face_or_length_m": 0.242
+    },
+    {
+      "kind": "UF",
+      "file": "uf.glb",
+      "bytes": 165120,
+      "aabb_xyz_m": [
+        0.824,
+        0.22,
+        0.32
+      ],
+      "aabb_min": [
+        -0.412,
+        -0.11,
+        -0.11
+      ],
+      "aabb_max": [
+        0.412,
+        0.11,
+        0.21
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "Flange_A_Body.007",
+      "face_to_face_or_length_m": 0.824
+    },
+    {
+      "kind": "FS",
+      "file": "fs.glb",
+      "bytes": 198516,
+      "aabb_xyz_m": [
+        0.584,
+        0.532,
+        1.11
+      ],
+      "aabb_min": [
+        -0.292,
+        -0.2,
+        0.0
+      ],
+      "aabb_max": [
+        0.292,
+        0.332,
+        1.11
+      ],
+      "flange_od_guess_m": 0.4,
+      "flange_mesh": "CoverFlange",
+      "face_to_face_or_length_m": 0.584
+    },
+    {
+      "kind": "INSTR",
+      "file": "instr.glb",
+      "bytes": 49660,
+      "aabb_xyz_m": [
+        0.1165,
+        0.06,
+        0.195
+      ],
+      "aabb_min": [
+        -0.055,
+        -0.03,
+        0.0
+      ],
+      "aabb_max": [
+        0.0615,
+        0.03,
+        0.195
+      ],
+      "flange_od_guess_m": null,
+      "flange_mesh": null,
+      "face_to_face_or_length_m": 0.1165
+    },
+    {
+      "kind": "TANK",
+      "file": "tank.glb",
+      "bytes": 275264,
+      "aabb_xyz_m": [
+        0.864,
+        0.61,
+        1.432
+      ],
+      "aabb_min": [
+        -0.432,
+        -0.28,
+        0.0
+      ],
+      "aabb_max": [
+        0.432,
+        0.33,
+        1.432
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "ManwayFlange_Body",
+      "face_to_face_or_length_m": 0.864
+    },
+    {
+      "kind": "HENG_GUANG_SKID",
+      "file": "heng-guang-skid.glb",
+      "bytes": 370716,
+      "aabb_xyz_m": [
+        2.4,
+        1.46,
+        1.3633
+      ],
+      "aabb_min": [
+        -1.2,
+        -0.73,
+        0.0
+      ],
+      "aabb_max": [
+        1.2,
+        0.73,
+        1.3633
+      ],
+      "flange_od_guess_m": 0.22,
+      "flange_mesh": "BranchFlange_Body",
+      "face_to_face_or_length_m": 2.4
+    },
+    {
+      "kind": "ELEC_CB",
+      "file": "elec-cb.glb",
+      "bytes": 14672,
+      "aabb_xyz_m": [
+        0.02,
+        0.22,
+        0.24
+      ],
+      "aabb_min": [
+        -0.01,
+        -0.11,
+        -0.16
+      ],
+      "aabb_max": [
+        0.01,
+        0.11,
+        0.08
+      ],
+      "flange_od_guess_m": null,
+      "flange_mesh": null,
+      "face_to_face_or_length_m": 0.02
+    },
+    {
+      "kind": "ELEC_M",
+      "file": "elec-m.glb",
+      "bytes": 21624,
+      "aabb_xyz_m": [
+        0.02,
+        0.22,
+        0.24
+      ],
+      "aabb_min": [
+        -0.01,
+        -0.11,
+        -0.16
+      ],
+      "aabb_max": [
+        0.01,
+        0.11,
+        0.08
+      ],
+      "flange_od_guess_m": null,
+      "flange_mesh": null,
+      "face_to_face_or_length_m": 0.02
+    },
+    {
+      "kind": "ELEC_GND",
+      "file": "elec-gnd.glb",
+      "bytes": 13344,
+      "aabb_xyz_m": [
+        0.02,
+        0.22,
+        0.24
+      ],
+      "aabb_min": [
+        -0.01,
+        -0.11,
+        -0.16
+      ],
+      "aabb_max": [
+        0.01,
+        0.11,
+        0.08
+      ],
+      "flange_od_guess_m": null,
+      "flange_mesh": null,
+      "face_to_face_or_length_m": 0.02
+    },
+    {
+      "kind": "TEXT",
+      "file": "text.glb",
+      "bytes": 13316,
+      "aabb_xyz_m": [
+        0.046,
+        0.23,
+        0.18
+      ],
+      "aabb_min": [
+        -0.006,
+        -0.115,
+        -0.125
+      ],
+      "aabb_max": [
+        0.04,
+        0.115,
+        0.055
+      ],
+      "flange_od_guess_m": null,
+      "flange_mesh": null,
+      "face_to_face_or_length_m": 0.046
+    }
+  ]
+}

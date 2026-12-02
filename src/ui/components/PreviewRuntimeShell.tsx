@@ -3,14 +3,18 @@ import { AlertTriangle, ArrowLeft, Loader2, Radio, RefreshCw, ShieldAlert } from
 import { ScenePublishError } from '../../api/scenePublishClient';
 import { navigateToWorkbenchUrl, type RuntimeEntryParams } from '../../domain/runtimeUrl';
 import type { DataFeedMode, PublishedSceneRecord } from '../../domain/schema';
+import { resolveProjectTheme } from '../../domain/themes';
 import { DataSourceManager } from '../../engine/DataSourceManager';
 import { startScadaBridge } from '../../engine/ScadaBridge';
 import { useCardTemplateStore } from '../../store/useCardTemplateStore';
 import { useEditorStore } from '../../store/useEditorStore';
+import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { usePublishStore } from '../../store/usePublishStore';
+import { useRbacStore } from '../../store/useRbacStore';
 import { useTelemetryStore } from '../../store/useTelemetryStore';
 import DashboardOverlay from '../dashboard/DashboardOverlay';
+import BrandLogoMark from './BrandLogoMark';
 import SceneViewport from './SceneViewport';
 
 type Props = {
@@ -41,7 +45,9 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
   const stepSimulation = useTelemetryStore((s) => s.stepSimulation);
   const setRuntimePreviewFlags = useEditorStore((s) => s.setRuntimePreviewFlags);
   const setMode = useEditorStore((s) => s.setMode);
-  const setThemeId = useEditorStore((s) => s.setThemeId);
+  const setRuntimeThemeOverride = useEditorStore((s) => s.setRuntimeThemeOverride);
+  const systemConfig = useRbacStore((s) => s.systemConfig);
+  const simIntervalMs = usePreferencesStore((s) => s.prefs.simIntervalMs);
 
   const loadScene = useCallback(async () => {
     setStatus('loading');
@@ -61,13 +67,18 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
     }
 
     try {
+      await useRbacStore.getState().hydratePublicSettings();
       await hydrateTemplates();
       const rec = await getPublishedScene(entry.sceneId, entry.token);
       setRecord(rec);
 
       useProjectStore.getState().loadRuntimeProject(rec.schema);
-      setThemeId(rec.schema.themeId);
+      const resolvedTheme = resolveProjectTheme(rec.schema, useEditorStore.getState().customThemes);
+      setRuntimeThemeOverride(resolvedTheme);
       setRuntimePreviewFlags(true, entry.hideChrome);
+      useEditorStore
+        .getState()
+        .setDashboardSceneLock(Boolean(useRbacStore.getState().systemConfig.previewOrbitLocked));
       setMode('present');
 
       const effectiveMode = resolveEffectiveDataMode(entry, rec);
@@ -101,7 +112,7 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
         setErrorMessage(err instanceof Error ? err.message : '加载已发布 3D 大屏失败');
       }
     }
-  }, [entry, getPublishedScene, hydrateTemplates, setMode, setRuntimePreviewFlags, setThemeId]);
+  }, [entry, getPublishedScene, hydrateTemplates, setMode, setRuntimePreviewFlags, setRuntimeThemeOverride]);
 
   useEffect(() => {
     void loadScene();
@@ -110,22 +121,27 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
       bridgeCleanupRef.current = null;
       dsManagerRef.current?.dispose();
       dsManagerRef.current = null;
+      useEditorStore.getState().setRuntimeThemeOverride(null);
       useEditorStore.getState().setRuntimePreviewFlags(false, false);
       useTelemetryStore.getState().setDataFeedMode('sim');
     };
   }, [loadScene]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => stepSimulation(), 1500);
+    const timer = window.setInterval(() => stepSimulation(), simIntervalMs);
     return () => window.clearInterval(timer);
-  }, [stepSimulation]);
+  }, [stepSimulation, simIntervalMs]);
 
   if (status === 'loading') {
     return (
-      <div className="w-full h-full bg-slate-950 text-slate-200 flex flex-col items-center justify-center gap-3 select-none">
-        <Loader2 className="w-8 h-8 text-sky-400 animate-spin" />
-        <div className="text-sm font-medium">正在加载 3D 工艺数字孪生大屏...</div>
-        <div className="text-xs font-mono text-slate-400">Scene ID: {entry.sceneId}</div>
+      <div className="w-full h-full bg-bg-canvas text-text-primary flex flex-col items-center justify-center gap-3 select-none">
+        <BrandLogoMark size="lg" />
+        <Loader2 className="w-6 h-6 text-accent animate-spin" />
+        <div className="text-sm font-medium">正在加载 {systemConfig.brandName} · 3D 数字孪生大屏...</div>
+        <div className="text-xs font-mono text-text-muted">Scene ID: {entry.sceneId}</div>
+        {systemConfig.copyrightText ? (
+          <div className="text-[11px] font-mono text-text-muted/80 mt-2">{systemConfig.copyrightText}</div>
+        ) : null}
       </div>
     );
   }
@@ -133,8 +149,8 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
   if (status === 'error' || !record) {
     const isTokenErr = errorCode === 'INVALID_TOKEN';
     return (
-      <div className="w-full h-full bg-slate-950 text-slate-200 flex items-center justify-center p-6 select-none">
-        <div className="max-w-md w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl space-y-4">
+      <div className="w-full h-full bg-bg-canvas text-text-primary flex items-center justify-center p-6 select-none">
+        <div className="max-w-md w-full rounded-2xl studio-glass border border-border-subtle bg-bg-panel p-6 shadow-2xl space-y-4">
           <div className="flex items-center gap-3">
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center ${
@@ -144,21 +160,21 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
               {isTokenErr ? <ShieldAlert className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
             </div>
             <div>
-              <div className="text-base font-semibold text-white">
+              <div className="text-base font-semibold text-text-primary">
                 {isTokenErr ? '访问令牌校验未通过' : '3D 工艺大屏加载失败'}
               </div>
-              <div className="text-xs font-mono text-slate-400">
+              <div className="text-xs font-mono text-text-muted">
                 {errorCode} · {entry.sceneId ?? '-'}
               </div>
             </div>
           </div>
 
-          <p className="text-xs leading-relaxed text-slate-300 bg-slate-950/70 rounded-xl p-3 border border-slate-800">
+          <p className="text-xs leading-relaxed text-text-secondary bg-bg-canvas rounded-xl p-3 border border-border-subtle">
             {errorMessage}
           </p>
 
-          <div className="flex items-center gap-2 text-[11px] text-slate-400">
-            <Radio className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+          <div className="flex items-center gap-2 text-[11px] text-text-muted">
+            <Radio className="w-3.5 h-3.5 text-accent shrink-0" />
             <span>
               当前存储模式：
               {usePublishStore.getState().settings.storageMode === 'remote-api'
@@ -171,7 +187,7 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
             <button
               type="button"
               onClick={() => void loadScene()}
-              className="h-8 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 transition"
+              className="h-8 px-3 rounded-lg bg-accent hover:brightness-110 text-accent-fg text-xs font-semibold flex items-center gap-1.5 transition"
             >
               <RefreshCw className="w-3.5 h-3.5" /> 重新拉取
             </button>
@@ -179,7 +195,7 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
               <button
                 type="button"
                 onClick={navigateToWorkbenchUrl}
-                className="h-8 px-3 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs flex items-center gap-1.5 transition"
+                className="h-8 px-3 rounded-lg border border-border-subtle bg-bg-elevated hover:bg-bg-hover text-text-primary text-xs flex items-center gap-1.5 transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> 返回 3D 工作台
               </button>
@@ -194,6 +210,15 @@ const PreviewRuntimeShell: FC<Props> = ({ entry }) => {
     <div className="w-full h-full relative overflow-hidden bg-bg-canvas text-text-primary">
       <SceneViewport />
       <DashboardOverlay />
+      {systemConfig.showPreviewBrandBadge && !entry.hideChrome ? (
+        <div className="pointer-events-none absolute bottom-3 right-3 z-20 studio-glass rounded-xl px-2.5 py-1.5 flex items-center gap-2 shadow-lg">
+          <BrandLogoMark size="sm" />
+          <div className="text-[10px] leading-tight">
+            <div className="font-semibold text-text-primary">{systemConfig.brandName}</div>
+            <div className="text-text-muted">{systemConfig.brandSubtitle}</div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

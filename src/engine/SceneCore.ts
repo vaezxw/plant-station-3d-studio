@@ -56,6 +56,47 @@ export type DragFeedback = {
   z: number;
   alignedX: boolean;
   alignedZ: boolean;
+  portSnap?: {
+    fromPort: string;
+    toTag: string;
+    toPort: string;
+  };
+};
+
+const PORT_FITTING_KINDS = new Set<string>([
+  'PIPE',
+  'PIPE_ELBOW',
+  'FLANGE',
+  'SIGHT_GLASS',
+  'ZENNER_PIPE_PVC_686',
+  'ZENNER_PIPE_PE_685',
+  'ZENNER_PIPE_COIL_684',
+  'ZENNER_PIPE_HD_683',
+]);
+
+export type ViewportSafeInsets = { left: number; right: number };
+
+export type ContextPickTarget = {
+  kind: 'node' | 'pipe';
+  id: string;
+  clientX: number;
+  clientY: number;
+};
+
+export type SceneCoreOptions = {
+  safeInsets?: ViewportSafeInsets;
+};
+
+export type RenderQualitySettings = {
+  maxDpr: number;
+  shadowsEnabled: boolean;
+  exposure: number;
+};
+
+export type PerfStats = {
+  fps: number;
+  calls: number;
+  triangles: number;
 };
 
 export type SceneCallbacks = {
@@ -64,6 +105,9 @@ export type SceneCallbacks = {
   onPipeConnect: (fromNodeId: string, fromPort: string, toNodeId: string, toPort: string) => void;
   onTransformCommit: (nodeId: string, pos: Vec3, rot: Vec3, scale: Vec3) => void;
   onDragMove?: (info: DragFeedback | null) => void;
+  onContextMenuPick?: (target: ContextPickTarget | null) => void;
+  onContextLostChange?: (lost: boolean) => void;
+  onPerfSample?: (stats: PerfStats | null) => void;
 };
 
 export class SceneCore {
@@ -91,6 +135,7 @@ export class SceneCore {
   private nodesGroup = new THREE.Group();
   private pipesGroup = new THREE.Group();
   private portsOverlayGroup = new THREE.Group();
+  private portSnapGroup = new THREE.Group();
   private alignGroup = new THREE.Group();
   private labelsGroup = new THREE.Group();
 
@@ -101,11 +146,15 @@ export class SceneCore {
   private telemetryMap: Record<string, PointValue> = {};
   private pendingPipeStart: { nodeId: string; portId: string; marker: THREE.Mesh } | null = null;
   private selectionBox: THREE.BoxHelper | null = null;
+  private applyingPortSnap = false;
+  private transformDragStartQuat = new THREE.Quaternion();
+  private lastTransformSnap: DragFeedback['portSnap'] | undefined;
   private directDrag = {
     active: false,
     nodeId: null as string | null,
     startY: 0,
     startPos: new THREE.Vector3(),
+    startQuat: new THREE.Quaternion(),
     offset: new THREE.Vector3(),
     moved: false,
   };
@@ -124,6 +173,9 @@ export class SceneCore {
 
   private flyTargetPos: THREE.Vector3 | null = null;
   private flyTargetLook: THREE.Vector3 | null = null;
+  private safeInsets: ViewportSafeInsets = { left: 0, right: 0 };
+  private lastViewportW = 0;
+  private lastViewportH = 0;
 
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
@@ -133,11 +185,28 @@ export class SceneCore {
   private raf = 0;
   private lastTime = performance.now();
   private disposed = false;
+  private contextLost = false;
+  private rightDownPos: { x: number; y: number } | null = null;
+  private keyLight: THREE.DirectionalLight;
+  private perfMonitoring = false;
+  private perfFrames = 0;
+  private perfLastSampleTime = performance.now();
 
-  constructor(host: HTMLElement, initialTheme: StudioScene3DTheme, callbacks: SceneCallbacks) {
+  constructor(
+    host: HTMLElement,
+    initialTheme: StudioScene3DTheme,
+    callbacks: SceneCallbacks,
+    options?: SceneCoreOptions,
+  ) {
     this.host = host;
     this.callbacks = callbacks;
     this.lastTheme = initialTheme;
+    if (options?.safeInsets) {
+      this.safeInsets = {
+        left: Math.max(0, options.safeInsets.left),
+        right: Math.max(0, options.safeInsets.right),
+      };
+    }
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(initialTheme.background);
@@ -146,6 +215,8 @@ export class SceneCore {
 
     const w = Math.max(1, host.clientWidth);
     const h = Math.max(1, host.clientHeight);
+    this.lastViewportW = w;
+    this.lastViewportH = h;
     this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 180);
     this.camera.position.set(7.5, 6.8, 8.5);
 
@@ -188,6 +259,7 @@ export class SceneCore {
     keyLight.shadow.camera.top = 16;
     keyLight.shadow.camera.bottom = -16;
     keyLight.shadow.bias = -0.0004;
+    this.keyLight = keyLight;
     this.scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.92);
@@ -218,6 +290,7 @@ export class SceneCore {
     this.scene.add(this.nodesGroup);
     this.scene.add(this.pipesGroup);
     this.scene.add(this.portsOverlayGroup);
+    this.scene.add(this.portSnapGroup);
     this.scene.add(this.alignGroup);
     this.scene.add(this.labelsGroup);
 
@@ -227,7 +300,12 @@ export class SceneCore {
     this.orbit.maxPolarAngle = Math.PI * 0.485;
     this.orbit.minDistance = 1.6;
     this.orbit.maxDistance = 42;
-    this.orbit.target.set(0.5, 0.5, 0);
+    const initPose = this.computePresetPose(
+      new THREE.Vector3(7.5, 6.8, 8.5),
+      new THREE.Vector3(0.5, 0.5, 0),
+    );
+    this.camera.position.set(...initPose.position);
+    this.orbit.target.set(...initPose.target);
     this.orbit.update();
 
     this.transform = new TransformControls(this.camera, this.renderer.domElement);
@@ -239,7 +317,16 @@ export class SceneCore {
     this.transform.addEventListener('dragging-changed', (event) => {
       const dragging = Boolean(event.value);
       this.orbit.enabled = !dragging;
+      if (dragging && this.selectedId) {
+        const entry = this.entries.get(this.selectedId);
+        if (entry) {
+          this.transformDragStartQuat.copy(entry.object.quaternion);
+          this.lastTransformSnap = undefined;
+        }
+      }
       if (!dragging && this.selectedId) {
+        this.clearPortSnapVisuals();
+        this.callbacks.onDragMove?.(null);
         const entry = this.entries.get(this.selectedId);
         if (entry) {
           const p = entry.object.position;
@@ -256,6 +343,38 @@ export class SceneCore {
     });
 
     this.transform.addEventListener('objectChange', () => {
+      if (this.applyingPortSnap) return;
+      if (this.transform.dragging && this.transform.mode === 'translate' && this.selectedId) {
+        const entry = this.entries.get(this.selectedId);
+        if (entry) {
+          this.applyingPortSnap = true;
+          try {
+            const snapRes = this.tryPortMagneticSnap(
+              this.selectedId,
+              entry,
+              entry.object.position.clone(),
+              this.transformDragStartQuat,
+              false,
+            );
+            this.lastTransformSnap = snapRes.portSnap;
+            if (snapRes.snapped) {
+              entry.object.position.copy(snapRes.pos);
+              entry.object.quaternion.copy(snapRes.quat);
+            }
+            this.positionLabel(entry.label, entry.object);
+            this.callbacks.onDragMove?.({
+              tag: entry.node.tag,
+              x: Number(entry.object.position.x.toFixed(3)),
+              z: Number(entry.object.position.z.toFixed(3)),
+              alignedX: false,
+              alignedZ: false,
+              portSnap: this.lastTransformSnap,
+            });
+          } finally {
+            this.applyingPortSnap = false;
+          }
+        }
+      }
       if (this.selectionBox) this.selectionBox.update();
       this.refreshAllPipes();
     });
@@ -264,6 +383,9 @@ export class SceneCore {
     this.renderer.domElement.addEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.addEventListener('pointerup', this.onPointerUp);
     this.renderer.domElement.addEventListener('pointercancel', this.onPointerUp);
+    this.renderer.domElement.addEventListener('contextmenu', this.onContextMenu);
+    this.renderer.domElement.addEventListener('webglcontextlost', this.onWebGLContextLost);
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.onWebGLContextRestored);
 
     this.ro = new ResizeObserver(() => this.handleResize());
     this.ro.observe(host);
@@ -291,16 +413,207 @@ export class SceneCore {
     }
   }
 
+  private clearPortSnapVisuals() {
+    while (this.portSnapGroup.children.length > 0) {
+      const obj = this.portSnapGroup.children[0] as THREE.Mesh | THREE.Line;
+      this.portSnapGroup.remove(obj);
+      obj.geometry?.dispose();
+      if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+      else obj.material?.dispose();
+    }
+  }
+
+  /**
+   * 拖拽过程中计算管口对管口磁力吸合（支持平面直拖跨高度吸合管件，以及三维平移靠近对接）
+   */
+  private tryPortMagneticSnap(
+    dragNodeId: string,
+    entry: NodeEntry,
+    rawPos: THREE.Vector3,
+    startQuat: THREE.Quaternion,
+    isGroundDrag: boolean,
+  ): {
+    snapped: boolean;
+    pos: THREE.Vector3;
+    quat: THREE.Quaternion;
+    portSnap?: DragFeedback['portSnap'];
+  } {
+    this.clearPortSnapVisuals();
+    const myPorts = extractObjectPorts(entry.object);
+    if (myPorts.length === 0) {
+      return { snapped: false, pos: rawPos, quat: startQuat };
+    }
+
+    const isFitting = PORT_FITTING_KINDS.has(entry.node.kind);
+    const allowVerticalAndFlip = isFitting || rawPos.y > 0.06;
+
+    // 收集其余所有可见节点的世界端口用于距离检索与高亮引导
+    const targetPorts: {
+      nodeId: string;
+      tag: string;
+      portId: string;
+      pos: THREE.Vector3;
+      normal: THREE.Vector3;
+    }[] = [];
+
+    for (const [otherId, other] of this.entries) {
+      if (otherId === dragNodeId || !other.node.visible) continue;
+      const otherPorts = extractObjectPorts(other.object);
+      for (const op of otherPorts) {
+        const w = resolvePortWorld(other.object, op.id);
+        if (w) {
+          targetPorts.push({
+            nodeId: otherId,
+            tag: other.node.tag,
+            portId: op.id,
+            pos: w.pos,
+            normal: w.normal,
+          });
+        }
+      }
+    }
+
+    if (targetPorts.length === 0) {
+      return { snapped: false, pos: rawPos, quat: startQuat };
+    }
+
+    const scale = entry.object.scale;
+    let bestMatch: {
+      myPort: (typeof myPorts)[number];
+      tgt: (typeof targetPorts)[number];
+      scoreDist: number;
+    } | null = null;
+
+    const SNAP_THRESHOLD = 0.30;
+    for (const mp of myPorts) {
+      const mpWorldRaw = mp.localPos.clone().multiply(scale).applyQuaternion(startQuat).add(rawPos);
+      const mpNormRaw = mp.localNormal.clone().applyQuaternion(startQuat).normalize();
+      for (const tp of targetPorts) {
+        const dy = Math.abs(mpWorldRaw.y - tp.pos.y);
+        const d3 = mpWorldRaw.distanceTo(tp.pos);
+        const dxz = Math.hypot(mpWorldRaw.x - tp.pos.x, mpWorldRaw.z - tp.pos.z);
+
+        // 地面平拖大型设备时禁止跨大幅度高度差吸附（避免整台表飞到另一只表头上），配件或已抬高设备则允许直接 XZ 靠近吸合目标高度
+        const candidateDist =
+          isGroundDrag && allowVerticalAndFlip ? dxz : dy > 0.22 && !allowVerticalAndFlip ? Infinity : d3;
+
+        // 轻微偏好原本朝向更接近反向贴合的端口（避免同件两头距离相等时多余大旋转）
+        const desiredDir = tp.normal.clone().negate();
+        const alignPenalty = (1 - mpNormRaw.dot(desiredDir)) * 0.03;
+        const score = candidateDist + alignPenalty;
+
+        if (candidateDist < SNAP_THRESHOLD && (!bestMatch || score < bestMatch.scoreDist)) {
+          bestMatch = { myPort: mp, tgt: tp, scoreDist: score };
+        }
+      }
+    }
+
+    // 在移动管件靠近其他设备时提示可用对接端口微光球
+    for (const tp of targetPorts) {
+      const isBest = bestMatch?.tgt === tp;
+      if (!isBest && !isFitting && !bestMatch) continue;
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(isBest ? 0.088 : 0.055, 14, 12),
+        new THREE.MeshBasicMaterial({
+          color: isBest ? 0x10b981 : 0x38bdf8,
+          transparent: true,
+          opacity: isBest ? 0.78 : 0.35,
+          depthWrite: false,
+        }),
+      );
+      sphere.position.copy(tp.pos);
+      this.portSnapGroup.add(sphere);
+    }
+
+    if (!bestMatch) {
+      return { snapped: false, pos: rawPos, quat: startQuat };
+    }
+
+    const { myPort, tgt } = bestMatch;
+    const desiredNormal = tgt.normal.clone().negate().normalize();
+    const myStartNormal = myPort.localNormal.clone().applyQuaternion(startQuat).normalize();
+
+    let finalQuat = startQuat.clone();
+    if (allowVerticalAndFlip) {
+      // 管件/配件：允许完整三维旋转将接头正对目标法线；180° 反向对接时优先绕竖轴保持姿态正向
+      const alignQuat = new THREE.Quaternion();
+      if (myStartNormal.dot(desiredNormal) < -0.999) {
+        const rotAxis = Math.abs(myStartNormal.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        alignQuat.setFromAxisAngle(rotAxis, Math.PI);
+      } else {
+        alignQuat.setFromUnitVectors(myStartNormal, desiredNormal);
+      }
+      finalQuat = alignQuat.multiply(startQuat);
+    } else {
+      // 底座落地设备：仅在水平 XZ 平面绕 Y 轴调整朝向，确保机壳不倾倒
+      const hCur = new THREE.Vector3(myStartNormal.x, 0, myStartNormal.z);
+      const hDes = new THREE.Vector3(desiredNormal.x, 0, desiredNormal.z);
+      if (hCur.lengthSq() > 0.04 && hDes.lengthSq() > 0.04) {
+        const alignY = new THREE.Quaternion().setFromUnitVectors(hCur.normalize(), hDes.normalize());
+        finalQuat = alignY.multiply(startQuat);
+      }
+    }
+
+    const rotatedOffset = myPort.localPos.clone().multiply(scale).applyQuaternion(finalQuat);
+    const snappedPos = tgt.pos.clone().sub(rotatedOffset);
+    if (!allowVerticalAndFlip) {
+      snappedPos.y = rawPos.y;
+    }
+
+    // 在对接点位生成醒目的翠绿色吸合圆环与对接提示线
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.115, 0.016, 10, 24),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.95 }),
+    );
+    ring.position.copy(tgt.pos);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tgt.normal);
+    this.portSnapGroup.add(ring);
+
+    return {
+      snapped: true,
+      pos: snappedPos,
+      quat: finalQuat,
+      portSnap: {
+        fromPort: myPort.id,
+        toTag: tgt.tag,
+        toPort: tgt.portId,
+      },
+    };
+  }
+
   private drawAlignLine(p1: THREE.Vector3, p2: THREE.Vector3, colorHex: number) {
     const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
     const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
     this.alignGroup.add(new THREE.Line(geo, mat));
   }
 
+  private onContextMenu = (e: MouseEvent) => {
+    if (this.interactive) {
+      e.preventDefault();
+    }
+  };
+
+  private onWebGLContextLost = (e: Event) => {
+    e.preventDefault();
+    this.contextLost = true;
+    this.callbacks.onContextLostChange?.(true);
+  };
+
+  private onWebGLContextRestored = () => {
+    this.contextLost = false;
+    this.handleResize();
+    this.callbacks.onContextLostChange?.(false);
+  };
+
   private onPointerDown = (e: PointerEvent) => {
     this.pointerDownPos = { x: e.clientX, y: e.clientY };
     this.flyTargetPos = null;
     this.flyTargetLook = null;
+
+    if (e.button === 2) {
+      this.rightDownPos = this.interactive ? { x: e.clientX, y: e.clientY } : null;
+      return;
+    }
 
     if (
       e.button !== 0 ||
@@ -342,6 +655,7 @@ export class SceneCore {
     this.directDrag.nodeId = nodeId;
     this.directDrag.startY = entry.object.position.y;
     this.directDrag.startPos.copy(entry.object.position);
+    this.directDrag.startQuat.copy(entry.object.quaternion);
     this.directDrag.offset.subVectors(entry.object.position, this.hitVec);
     this.directDrag.offset.y = 0;
     this.directDrag.moved = false;
@@ -417,29 +731,50 @@ export class SceneCore {
     nx = Number(nx.toFixed(3));
     nz = Number(nz.toFixed(3));
 
-    entry.object.position.set(nx, this.directDrag.startY, nz);
+    const candidatePos = new THREE.Vector3(nx, this.directDrag.startY, nz);
+    const portSnapRes = this.tryPortMagneticSnap(
+      this.directDrag.nodeId,
+      entry,
+      candidatePos,
+      this.directDrag.startQuat,
+      true,
+    );
+
+    if (portSnapRes.snapped) {
+      entry.object.position.copy(portSnapRes.pos);
+      entry.object.quaternion.copy(portSnapRes.quat);
+      nx = Number(portSnapRes.pos.x.toFixed(3));
+      nz = Number(portSnapRes.pos.z.toFixed(3));
+      this.clearAlignGuides();
+    } else {
+      entry.object.position.copy(candidatePos);
+      entry.object.quaternion.copy(this.directDrag.startQuat);
+    }
+
     this.positionLabel(entry.label, entry.object);
     if (this.selectionBox) this.selectionBox.setFromObject(entry.object);
     this.refreshAllPipes();
 
-    this.clearAlignGuides();
-    if (alignedXTarget) {
-      const zMin = Math.min(nz, alignedXTarget.z) - 1.0;
-      const zMax = Math.max(nz, alignedXTarget.z) + 1.0;
-      this.drawAlignLine(
-        new THREE.Vector3(nx, 0.018, zMin),
-        new THREE.Vector3(nx, 0.018, zMax),
-        0x38bdf8,
-      );
-    }
-    if (alignedZTarget) {
-      const xMin = Math.min(nx, alignedZTarget.x) - 1.0;
-      const xMax = Math.max(nx, alignedZTarget.x) + 1.0;
-      this.drawAlignLine(
-        new THREE.Vector3(xMin, 0.018, nz),
-        new THREE.Vector3(xMax, 0.018, nz),
-        0xf59e0b,
-      );
+    if (!portSnapRes.snapped) {
+      this.clearAlignGuides();
+      if (alignedXTarget) {
+        const zMin = Math.min(nz, alignedXTarget.z) - 1.0;
+        const zMax = Math.max(nz, alignedXTarget.z) + 1.0;
+        this.drawAlignLine(
+          new THREE.Vector3(nx, 0.018, zMin),
+          new THREE.Vector3(nx, 0.018, zMax),
+          0x38bdf8,
+        );
+      }
+      if (alignedZTarget) {
+        const xMin = Math.min(nx, alignedZTarget.x) - 1.0;
+        const xMax = Math.max(nx, alignedZTarget.x) + 1.0;
+        this.drawAlignLine(
+          new THREE.Vector3(xMin, 0.018, nz),
+          new THREE.Vector3(xMax, 0.018, nz),
+          0xf59e0b,
+        );
+      }
     }
 
     if (entry.object.position.distanceTo(this.directDrag.startPos) > 0.01) {
@@ -450,8 +785,9 @@ export class SceneCore {
       tag: entry.node.tag,
       x: nx,
       z: nz,
-      alignedX: Boolean(alignedXTarget),
-      alignedZ: Boolean(alignedZTarget),
+      alignedX: !portSnapRes.snapped && Boolean(alignedXTarget),
+      alignedZ: !portSnapRes.snapped && Boolean(alignedZTarget),
+      portSnap: portSnapRes.portSnap,
     });
   };
 
@@ -465,6 +801,7 @@ export class SceneCore {
       this.orbit.enabled = true;
       this.renderer.domElement.style.cursor = 'grab';
       this.clearAlignGuides();
+      this.clearPortSnapVisuals();
       this.callbacks.onDragMove?.(null);
       try {
         this.renderer.domElement.releasePointerCapture(e.pointerId);
@@ -485,6 +822,57 @@ export class SceneCore {
           );
         }
       }
+      return;
+    }
+
+    if (e.type === 'pointercancel') {
+      this.rightDownPos = null;
+      return;
+    }
+
+    if (e.button === 2) {
+      const down = this.rightDownPos;
+      this.rightDownPos = null;
+      if (!down || !this.interactive || this.transform.dragging) return;
+      const rdx = e.clientX - down.x;
+      const rdy = e.clientY - down.y;
+      if (rdx * rdx + rdy * rdy >= 25) return;
+      if (!this.updatePointerFromEvent(e)) {
+        this.callbacks.onContextMenuPick?.(null);
+        return;
+      }
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const pickables: THREE.Object3D[] = [];
+      for (const entry of this.entries.values()) {
+        if (entry.node.visible) pickables.push(entry.object);
+      }
+      const hits = this.raycaster.intersectObjects(pickables, true);
+      if (hits.length > 0) {
+        const nodeId = hits[0].object.userData.nodeId as string | undefined;
+        if (nodeId) {
+          this.callbacks.onContextMenuPick?.({
+            kind: 'node',
+            id: nodeId,
+            clientX: e.clientX,
+            clientY: e.clientY,
+          });
+          return;
+        }
+      }
+      const pipeHits = this.raycaster.intersectObjects(this.pipesGroup.children, true);
+      if (pipeHits.length > 0) {
+        const pipeId = pipeHits[0].object.userData.pipeId as string | undefined;
+        if (pipeId) {
+          this.callbacks.onContextMenuPick?.({
+            kind: 'pipe',
+            id: pipeId,
+            clientX: e.clientX,
+            clientY: e.clientY,
+          });
+          return;
+        }
+      }
+      this.callbacks.onContextMenuPick?.(null);
       return;
     }
 
@@ -784,15 +1172,11 @@ export class SceneCore {
       }
     }
     if (section && hitCount > 0 && !box.isEmpty()) {
-      const center = new THREE.Vector3();
       const size = new THREE.Vector3();
-      box.getCenter(center);
       box.getSize(size);
-      const dist = Math.max(3.6, size.length() * 1.45);
-      this.flyTo(
-        [center.x + dist * 0.65, center.y + dist * 0.55, center.z + dist * 0.72],
-        [center.x, center.y, center.z],
-      );
+      const minDistBase = Math.max(3.6, size.length() * 1.45) * 1.114;
+      const pose = this.computeBoxPose(box, [0.65, 0.55, 0.72], minDistBase);
+      this.flyTo(pose.position, pose.target);
     }
   }
 
@@ -1177,35 +1561,147 @@ export class SceneCore {
     }
   }
 
+  /**
+   * 更新左右浮层面板占位宽度（像素）。
+   * 仅用于后续相机预设/聚焦构图时避让面板遮挡，不立即改动投影矩阵或相机位姿，
+   * 确保收起/展开面板时 3D 画面纹丝不动、零跳动。
+   */
+  setSafeInsets(left: number, right: number) {
+    this.safeInsets = {
+      left: Math.max(0, left),
+      right: Math.max(0, right),
+    };
+  }
+
+  private getViewportSafeMetrics() {
+    const w = Math.max(1, this.host.clientWidth);
+    const h = Math.max(1, this.host.clientHeight);
+    const aspect = w / h;
+    const left = Math.min(this.safeInsets.left, w * 0.42);
+    const right = Math.min(this.safeInsets.right, w * 0.42);
+    const safeW = Math.max(120, w - left - right);
+    const safeRatio = safeW / w;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
+    const shiftNdc = (right - left) / w;
+    return { w, h, aspect, safeRatio, tanHalfFov, shiftNdc };
+  }
+
+  private applyLateralSafeOffset(
+    eyePos: THREE.Vector3,
+    lookTarget: THREE.Vector3,
+    shiftNdc: number,
+    tanHalfFov: number,
+    aspect: number,
+  ): { position: Vec3; target: Vec3 } {
+    const viewDir = lookTarget.clone().sub(eyePos);
+    const eyeDist = Math.max(0.001, viewDir.length());
+    viewDir.divideScalar(eyeDist);
+    const rightVec = new THREE.Vector3().crossVectors(viewDir, new THREE.Vector3(0, 1, 0));
+    if (rightVec.lengthSq() < 1e-6) {
+      rightVec.set(1, 0, 0);
+    } else {
+      rightVec.normalize();
+    }
+    const halfWorldW = eyeDist * tanHalfFov * aspect;
+    const shiftWorld = shiftNdc * halfWorldW;
+    const finalPos = eyePos.clone().addScaledVector(rightVec, shiftWorld);
+    const finalLook = lookTarget.clone().addScaledVector(rightVec, shiftWorld);
+    return {
+      position: [finalPos.x, finalPos.y, finalPos.z],
+      target: [finalLook.x, finalLook.y, finalLook.z],
+    };
+  }
+
+  private computePresetPose(
+    basePos: THREE.Vector3,
+    baseLook: THREE.Vector3,
+  ): { position: Vec3; target: Vec3 } {
+    const { aspect, safeRatio, tanHalfFov, shiftNdc } = this.getViewportSafeMetrics();
+    const eyeOffset = basePos.clone().sub(baseLook);
+    const effectiveAspect = aspect * safeRatio;
+    if (effectiveAspect < 0.95) {
+      const scale = Math.min(1.65, 0.95 / Math.max(0.45, effectiveAspect));
+      eyeOffset.multiplyScalar(scale);
+    }
+    const eyePos = baseLook.clone().add(eyeOffset);
+    return this.applyLateralSafeOffset(eyePos, baseLook, shiftNdc, tanHalfFov, aspect);
+  }
+
+  private computeBoxPose(
+    box: THREE.Box3,
+    rawDir: [number, number, number],
+    minDistBase: number,
+  ): { position: Vec3; target: Vec3 } {
+    const center = new THREE.Vector3();
+    const size = new THREE.Vector3();
+    box.getCenter(center);
+    box.getSize(size);
+
+    const eyeOffsetDir = new THREE.Vector3(...rawDir).normalize();
+    const viewDir = eyeOffsetDir.clone().negate();
+    const rightVec = new THREE.Vector3().crossVectors(viewDir, new THREE.Vector3(0, 1, 0));
+    if (rightVec.lengthSq() < 1e-6) {
+      rightVec.set(1, 0, 0);
+    } else {
+      rightVec.normalize();
+    }
+    const upVec = new THREE.Vector3().crossVectors(rightVec, viewDir).normalize();
+
+    const projHalfW =
+      0.5 * (Math.abs(rightVec.x) * size.x + Math.abs(rightVec.y) * size.y + Math.abs(rightVec.z) * size.z);
+    const projHalfH =
+      0.5 * (Math.abs(upVec.x) * size.x + Math.abs(upVec.y) * size.y + Math.abs(upVec.z) * size.z);
+
+    const { aspect, safeRatio, tanHalfFov, shiftNdc } = this.getViewportSafeMetrics();
+    const distV = projHalfH / Math.max(0.01, tanHalfFov * 0.62);
+    const distH = projHalfW / Math.max(0.01, tanHalfFov * aspect * safeRatio * 0.68);
+    const eyeDist = Math.max(minDistBase, distV, distH);
+
+    const eyePos = center.clone().addScaledVector(eyeOffsetDir, eyeDist);
+    return this.applyLateralSafeOffset(eyePos, center, shiftNdc, tanHalfFov, aspect);
+  }
+
   applyCameraPreset(view: CameraPresetView) {
     if (view === 'iso') {
-      this.flyTo([7.5, 6.8, 8.5], [0.5, 0.5, 0]);
+      const pose = this.computePresetPose(
+        new THREE.Vector3(7.5, 6.8, 8.5),
+        new THREE.Vector3(0.5, 0.5, 0),
+      );
+      this.flyTo(pose.position, pose.target);
       return;
     }
     if (view === 'top') {
-      this.flyTo([0.5, 13.5, 0.01], [0.5, 0, 0]);
+      const pose = this.computePresetPose(
+        new THREE.Vector3(0.5, 13.5, 0.01),
+        new THREE.Vector3(0.5, 0, 0),
+      );
+      this.flyTo(pose.position, pose.target);
       return;
     }
     if (view === 'front') {
-      this.flyTo([0.5, 2.8, 10.5], [0.5, 0.8, 0]);
+      const pose = this.computePresetPose(
+        new THREE.Vector3(0.5, 2.8, 10.5),
+        new THREE.Vector3(0.5, 0.8, 0),
+      );
+      this.flyTo(pose.position, pose.target);
       return;
     }
     if (view === 'focus') {
       const entry = this.selectedId ? this.entries.get(this.selectedId) : null;
       if (!entry) {
-        this.flyTo([7.5, 6.8, 8.5], [0.5, 0.5, 0]);
+        const pose = this.computePresetPose(
+          new THREE.Vector3(7.5, 6.8, 8.5),
+          new THREE.Vector3(0.5, 0.5, 0),
+        );
+        this.flyTo(pose.position, pose.target);
         return;
       }
       const box = new THREE.Box3().setFromObject(entry.object);
-      const center = new THREE.Vector3();
       const size = new THREE.Vector3();
-      box.getCenter(center);
       box.getSize(size);
-      const dist = Math.max(2.4, size.length() * 1.75);
-      this.flyTo(
-        [center.x + dist * 0.72, center.y + dist * 0.58, center.z + dist * 0.78],
-        [center.x, center.y, center.z],
-      );
+      const minDistBase = Math.max(2.4, size.length() * 1.75) * 1.21;
+      const pose = this.computeBoxPose(box, [0.72, 0.58, 0.78], minDistBase);
+      this.flyTo(pose.position, pose.target);
     }
   }
 
@@ -1217,6 +1713,9 @@ export class SceneCore {
     if (this.disposed) return;
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
+    if (w === this.lastViewportW && h === this.lastViewportH) return;
+    this.lastViewportW = w;
+    this.lastViewportH = h;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
@@ -1258,10 +1757,47 @@ export class SceneCore {
       tickBuiltPipeFlow(bp, dt, this.telemetryMap);
     }
 
-    this.renderer.render(this.scene, this.camera);
-    this.css2d.render(this.scene, this.camera);
+    if (!this.contextLost) {
+      this.renderer.render(this.scene, this.camera);
+      this.css2d.render(this.scene, this.camera);
+      if (this.perfMonitoring) {
+        this.perfFrames += 1;
+        const elapsed = now - this.perfLastSampleTime;
+        if (elapsed >= 500) {
+          this.callbacks.onPerfSample?.({
+            fps: Math.max(1, Math.round((this.perfFrames * 1000) / elapsed)),
+            calls: this.renderer.info.render.calls,
+            triangles: this.renderer.info.render.triangles,
+          });
+          this.perfFrames = 0;
+          this.perfLastSampleTime = now;
+        }
+      }
+    }
     this.raf = requestAnimationFrame(this.tick);
   };
+
+  applyRenderSettings(cfg: RenderQualitySettings) {
+    if (this.disposed) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, Math.max(0.5, cfg.maxDpr));
+    this.renderer.setPixelRatio(dpr);
+    const w = Math.max(1, this.host.clientWidth);
+    const h = Math.max(1, this.host.clientHeight);
+    this.renderer.setSize(w, h);
+    this.renderer.toneMappingExposure = Math.max(0.5, Math.min(2.0, cfg.exposure));
+    this.renderer.shadowMap.enabled = cfg.shadowsEnabled;
+    this.keyLight.castShadow = cfg.shadowsEnabled;
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  setPerfMonitoring(enabled: boolean) {
+    this.perfMonitoring = enabled;
+    this.perfFrames = 0;
+    this.perfLastSampleTime = performance.now();
+    if (!enabled) {
+      this.callbacks.onPerfSample?.(null);
+    }
+  }
 
   dispose() {
     this.disposed = true;
@@ -1271,7 +1807,11 @@ export class SceneCore {
     this.renderer.domElement.removeEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.removeEventListener('pointerup', this.onPointerUp);
     this.renderer.domElement.removeEventListener('pointercancel', this.onPointerUp);
+    this.renderer.domElement.removeEventListener('contextmenu', this.onContextMenu);
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.onWebGLContextLost);
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.onWebGLContextRestored);
     this.clearAlignGuides();
+    this.clearPortSnapVisuals();
     this.clearDragGhost();
     if (this.selectionBox) this.selectionBox.dispose();
     this.transform.dispose();

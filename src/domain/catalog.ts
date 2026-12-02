@@ -1,8 +1,11 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { fetchBackendCatalogAssets, type RemoteCatalogAssetDto } from '../api/catalogClient';
 import type { NodeKind } from '../data/topology';
 
 export type StudioCategoryId =
   | 'gas-transport'
   | 'gas-meter'
+  | 'zenner-meters'
   | 'manufacturing'
   | 'alarm-safety'
   | 'water'
@@ -41,7 +44,28 @@ export type CatalogKind =
   | 'SIGHT_GLASS'
   | 'BASE_PAD'
   | 'FLOOR_SLAB'
-  | 'PLATFORM_RAIL';
+  | 'PLATFORM_RAIL'
+  | 'ZENNER_SMART_378'
+  | 'ZENNER_ULTRASONIC_379'
+  | 'ZENNER_COMM_VALVE_207'
+  | 'ZENNER_DETECTOR_610'
+  | 'ZENNER_BASE_WIDE_197'
+  | 'ZENNER_BASE_COMPACT_198'
+  | 'ZENNER_BASE_TEMP_199'
+  | 'ZENNER_BASE_ALU_243'
+  | 'ZENNER_SMART_NBIOT_233'
+  | 'ZENNER_SMART_IGSM_203'
+  | 'ZENNER_SMART_UPGRADE_256'
+  | 'ZENNER_SMART_GPRS_202'
+  | 'ZENNER_SMART_LORA_204'
+  | 'ZENNER_SMART_IC_205'
+  | 'ZENNER_ULTRA_COMM_380'
+  | 'ZENNER_COMM_IOT_206'
+  | 'ZENNER_COMM_WIDE_208'
+  | 'ZENNER_PIPE_PVC_686'
+  | 'ZENNER_PIPE_PE_685'
+  | 'ZENNER_PIPE_COIL_684'
+  | 'ZENNER_PIPE_HD_683';
 
 export type PortSpec = {
   id: string;
@@ -60,12 +84,17 @@ export type StudioCatalogItem = {
   placeY: number;
   accentBg: string;
   glyph: string;
+  glbUrl?: string | null;
+  sortOrder?: number;
+  isBuiltin?: boolean;
+  enabled?: boolean;
   ports?: PortSpec[];
 };
 
 export const STUDIO_CATEGORIES: readonly { id: StudioCategoryId; labelZh: string }[] = [
   { id: 'gas-transport', labelZh: '燃气输配' },
   { id: 'gas-meter', labelZh: '燃气表与标定' },
+  { id: 'zenner-meters', labelZh: '真兰燃气表' },
   { id: 'manufacturing', labelZh: '燃气表工艺线' },
   { id: 'alarm-safety', labelZh: '报警监控' },
   { id: 'water', labelZh: '水务工艺' },
@@ -535,8 +564,535 @@ export const STUDIO_CATALOG: readonly StudioCatalogItem[] = [
     accentBg: '#1555b0',
     glyph: 'Aa',
   },
+  // 8. 真兰燃气表原型设备资产
+  {
+    kind: 'ZENNER_SMART_378',
+    category: 'zenner-meters',
+    labelZh: '模块化智能膜式燃气表',
+    description: '真兰 IG1.6S~IWG4S 模块化物联网膜式燃气表（2.5×展示比例，中心距130mm）',
+    tagPrefix: 'ZSM',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#0e48b5',
+    glyph: '表S',
+    glbUrl: '/assets/studio/zenner-smart-378.glb',
+    sortOrder: 38,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_ULTRASONIC_379',
+    category: 'zenner-meters',
+    labelZh: '民用超声波燃气表',
+    description: '真兰 UGL65-NB(III) NB-IoT 全电子民用超声波燃气表（2.5×展示比例）',
+    tagPrefix: 'ZUS',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#0284c7',
+    glyph: '超声',
+    glbUrl: '/assets/studio/zenner-ultrasonic-379.glb',
+    sortOrder: 39,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.178, 0.33, -0.052], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.147, 0.33, -0.052], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_COMM_VALVE_207',
+    category: 'zenner-meters',
+    labelZh: '工商业IC卡膜式燃气表',
+    description: '真兰 G25 外挂立式阀控器双体构型工商业 IC 卡膜式燃气表（1.5×展示比例）',
+    tagPrefix: 'ZIC',
+    defaultSection: '商业计量区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#1d4ed8',
+    glyph: 'IC表',
+    glbUrl: '/assets/studio/zenner-comm-valve-207.glb',
+    sortOrder: 40,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.368, 0.744, -0.03], normal: [-1, 0, 0] },
+      { id: 'out', localPos: [0.225, 0.656, -0.03], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_DETECTOR_610',
+    category: 'zenner-meters',
+    labelZh: '家用可燃气体探测器',
+    description: '真兰 JT-ZL 型蓝白双色家用可燃气体报警探测器（2.5×展示比例）',
+    tagPrefix: 'ZGD',
+    defaultSection: '报警监控区',
+    defaultColor: '#0d55d6',
+    placeY: 0,
+    accentBg: '#0d55d6',
+    glyph: '探头',
+    glbUrl: '/assets/studio/zenner-detector-610.glb',
+    sortOrder: 41,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1075, 0.1075, 0], normal: [-1, 0, 0] },
+      { id: 'out', localPos: [0.1075, 0.1075, 0], normal: [1, 0, 0] },
+    ],
+  },
+  // 8.2 真兰其余 17 款全系列设备资产
+  {
+    kind: 'ZENNER_BASE_WIDE_197',
+    category: 'zenner-meters',
+    labelZh: '宽量程膜式燃气表',
+    description: '真兰 G1.6S~WG4S 宽量程钢壳膜式燃气基表（2.5×展示比例，中心距130mm）',
+    tagPrefix: 'ZBW',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#1d4ed8',
+    glyph: '基表',
+    glbUrl: '/assets/studio/zenner-base-wide-197.glb',
+    sortOrder: 42,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.57, -0.018], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.57, -0.018], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_BASE_COMPACT_198',
+    category: 'zenner-meters',
+    labelZh: 'SM紧凑钢壳燃气表',
+    description: '真兰 G1.6SM/G2.5SM 紧凑矮身钢壳膜式燃气表（2.5×展示比例）',
+    tagPrefix: 'ZBC',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#2563eb',
+    glyph: 'SM',
+    glbUrl: '/assets/studio/zenner-base-compact-198.glb',
+    sortOrder: 43,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.4875, -0.018], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.4875, -0.018], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_BASE_TEMP_199',
+    category: 'zenner-meters',
+    labelZh: '机械温补膜式燃气表',
+    description: '真兰 G1.6S-JT~G4S-JT 机械式温度补偿膜式燃气表（2.5×展示比例）',
+    tagPrefix: 'ZBT',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#1e40af',
+    glyph: '温补',
+    glbUrl: '/assets/studio/zenner-base-temp-199.glb',
+    sortOrder: 44,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.596, -0.018], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.596, -0.018], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_BASE_ALU_243',
+    category: 'zenner-meters',
+    labelZh: 'AM铝壳膜式燃气表',
+    description: '真兰 G1.6AM/G2.5AM 压铸全铝合金双耳锯齿法兰膜式燃气表（2.5×展示比例）',
+    tagPrefix: 'ZBA',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#0369a1',
+    glyph: '铝壳',
+    glbUrl: '/assets/studio/zenner-base-alu-243.glb',
+    sortOrder: 45,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.4888, -0.018], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.4888, -0.018], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_SMART_NBIOT_233',
+    category: 'zenner-meters',
+    labelZh: 'NB-IoT物联网燃气表',
+    description: '真兰 IG1.6S~IWG4S 浅灰一体化面罩+紫色触发键 NB-IoT 物联网表（2.5×）',
+    tagPrefix: 'ZNB',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#6d28d9',
+    glyph: 'NB表',
+    glbUrl: '/assets/studio/zenner-nbiot-233.glb',
+    sortOrder: 46,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_SMART_IGSM_203',
+    category: 'zenner-meters',
+    labelZh: 'IG物联网膜式燃气表',
+    description: '真兰 IG1.6SM/AM~IG2.5SM/AM 紧凑双色前挂智能膜式燃气表（2.5×）',
+    tagPrefix: 'ZIG',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#1d4ed8',
+    glyph: 'IG',
+    glbUrl: '/assets/studio/zenner-smart-203.glb',
+    sortOrder: 47,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.4875, -0.015], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.4875, -0.015], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_SMART_UPGRADE_256',
+    category: 'zenner-meters',
+    labelZh: '外挂物联网升级燃气表',
+    description: '真兰基表升级 ZR-AMR-N01 右侧外挂立式天线物联网模组（2.5×）',
+    tagPrefix: 'ZUP',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#0284c7',
+    glyph: '天线',
+    glbUrl: '/assets/studio/zenner-upgrade-256.glb',
+    sortOrder: 48,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.565, -0.018], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.565, -0.018], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_SMART_GPRS_202',
+    category: 'zenner-meters',
+    labelZh: 'GPRS物联网燃气表',
+    description: '真兰 IG1.6S-GI~IWG2.5S-GI 蓝白面罩+绿色按键 GPRS 物联网表（2.5×）',
+    tagPrefix: 'ZGP',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#15803d',
+    glyph: 'GPRS',
+    glbUrl: '/assets/studio/zenner-gprs-202.glb',
+    sortOrder: 49,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_SMART_LORA_204',
+    category: 'zenner-meters',
+    labelZh: 'LoRa无线远传燃气表',
+    description: '真兰 LoRaWAN/扩频 蓝黄撞色翻盖无线远传燃气表（2.5×）',
+    tagPrefix: 'ZLR',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#ca8a04',
+    glyph: 'LoRa',
+    glbUrl: '/assets/studio/zenner-lora-204.glb',
+    sortOrder: 50,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_SMART_IC_205',
+    category: 'zenner-meters',
+    labelZh: '民用IC(CPU)卡燃气表',
+    description: '真兰 IG1.6~IWG2.5S 前挂插卡槽式民用 IC/CPU 卡智能燃气表（2.5×）',
+    tagPrefix: 'ZCP',
+    defaultSection: '计量表具区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#1d4ed8',
+    glyph: 'CPU卡',
+    glbUrl: '/assets/studio/zenner-ic-205.glb',
+    sortOrder: 51,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.1625, 0.565, -0.015], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_ULTRA_COMM_380',
+    category: 'zenner-meters',
+    labelZh: '工商业超声波燃气表',
+    description: '真兰 UG6S~UG40S 跑道双电池门+黄铜大管嘴测压口工商业超声波表（1.5×）',
+    tagPrefix: 'ZUC',
+    defaultSection: '商业计量区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#0369a1',
+    glyph: '工超',
+    glbUrl: '/assets/studio/zenner-ultra-comm-380.glb',
+    sortOrder: 52,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.165, 0.369, -0.024], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.165, 0.369, -0.024], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_COMM_IOT_206',
+    category: 'zenner-meters',
+    labelZh: '工商业物联网燃气表',
+    description: '真兰 IG6SM~IWG25S(II) 宽大钢柜+前挂智能控制模块工商业表（1.5×）',
+    tagPrefix: 'ZCI',
+    defaultSection: '商业计量区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#1e40af',
+    glyph: '工智',
+    glbUrl: '/assets/studio/zenner-comm-iot-206.glb',
+    sortOrder: 53,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.21, 0.564, -0.03], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.21, 0.564, -0.03], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_COMM_WIDE_208',
+    category: 'zenner-meters',
+    labelZh: '宽量程工商业基表',
+    description: '真兰 WG6SM~WG25S(II) 超宽钢壳工商业宽量程机械基表（1.5×）',
+    tagPrefix: 'ZCW',
+    defaultSection: '商业计量区',
+    defaultColor: '#3472c4',
+    placeY: 0,
+    accentBg: '#1d4ed8',
+    glyph: '工基',
+    glbUrl: '/assets/studio/zenner-comm-wide-208.glb',
+    sortOrder: 54,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.251, 0.6555, -0.03], normal: [0, 1, 0] },
+      { id: 'out', localPos: [0.251, 0.6555, -0.03], normal: [0, 1, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_PIPE_PVC_686',
+    category: 'zenner-meters',
+    labelZh: 'PVC阻燃波纹软管',
+    description: '真兰 DN10/DN13 黄皮丝印 CJ/T 197 不锈钢波纹连接软管（PVC阻燃）',
+    tagPrefix: 'ZPV',
+    defaultSection: '管廊管网',
+    defaultColor: '#f8ca15',
+    placeY: 0,
+    accentBg: '#ca8a04',
+    glyph: 'PVC管',
+    glbUrl: '/assets/studio/zenner-pipe-pvc-686.glb',
+    sortOrder: 55,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.36, 0.044, 0], normal: [-1, 0, 0] },
+      { id: 'out', localPos: [0.36, 0.044, 0], normal: [1, 0, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_PIPE_PE_685',
+    category: 'zenner-meters',
+    labelZh: 'PE阻燃剥皮波纹管',
+    description: '真兰 PE 阻燃护套剥露亮不锈钢环波纹连接软管组件',
+    tagPrefix: 'ZPE',
+    defaultSection: '管廊管网',
+    defaultColor: '#f8ca15',
+    placeY: 0,
+    accentBg: '#eab308',
+    glyph: 'PE管',
+    glbUrl: '/assets/studio/zenner-pipe-pe-685.glb',
+    sortOrder: 56,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.36, 0.044, 0], normal: [-1, 0, 0] },
+      { id: 'out', localPos: [0.36, 0.044, 0], normal: [1, 0, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_PIPE_COIL_684',
+    category: 'zenner-meters',
+    labelZh: '输送用不锈钢波纹盘管',
+    description: '真兰 RSB-10~DN32 橙黄阻燃大盘卷工程输气波纹管（含白捆扎带）',
+    tagPrefix: 'ZCL',
+    defaultSection: '管廊管网',
+    defaultColor: '#f59e0b',
+    placeY: 0,
+    accentBg: '#d97706',
+    glyph: '盘管',
+    glbUrl: '/assets/studio/zenner-pipe-coil-684.glb',
+    sortOrder: 57,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.34, 0.145, 0.04], normal: [-1, 0, 0] },
+      { id: 'out', localPos: [0.34, 0.145, -0.04], normal: [1, 0, 0] },
+    ],
+  },
+  {
+    kind: 'ZENNER_PIPE_HD_683',
+    category: 'zenner-meters',
+    labelZh: '高密度压缩波纹管组件',
+    description: '真兰高密度细密波纹软管+双级六角螺母+黑色丁腈橡胶密封垫片',
+    tagPrefix: 'ZHD',
+    defaultSection: '管廊管网',
+    defaultColor: '#f8ca15',
+    placeY: 0,
+    accentBg: '#ca8a04',
+    glyph: '密波',
+    glbUrl: '/assets/studio/zenner-pipe-hd-683.glb',
+    sortOrder: 58,
+    isBuiltin: true,
+    enabled: true,
+    ports: [
+      { id: 'in', localPos: [-0.36, 0.044, 0], normal: [-1, 0, 0] },
+      { id: 'out', localPos: [0.36, 0.044, 0], normal: [1, 0, 0] },
+    ],
+  },
 ] as const;
 
+let activeCatalogItems: readonly StudioCatalogItem[] = STUDIO_CATALOG;
+let catalogGlbUrlMap = new Map<string, string | null>();
+let catalogHydrated = false;
+let catalogHydratePromise: Promise<readonly StudioCatalogItem[]> | null = null;
+const catalogListeners = new Set<() => void>();
+
+function notifyCatalogListeners() {
+  for (const fn of Array.from(catalogListeners)) {
+    fn();
+  }
+}
+
+export function subscribeCatalog(fn: () => void): () => void {
+  catalogListeners.add(fn);
+  return () => {
+    catalogListeners.delete(fn);
+  };
+}
+
+export function getActiveCatalogItems(): readonly StudioCatalogItem[] {
+  return activeCatalogItems;
+}
+
+export function isCatalogHydrated(): boolean {
+  return catalogHydrated;
+}
+
+export function getCatalogGlbUrl(kind: string): string | null | undefined {
+  return catalogGlbUrlMap.get(kind);
+}
+
+function mapRemoteCatalogItem(dto: RemoteCatalogAssetDto): StudioCatalogItem {
+  const builtin = STUDIO_CATALOG.find((item) => item.kind === dto.kind);
+  return {
+    kind: dto.kind as CatalogKind,
+    category: dto.category as StudioCategoryId,
+    labelZh: dto.labelZh || builtin?.labelZh || dto.kind,
+    description: dto.description ?? builtin?.description ?? '',
+    tagPrefix: dto.tagPrefix || builtin?.tagPrefix || 'EQ',
+    defaultSection: dto.defaultSection || builtin?.defaultSection || '工艺设备区',
+    defaultColor: dto.defaultColor || builtin?.defaultColor || '#38bdf8',
+    placeY: typeof dto.placeY === 'number' ? dto.placeY : (builtin?.placeY ?? 0),
+    accentBg: dto.accentBg || builtin?.accentBg || '#0284c7',
+    glyph: dto.glyph || builtin?.glyph || dto.tagPrefix || 'EQ',
+    glbUrl: dto.glbUrl ?? null,
+    sortOrder: dto.sortOrder,
+    isBuiltin: dto.isBuiltin,
+    enabled: dto.enabled,
+    ports: builtin?.ports,
+  };
+}
+
+export async function hydrateCatalogFromBackend(
+  force = false,
+): Promise<readonly StudioCatalogItem[]> {
+  if (!force && catalogHydrated) return activeCatalogItems;
+  if (!force && catalogHydratePromise) return catalogHydratePromise;
+
+  catalogHydratePromise = (async () => {
+    try {
+      const remoteList = await fetchBackendCatalogAssets();
+      if (remoteList.length > 0) {
+        const mapped = remoteList.map(mapRemoteCatalogItem);
+        const nextUrlMap = new Map<string, string | null>();
+        for (const item of mapped) {
+          nextUrlMap.set(item.kind, item.glbUrl ?? null);
+        }
+        activeCatalogItems = mapped;
+        catalogGlbUrlMap = nextUrlMap;
+        catalogHydrated = true;
+        notifyCatalogListeners();
+      }
+      return activeCatalogItems;
+    } catch {
+      return activeCatalogItems;
+    } finally {
+      catalogHydratePromise = null;
+    }
+  })();
+
+  return catalogHydratePromise;
+}
+
+export function useCatalogItems(): {
+  items: readonly StudioCatalogItem[];
+  hydrated: boolean;
+  refreshCatalog: () => Promise<readonly StudioCatalogItem[]>;
+} {
+  const items = useSyncExternalStore(subscribeCatalog, getActiveCatalogItems, () => STUDIO_CATALOG);
+  const hydrated = useSyncExternalStore(subscribeCatalog, isCatalogHydrated, () => false);
+
+  useEffect(() => {
+    void hydrateCatalogFromBackend();
+  }, []);
+
+  return {
+    items,
+    hydrated,
+    refreshCatalog: () => hydrateCatalogFromBackend(true),
+  };
+}
+
 export function getCatalogItem(kind: string): StudioCatalogItem | undefined {
-  return STUDIO_CATALOG.find((item) => item.kind === kind);
+  return (
+    activeCatalogItems.find((item) => item.kind === kind) ??
+    STUDIO_CATALOG.find((item) => item.kind === kind)
+  );
 }

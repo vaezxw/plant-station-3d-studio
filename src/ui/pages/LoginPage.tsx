@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FC, type FormEvent } from 'react';
+import { useEffect, useState, type FC, type FormEvent } from 'react';
 import {
   ArrowRight,
   Box,
@@ -14,10 +14,10 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DEMO_ACCOUNTS, PLATFORM_BRAND, type RoleId } from '../../domain/authSchema';
-import { resolveThemeById } from '../../domain/themes';
 import { useAuthStore } from '../../store/useAuthStore';
-import { useEditorStore } from '../../store/useEditorStore';
+import { useEffectiveTheme } from '../../store/useEditorStore';
 import { useRbacStore } from '../../store/useRbacStore';
+import BrandLogoMark from '../components/BrandLogoMark';
 import LoginHero3DCanvas from '../components/LoginHero3DCanvas';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 
@@ -47,13 +47,7 @@ const LoginPage: FC = () => {
   const clearError = useAuthStore((s) => s.clearError);
   const systemConfig = useRbacStore((s) => s.systemConfig);
 
-  const themeId = useEditorStore((s) => s.themeId);
-  const customThemes = useEditorStore((s) => s.customThemes);
-
-  const activeTheme = useMemo(
-    () => resolveThemeById(themeId, customThemes),
-    [themeId, customThemes],
-  );
+  const activeTheme = useEffectiveTheme();
   const isLight = activeTheme.mode === 'light';
   const roleBadges = isLight ? ROLE_BADGE_LIGHT : ROLE_BADGE_DARK;
 
@@ -64,6 +58,10 @@ const LoginPage: FC = () => {
   const search = new URLSearchParams(location.search);
   const redirectPath = search.get('redirect') || '/console/home';
   const ssoToken = search.get('ssoToken');
+
+  useEffect(() => {
+    void useRbacStore.getState().hydratePublicSettings();
+  }, []);
 
   useEffect(() => {
     if (session) {
@@ -89,7 +87,15 @@ const LoginPage: FC = () => {
 
   const handleQuickRole = async (roleId: RoleId) => {
     try {
-      await loginAsRole(roleId);
+      if (settings.authMode === 'remote-api') {
+        const acc = DEMO_ACCOUNTS.find((a) => a.roleId === roleId);
+        if (!acc) return;
+        setUsername(acc.username);
+        setPassword(acc.password);
+        await login({ username: acc.username, password: acc.password });
+      } else {
+        await loginAsRole(roleId);
+      }
       navigate(redirectPath.startsWith('/') ? redirectPath : '/console/home', { replace: true });
     } catch {
       // handled by store error
@@ -97,7 +103,7 @@ const LoginPage: FC = () => {
   };
 
   return (
-    <div className="w-full h-full relative overflow-y-auto bg-bg-canvas text-text-primary flex select-none transition-colors duration-300">
+    <div className="w-full h-full relative overflow-y-auto bg-bg-canvas text-text-primary flex flex-col select-none transition-colors duration-300">
       {/* 全屏实时 3D 数字孪生工业微场景背景（实时跟随主题配色） */}
       <LoginHero3DCanvas />
 
@@ -116,10 +122,10 @@ const LoginPage: FC = () => {
 
       {/* 右上角定制化主题快捷切换器 */}
       <div className="fixed top-4 right-5 z-20">
-        <ThemeSwitcher variant="floating" />
+        <ThemeSwitcher variant="floating" allowCustomize={false} />
       </div>
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto my-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* 左侧：品牌形象与平台能力概览 */}
         <div className="lg:col-span-7 space-y-6">
           <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-border-strong bg-bg-panel backdrop-blur-md text-xs text-accent shadow-lg">
@@ -132,12 +138,17 @@ const LoginPage: FC = () => {
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-3xl xl:text-4xl font-bold tracking-tight text-text-primary leading-tight drop-shadow-sm">
-              {systemConfig.brandName}
-              <span className="block text-xl xl:text-2xl font-medium text-accent mt-1.5">
-                {systemConfig.brandSubtitle}
-              </span>
-            </h1>
+            <div className="flex items-center gap-3">
+              <BrandLogoMark size="lg" />
+              <div>
+                <h1 className="text-3xl xl:text-4xl font-bold tracking-tight text-text-primary leading-tight drop-shadow-sm">
+                  {systemConfig.brandName}
+                </h1>
+                <span className="block text-lg xl:text-xl font-medium text-accent mt-0.5">
+                  {systemConfig.brandSubtitle}
+                </span>
+              </div>
+            </div>
             <p className="text-sm text-text-secondary leading-relaxed max-w-xl">
               无需专业 3D 建模软件，浏览器内完成工业厂站工艺搭积木、正交管网流向渲染、2D+3D 低代码组态大屏编排，并一键发布稳定预览链接无缝嵌入 SCADA 监控平台。
             </p>
@@ -262,7 +273,7 @@ const LoginPage: FC = () => {
             </form>
 
             {/* 演示角色快捷体验区 */}
-            {settings.authMode === 'local-mock' && systemConfig.allowDemoQuickLogin ? (
+            {systemConfig.allowDemoQuickLogin ? (
               <div className="pt-4 border-t border-border-subtle space-y-2.5">
                 <div className="flex items-center justify-between text-[11px] text-text-muted">
                   <span>一键体验不同 RBAC 权限角色（免输密）</span>
@@ -297,6 +308,12 @@ const LoginPage: FC = () => {
           </div>
         </div>
       </div>
+
+      {systemConfig.copyrightText ? (
+        <div className="relative z-10 w-full shrink-0 text-center text-[11px] text-text-muted py-3 px-4 font-mono">
+          {systemConfig.copyrightText}
+        </div>
+      ) : null}
     </div>
   );
 };

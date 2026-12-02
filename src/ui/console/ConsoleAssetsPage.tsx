@@ -1,15 +1,23 @@
-import { useMemo, useRef, useState, type ChangeEvent, type FC } from 'react';
-import { Box, Eye, Plus, Search, Upload } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FC } from 'react';
+import { Box, Eye, Plus, RefreshCw, Search, Upload, WifiOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { assetsApi, isRemoteBackendEnabled } from '../../api/backendApi';
 import {
-  STUDIO_CATALOG,
   STUDIO_CATEGORIES,
+  hydrateCatalogFromBackend,
+  useCatalogItems,
   type CatalogKind,
   type StudioCategoryId,
 } from '../../domain/catalog';
 import { createDefaultGroundConfig, type ProjectSchema } from '../../domain/schema';
-import { importCustomGlbFile } from '../../engine/AssetManager';
-import { useEditorStore } from '../../store/useEditorStore';
+import {
+  getAssetLoadStatus,
+  importCustomGlbFile,
+  preloadAllAssets,
+  subscribeAssets,
+} from '../../engine/AssetManager';
+import { getEffectiveTheme, useEditorStore } from '../../store/useEditorStore';
+import { toast } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { AuthGuard, useHasPerm } from '../components/AuthGuard';
 import AssetPreview from '../studio/AssetPreview';
@@ -17,6 +25,7 @@ import SingleAssetViewer from './SingleAssetViewer';
 
 type CustomGlbRecord = {
   customGlbId: string;
+  customGlbUrl?: string;
   name: string;
   uploadedAt: number;
 };
@@ -25,16 +34,53 @@ const ConsoleAssetsPage: FC = () => {
   const navigate = useNavigate();
   const glbInputRef = useRef<HTMLInputElement>(null);
   const canCreate = useHasPerm('project:create');
+  const { items: catalogItems } = useCatalogItems();
 
   const [category, setCategory] = useState<StudioCategoryId | 'all'>('all');
   const [query, setQuery] = useState('');
   const [hoveredKind, setHoveredKind] = useState<CatalogKind | null>(null);
   const [customModels, setCustomModels] = useState<CustomGlbRecord[]>([]);
+  const [failedCount, setFailedCount] = useState(0);
   const [inspecting, setInspecting] = useState<{
     kind: CatalogKind | 'CUSTOM_GLB';
     customGlbId?: string;
+    customGlbUrl?: string;
     customName?: string;
   } | null>(null);
+
+  useEffect(() => {
+    void hydrateCatalogFromBackend();
+    preloadAllAssets();
+  }, []);
+
+  useEffect(() => {
+    const syncFailed = () => {
+      const next = catalogItems.reduce(
+        (acc, item) => (getAssetLoadStatus(item.kind) === 'failed' ? acc + 1 : acc),
+        0,
+      );
+      setFailedCount(next);
+    };
+    syncFailed();
+    return subscribeAssets(syncFailed);
+  }, [catalogItems]);
+
+  useEffect(() => {
+    if (!isRemoteBackendEnabled()) return;
+    void assetsApi
+      .listGlb()
+      .then((list) => {
+        setCustomModels(
+          list.map((a) => ({
+            customGlbId: a.id,
+            customGlbUrl: a.fileUrl,
+            name: a.name,
+            uploadedAt: a.createdAt,
+          })),
+        );
+      })
+      .catch(() => undefined);
+  }, []);
 
   const importProject = useProjectStore((s) => s.importProject);
   const addNodeFromCatalog = useProjectStore((s) => s.addNodeFromCatalog);
@@ -44,7 +90,7 @@ const ConsoleAssetsPage: FC = () => {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return STUDIO_CATALOG.filter((item) => {
+    return catalogItems.filter((item) => {
       if (category !== 'all' && item.category !== category) return false;
       if (!q) return true;
       return (
@@ -54,31 +100,51 @@ const ConsoleAssetsPage: FC = () => {
         item.description.toLowerCase().includes(q)
       );
     });
-  }, [category, query]);
+  }, [catalogItems, category, query]);
 
   const handleUploadGlb = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     try {
-      const res = await importCustomGlbFile(file);
-      setCustomModels((prev) => [{ ...res, uploadedAt: Date.now() }, ...prev]);
-      setInspecting({ kind: 'CUSTOM_GLB', customGlbId: res.customGlbId, customName: res.name });
+      const localRes = await importCustomGlbFile(file);
+      let finalUrl: string | undefined;
+      let finalId = localRes.customGlbId;
+      let finalName = localRes.name;
+      if (isRemoteBackendEnabled()) {
+        const uploaded = await assetsApi.uploadGlb(file);
+        finalUrl = uploaded.fileUrl;
+        finalId = uploaded.id;
+        finalName = uploaded.name;
+      }
+      setCustomModels((prev) => [
+        { customGlbId: finalId, customGlbUrl: finalUrl, name: finalName, uploadedAt: Date.now() },
+        ...prev,
+      ]);
+      setInspecting({
+        kind: 'CUSTOM_GLB',
+        customGlbId: finalId,
+        customGlbUrl: finalUrl,
+        customName: finalName,
+      });
+      toast.success(`已上传并加载 3D 模型「${finalName}」`);
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : 'GLB 导入失败');
+      toast.error(err instanceof Error ? err.message : 'GLB 导入失败');
     }
   };
 
   const createProjectWithInspecting = () => {
     if (!inspecting) return;
     const id = `proj-${Date.now()}`;
+    const activeTheme = getEffectiveTheme();
     const blank: ProjectSchema = {
       version: 2,
       id,
       name: `${inspecting.customName ?? inspecting.kind} 专场测试`,
       industry: 'custom',
       description: '从 3D 模型资产库直接创建的单设备起步工程',
-      themeId: useEditorStore.getState().themeId,
+      themeId: activeTheme.id,
+      customTheme: activeTheme.isCustom ? activeTheme : undefined,
       dashboardTemplate: 'immersive',
       ground: createDefaultGroundConfig(),
       nodes: [],
@@ -89,7 +155,12 @@ const ConsoleAssetsPage: FC = () => {
     importProject(blank);
     const created =
       inspecting.kind === 'CUSTOM_GLB' && inspecting.customGlbId
-        ? addCustomGlbNode(inspecting.customGlbId, inspecting.customName ?? '自定义模型', [0, 0, 0])
+        ? addCustomGlbNode(
+            inspecting.customGlbId,
+            inspecting.customName ?? '自定义模型',
+            [0, 0, 0],
+            inspecting.customGlbUrl,
+          )
         : addNodeFromCatalog(inspecting.kind as CatalogKind, [0, 0, 0]);
     setSelectedNodeId(created.id);
     setInspecting(null);
@@ -102,7 +173,7 @@ const ConsoleAssetsPage: FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
-            <Box className="w-5 h-5 text-accent" /> 3D 模型资产库（{STUDIO_CATALOG.length} 类内置 + {customModels.length} 自定义）
+            <Box className="w-5 h-5 text-accent" /> 3D 模型资产库（{catalogItems.length} 类内置 + {customModels.length} 自定义）
           </h1>
           <p className="text-xs text-text-muted mt-0.5">
             悬停实时 3D 预览，点击任意设备组件卡片即可进入独立 3D 空间单独渲染与检查管口坐标
@@ -113,7 +184,7 @@ const ConsoleAssetsPage: FC = () => {
           <button
             type="button"
             onClick={() => glbInputRef.current?.click()}
-            className="h-9 px-4 rounded-xl bg-accent text-slate-950 text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-sm hover:brightness-110 transition"
+            className="h-9 px-4 rounded-xl bg-accent text-accent-fg text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-sm hover:brightness-110 transition"
           >
             <Upload className="w-4 h-4" /> 上传本地 .glb 模型预览
           </button>
@@ -128,6 +199,22 @@ const ConsoleAssetsPage: FC = () => {
       </div>
 
       {/* 筛选条 */}
+      {failedCount > 0 ? (
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-amber-400">
+            <WifiOff className="w-4 h-4 shrink-0" />
+            <span>部分 3D 模型资源（{failedCount} 项）拉取失败，当前已跳过占位缓存，请检查网络后重试。</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => preloadAllAssets()}
+            className="h-7 px-3 rounded-lg border border-amber-400/40 bg-amber-500/20 hover:bg-amber-500/30 text-xs font-medium text-amber-200 flex items-center gap-1.5 shrink-0 transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> 重新加载失败模型
+          </button>
+        </div>
+      ) : null}
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
@@ -135,11 +222,11 @@ const ConsoleAssetsPage: FC = () => {
             onClick={() => setCategory('all')}
             className={`px-3 py-1.5 rounded-lg text-xs border transition ${
               category === 'all'
-                ? 'bg-accent text-slate-950 border-transparent font-semibold'
+                ? 'bg-accent text-accent-fg border-transparent font-semibold shadow-sm'
                 : 'border-border-subtle bg-bg-panel text-text-secondary hover:text-text-primary'
             }`}
           >
-            全部 ({STUDIO_CATALOG.length})
+            全部 ({catalogItems.length})
           </button>
           {STUDIO_CATEGORIES.map((c) => (
             <button
@@ -148,7 +235,7 @@ const ConsoleAssetsPage: FC = () => {
               onClick={() => setCategory(c.id)}
               className={`px-3 py-1.5 rounded-lg text-xs border transition ${
                 category === c.id
-                  ? 'bg-accent text-slate-950 border-transparent font-semibold'
+                  ? 'bg-accent text-accent-fg border-transparent font-semibold shadow-sm'
                   : 'border-border-subtle bg-bg-panel text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -178,11 +265,16 @@ const ConsoleAssetsPage: FC = () => {
                 key={cm.customGlbId}
                 type="button"
                 onClick={() =>
-                  setInspecting({ kind: 'CUSTOM_GLB', customGlbId: cm.customGlbId, customName: cm.name })
+                  setInspecting({
+                    kind: 'CUSTOM_GLB',
+                    customGlbId: cm.customGlbId,
+                    customGlbUrl: cm.customGlbUrl,
+                    customName: cm.name,
+                  })
                 }
                 className="text-left p-3 rounded-xl border border-border-strong bg-bg-panel hover:bg-bg-hover/40 transition space-y-2"
               >
-                <div className="h-24 rounded-lg bg-slate-950/90 border border-border-subtle flex flex-col items-center justify-center gap-1 text-accent">
+                <div className="h-24 rounded-lg bg-bg-canvas border border-border-subtle flex flex-col items-center justify-center gap-1 text-accent">
                   <Box className="w-7 h-7" />
                   <span className="text-[10px] font-mono">CUSTOM_GLB</span>
                 </div>
@@ -213,10 +305,11 @@ const ConsoleAssetsPage: FC = () => {
                 hovered={hoveredKind === item.kind}
                 className="h-28"
               />
-              <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/80 border border-border-subtle font-mono text-[10px] text-accent">
+              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-bg-elevated/95 backdrop-blur-md border border-border-strong font-mono text-[10px] font-semibold tracking-wider text-text-primary shadow-sm flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                 {item.tagPrefix}
               </span>
-              <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] text-sky-300 opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
+              <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-accent text-accent-fg border border-white/20 text-[10px] font-semibold shadow-md opacity-0 group-hover:opacity-100 flex items-center gap-1 transition">
                 <Eye className="w-3 h-3" /> 3D 空间
               </span>
             </div>
@@ -244,6 +337,7 @@ const ConsoleAssetsPage: FC = () => {
         <SingleAssetViewer
           kind={inspecting.kind}
           customGlbId={inspecting.customGlbId}
+          customGlbUrl={inspecting.customGlbUrl}
           customName={inspecting.customName}
           onClose={() => setInspecting(null)}
           onCreateProjectWithAsset={canCreate ? createProjectWithInspecting : undefined}

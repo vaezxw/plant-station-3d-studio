@@ -36,6 +36,27 @@
     "SIGHT_GLASS": "sight-glass.glb",
     "BASE_PAD": "base-pad.glb",
     "FLOOR_SLAB": "floor-slab.glb",
-    "PLATFORM_RAIL": "platform-rail.glb"
+    "PLATFORM_RAIL": "platform-rail.glb",
+    "ZENNER_SMART_378": "zenner-smart-378.glb",
+    "ZENNER_ULTRASONIC_379": "zenner-ultrasonic-379.glb",
+    "ZENNER_COMM_VALVE_207": "zenner-comm-valve-207.glb",
+    "ZENNER_DETECTOR_610": "zenner-detector-610.glb",
+    "ZENNER_BASE_WIDE_197": "zenner-base-wide-197.glb",
+    "ZENNER_BASE_COMPACT_198": "zenner-base-compact-198.glb",
+    "ZENNER_BASE_TEMP_199": "zenner-base-temp-199.glb",
+    "ZENNER_BASE_ALU_243": "zenner-base-alu-243.glb",
+    "ZENNER_SMART_NBIOT_233": "zenner-nbiot-233.glb",
+    "ZENNER_SMART_IGSM_203": "zenner-smart-203.glb",
+    "ZENNER_SMART_UPGRADE_256": "zenner-upgrade-256.glb",
+    "ZENNER_SMART_GPRS_202": "zenner-gprs-202.glb",
+    "ZENNER_SMART_LORA_204": "zenner-lora-204.glb",
+    "ZENNER_SMART_IC_205": "zenner-ic-205.glb",
+    "ZENNER_ULTRA_COMM_380": "zenner-ultra-comm-380.glb",
+    "ZENNER_COMM_IOT_206": "zenner-comm-iot-206.glb",
+    "ZENNER_COMM_WIDE_208": "zenner-comm-wide-208.glb",
+    "ZENNER_PIPE_PVC_686": "zenner-pipe-pvc-686.glb",
+    "ZENNER_PIPE_PE_685": "zenner-pipe-pe-685.glb",
+    "ZENNER_PIPE_COIL_684": "zenner-pipe-coil-684.glb",
+    "ZENNER_PIPE_HD_683": "zenner-pipe-hd-683.glb"
   }
 }

@@ -1,4 +1,5 @@
 import type { CatalogKind } from './catalog';
+import type { StudioTheme } from './themes';
 
 export type StudioMode = 'templates' | 'studio' | 'dashboard' | 'present';
 export type TransformTool = 'select' | 'move' | 'rotate' | 'scale' | 'pipe';
@@ -277,7 +278,7 @@ export type PipeEdge = {
   fromPort: string;
   toNodeId: string;
   toPort: string;
-  medium: 'gas' | 'water' | 'air';
+  medium: 'gas' | 'water' | 'air' | 'hose';
   diameterMm: number;
   flow?: PipeFlowConfig;
 };
@@ -296,6 +297,8 @@ export type ProjectSchema = {
   industry: 'gas-meter' | 'gas-station' | 'water' | 'energy' | 'custom';
   description: string;
   themeId: string;
+  /** 若工程使用自定义主题，随工程保存/发布一份主题快照，确保跨设备与独立预览可完整还原 */
+  customTheme?: StudioTheme;
   dashboardTemplate: DashboardTemplateId;
   dashboardWidgets?: DashboardWidgetConfig[];
   dataSources?: DataSourceConfig[];

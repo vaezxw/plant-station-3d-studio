@@ -9,6 +9,7 @@ import { testDataSourceConnection, type ParsedTelemetryItem } from '../../engine
 import { useEditorStore } from '../../store/useEditorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { useTelemetryStore } from '../../store/useTelemetryStore';
+import { GlassSelect } from './GlassSelect';
 
 const FALLBACK_DATA_SOURCES = createDefaultDataSources();
 
@@ -130,11 +131,11 @@ const DataSourceModal: FC = () => {
 
         <div className="flex-1 min-h-0 flex">
           {/* 左：数据源列表 */}
-          <div className="w-60 border-r border-border-subtle p-3 flex flex-col gap-2 bg-bg-canvas/50">
+          <div className="w-60 border-r border-border-subtle p-3 flex flex-col gap-2 bg-bg-canvas">
             <button
               type="button"
               onClick={handleAddSource}
-              className="w-full h-8 rounded-lg border border-border-strong bg-accent-soft hover:bg-accent hover:text-slate-950 text-accent font-semibold flex items-center justify-center gap-1 transition"
+              className="w-full h-8 rounded-lg border border-border-strong bg-accent-soft hover:bg-accent hover:text-accent-fg text-accent font-semibold flex items-center justify-center gap-1 transition"
             >
               <Plus className="w-3.5 h-3.5" /> 新增外部数据源
             </button>
@@ -149,7 +150,7 @@ const DataSourceModal: FC = () => {
                     className={`p-2.5 rounded-lg border cursor-pointer space-y-1 transition ${
                       selectedId === s.id
                         ? 'bg-accent-soft border-border-strong'
-                        : 'bg-bg-elevated/60 border-border-subtle hover:bg-bg-hover'
+                        : 'bg-bg-elevated border-border-subtle hover:bg-bg-hover'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -187,15 +188,15 @@ const DataSourceModal: FC = () => {
                 />
               </label>
 
-              <label className="space-y-1">
+              <div className="space-y-1">
                 <span className="text-[11px] text-text-muted">接入协议类型</span>
-                <select
+                <GlassSelect<DataSourceType>
                   value={draft.type}
                   disabled={draft.type === 'builtin-sim'}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setDraft({
                       ...draft,
-                      type: e.target.value as DataSourceType,
+                      type: val,
                       http: draft.http ?? { url: '/api/scada/points', method: 'GET', pollIntervalMs: 3000 },
                       realtime: draft.realtime ?? { url: 'ws://127.0.0.1:8080/ws/telemetry', reconnectMs: 5000 },
                       staticJson: draft.staticJson ?? SAMPLE_STATIC_JSON,
@@ -208,20 +209,20 @@ const DataSourceModal: FC = () => {
                       },
                     })
                   }
-                  className="w-full h-8 px-2 rounded bg-bg-canvas border border-border-subtle text-text-primary disabled:opacity-60"
-                >
-                  {draft.type === 'builtin-sim' ? (
-                    <option value="builtin-sim">内置仿真引擎</option>
-                  ) : null}
-                  <option value="static-json">静态 JSON 调试源</option>
-                  <option value="http-rest">HTTP / REST 轮询接口</option>
-                  <option value="websocket">WebSocket 实时推送</option>
-                </select>
-              </label>
+                  options={[
+                    ...(draft.type === 'builtin-sim'
+                      ? [{ value: 'builtin-sim' as const, label: '内置仿真引擎' }]
+                      : []),
+                    { value: 'static-json', label: '静态 JSON 调试源' },
+                    { value: 'http-rest', label: 'HTTP / REST 轮询接口' },
+                    { value: 'websocket', label: 'WebSocket 实时推送' },
+                  ]}
+                />
+              </div>
             </div>
 
             {draft.type === 'builtin-sim' ? (
-              <div className="p-4 rounded-xl bg-bg-canvas/60 border border-border-subtle space-y-2">
+              <div className="p-4 rounded-xl bg-bg-canvas border border-border-subtle space-y-2">
                 <div className="text-accent font-medium">内置 SCADA 工艺仿真源</div>
                 <p className="text-text-secondary leading-relaxed">
                   当前内置 22 路标准工业测点，按 1.5s 周期步进供 3D 管道流动与大屏卡片演示。如需接入甲方真实 SCADA / PLC 网关，请点击左侧「+ 新增外部数据源」配置 HTTP 轮询或 WebSocket 推送并完成字段映射，大屏与 3D 管网将直接消费标准点表。
@@ -229,7 +230,7 @@ const DataSourceModal: FC = () => {
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between p-2.5 rounded-lg bg-bg-canvas/60 border border-border-subtle">
+                <div className="flex items-center justify-between p-2.5 rounded-lg bg-bg-canvas border border-border-subtle">
                   <span className="text-text-secondary">启用此数据源实时同步</span>
                   <button
                     type="button"
@@ -245,26 +246,26 @@ const DataSourceModal: FC = () => {
                 </div>
 
                 {draft.type === 'http-rest' ? (
-                  <div className="p-3 rounded-xl bg-bg-canvas/60 border border-border-subtle space-y-2.5">
+                  <div className="p-3 rounded-xl bg-bg-canvas border border-border-subtle space-y-2.5">
                     <div className="font-medium text-accent">HTTP 轮询接口配置</div>
                     <div className="grid grid-cols-4 gap-2">
-                      <select
+                      <GlassSelect<'GET' | 'POST'>
                         value={draft.http?.method ?? 'GET'}
-                        onChange={(e) =>
+                        onChange={(method) =>
                           setDraft({
                             ...draft,
                             http: {
                               url: draft.http?.url ?? '',
                               pollIntervalMs: draft.http?.pollIntervalMs ?? 3000,
-                              method: e.target.value as 'GET' | 'POST',
+                              method,
                             },
                           })
                         }
-                        className="h-8 px-2 rounded bg-bg-elevated border border-border-subtle font-mono"
-                      >
-                        <option value="GET">GET</option>
-                        <option value="POST">POST</option>
-                      </select>
+                        options={[
+                          { value: 'GET', label: 'GET' },
+                          { value: 'POST', label: 'POST' },
+                        ]}
+                      />
                       <input
                         value={draft.http?.url ?? ''}
                         onChange={(e) =>
@@ -303,7 +304,7 @@ const DataSourceModal: FC = () => {
                 ) : null}
 
                 {draft.type === 'websocket' ? (
-                  <div className="p-3 rounded-xl bg-bg-canvas/60 border border-border-subtle space-y-2.5">
+                  <div className="p-3 rounded-xl bg-bg-canvas border border-border-subtle space-y-2.5">
                     <div className="font-medium text-accent">WebSocket 推送地址配置</div>
                     <div className="grid grid-cols-3 gap-2">
                       <input
@@ -354,25 +355,26 @@ const DataSourceModal: FC = () => {
                 ) : null}
 
                 {/* 通用报文解析与字段映射 */}
-                <div className="p-3 rounded-xl bg-bg-canvas/60 border border-border-subtle space-y-2">
+                <div className="p-3 rounded-xl bg-bg-canvas border border-border-subtle space-y-2">
                   <div className="font-medium text-accent">通用 JSON 响应解析与字段映射</div>
                   <div className="grid grid-cols-4 gap-2">
-                    <label className="space-y-1">
+                    <div className="space-y-1">
                       <span className="text-[10px] text-text-muted">结构格式</span>
-                      <select
+                      <GlassSelect<'array' | 'key-value'>
+                        size="sm"
                         value={draft.parser?.mode ?? 'array'}
-                        onChange={(e) =>
+                        onChange={(mode) =>
                           setDraft({
                             ...draft,
-                            parser: { ...draft.parser, mode: e.target.value as 'array' | 'key-value' },
+                            parser: { ...draft.parser, mode },
                           })
                         }
-                        className="w-full h-7 px-1.5 rounded bg-bg-elevated border border-border-subtle"
-                      >
-                        <option value="array">点表数组 Array</option>
-                        <option value="key-value">键值字典 Object</option>
-                      </select>
-                    </label>
+                        options={[
+                          { value: 'array', label: '点表数组 Array' },
+                          { value: 'key-value', label: '键值字典 Object' },
+                        ]}
+                      />
+                    </div>
                     <label className="space-y-1">
                       <span className="text-[10px] text-text-muted">数据路径 (dataPath)</span>
                       <input
@@ -445,14 +447,14 @@ const DataSourceModal: FC = () => {
                       type="button"
                       disabled={testing}
                       onClick={() => void handleTest()}
-                      className="h-8 px-3.5 rounded-lg border border-border-strong bg-accent/15 hover:bg-accent/25 text-accent font-medium flex items-center gap-1"
+                      className="h-8 px-3.5 rounded-lg border border-border-strong bg-accent-soft hover:bg-bg-hover text-accent font-medium flex items-center gap-1"
                     >
                       <Play className="w-3.5 h-3.5" /> {testing ? '测试中...' : '测试连接并预览解析'}
                     </button>
                     <button
                       type="button"
                       onClick={handleSave}
-                      className="h-8 px-4 rounded-lg bg-accent text-slate-950 font-semibold"
+                      className="h-8 px-4 rounded-lg bg-accent text-accent-fg font-semibold"
                     >
                       保存配置并应用
                     </button>
@@ -460,7 +462,7 @@ const DataSourceModal: FC = () => {
                 </div>
 
                 {testResult ? (
-                  <div className="p-3 rounded-xl bg-bg-canvas/80 border border-border-subtle space-y-2">
+                  <div className="p-3 rounded-xl bg-bg-canvas border border-border-subtle space-y-2">
                     <div className="flex items-center gap-1.5 font-medium">
                       {testResult.ok ? (
                         <>

@@ -1,26 +1,101 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { CatalogKind } from '../domain/catalog';
-import { getCatalogItem } from '../domain/catalog';
+import {
+  getActiveCatalogItems,
+  getCatalogGlbUrl,
+  getCatalogItem,
+  hydrateCatalogFromBackend,
+  isCatalogHydrated,
+  subscribeCatalog,
+} from '../domain/catalog';
 import type { GroundStyle, Vec3 } from '../domain/schema';
-import { enhanceIndustrialMaterials } from './MaterialLibrary';
+import { applyPaintColorToObject, enhanceIndustrialMaterials } from './MaterialLibrary';
 import { preloadTurbojetMapping } from './turbojet/createTurbojetViewer';
 import { TURBOJET_GLB_URL } from './turbojet/types';
 
 const STUDIO_MANIFEST_URL = '/assets/studio/manifest.json';
+const STUDIO_PRELOAD_CONCURRENCY = 6;
+const GLB_MAX_RETRIES = 2;
+
 const studioGlbTemplates = new Map<string, THREE.Object3D>();
+const loadedStudioUrls = new Map<string, string>();
 const customGlbTemplates = new Map<string, THREE.Object3D>();
 const remoteGlbTemplates = new Map<string, THREE.Object3D>();
 const remoteGlbLoading = new Set<string>();
+const remoteGlbFailed = new Set<string>();
 let turbojetTemplate: THREE.Object3D | null = null;
+let loadedTurbojetUrl: string | null = null;
 const assetListeners = new Set<() => void>();
-let studioPreloadStarted = false;
+
+let studioSourcesReady = false;
+let manifestFailed = false;
+let cachedManifestFiles: Record<string, string> | null = null;
+let cachedManifestBase = '/assets/studio';
+let studioSourceUrls: Record<string, string> = {};
+let studioPreloadPromise: Promise<void> | null = null;
+const studioInflightKinds = new Set<string>();
+const studioFailedKinds = new Set<string>();
+
+let turbojetPreloadPromise: Promise<void> | null = null;
+let turbojetFailed = false;
+
+export type AssetLoadStatus = 'ready' | 'loading' | 'failed';
 
 export function subscribeAssets(fn: () => void): () => void {
   assetListeners.add(fn);
   return () => {
     assetListeners.delete(fn);
   };
+}
+
+export function isAssetReady(
+  kind: CatalogKind | 'CUSTOM_GLB',
+  customGlbId?: string,
+  customGlbUrl?: string,
+): boolean {
+  if (kind === 'TEXT') return true;
+  if (kind === 'TURBOJET') {
+    if (turbojetTemplate !== null) return true;
+    if (isCatalogHydrated() && getCatalogGlbUrl('TURBOJET') === null) return true;
+    return false;
+  }
+  if (kind === 'CUSTOM_GLB') {
+    if (customGlbId && customGlbTemplates.has(customGlbId)) return true;
+    if (customGlbUrl && remoteGlbTemplates.has(customGlbUrl)) return true;
+    return false;
+  }
+  if (studioGlbTemplates.has(kind)) return true;
+  if (studioSourcesReady && !(kind in studioSourceUrls)) return true;
+  return false;
+}
+
+export function getAssetLoadStatus(
+  kind: CatalogKind | 'CUSTOM_GLB',
+  customGlbId?: string,
+  customGlbUrl?: string,
+): AssetLoadStatus {
+  if (isAssetReady(kind, customGlbId, customGlbUrl)) return 'ready';
+  if (kind === 'TURBOJET') {
+    return turbojetFailed && !turbojetPreloadPromise ? 'failed' : 'loading';
+  }
+  if (kind === 'CUSTOM_GLB') {
+    if (!customGlbId && !customGlbUrl) return 'failed';
+    if (customGlbUrl && remoteGlbFailed.has(customGlbUrl) && !remoteGlbLoading.has(customGlbUrl)) {
+      return 'failed';
+    }
+    return 'loading';
+  }
+  if (manifestFailed && !studioPreloadPromise) return 'failed';
+  if (
+    studioSourcesReady &&
+    studioFailedKinds.has(kind) &&
+    !studioInflightKinds.has(kind) &&
+    !studioPreloadPromise
+  ) {
+    return 'failed';
+  }
+  return 'loading';
 }
 
 export function getAssetSourceKey(
@@ -44,20 +119,25 @@ export function ensureRemoteGlbLoaded(url?: string): void {
   if (!url) return;
   if (remoteGlbTemplates.has(url) || remoteGlbLoading.has(url)) return;
   remoteGlbLoading.add(url);
+  remoteGlbFailed.delete(url);
   const loader = new GLTFLoader();
   void loader
     .loadAsync(url)
     .then((gltf) => {
       const root = gltf.scene ?? gltf.scenes[0];
-      if (!root) return;
+      if (!root) {
+        remoteGlbFailed.add(url);
+        return;
+      }
       remoteGlbTemplates.set(url, normalizeCustomModel(root));
-      notifyAssetListeners();
+      remoteGlbFailed.delete(url);
     })
     .catch(() => {
-      // ignore missing/blocked remote glb
+      remoteGlbFailed.add(url);
     })
     .finally(() => {
       remoteGlbLoading.delete(url);
+      notifyAssetListeners();
     });
 }
 
@@ -66,55 +146,249 @@ function notifyAssetListeners() {
   if (notifyTimer !== null) return;
   notifyTimer = window.setTimeout(() => {
     notifyTimer = null;
-    for (const fn of assetListeners) fn();
+    for (const fn of Array.from(assetListeners)) {
+      fn();
+    }
   }, 16);
 }
 
-async function preloadStudioGlbs(): Promise<void> {
-  if (studioPreloadStarted) return;
-  studioPreloadStarted = true;
-  try {
-    const res = await fetch(STUDIO_MANIFEST_URL);
-    if (!res.ok) return;
-    const manifest = (await res.json()) as {
-      base?: string;
-      files?: Record<string, string>;
-    };
-    const base = (manifest.base ?? '/assets/studio').replace(/\/$/, '');
-    const entries = Object.entries(manifest.files ?? {});
-    const loader = new GLTFLoader();
-    await Promise.all(
-      entries.map(async ([kind, file]) => {
-        try {
-          const gltf = await loader.loadAsync(`${base}/${file}`);
-          const scene = gltf.scene ?? gltf.scenes[0];
-          if (!scene) return;
-          scene.userData.fromGlb = true;
-          studioGlbTemplates.set(kind, scene);
-          notifyAssetListeners();
-        } catch {
-          // ignore individual missing glb
-        }
-      }),
-    );
-  } catch {
-    // ignore manifest errors
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function loadGlbWithRetry(url: string, maxRetries = GLB_MAX_RETRIES): Promise<THREE.Object3D> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const loader = new GLTFLoader();
+      const gltf = await loader.loadAsync(url);
+      const scene = gltf.scene ?? gltf.scenes[0];
+      if (!scene) throw new Error(`Empty GLB scene: ${url}`);
+      return scene;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxRetries) {
+        await sleep(220 * (attempt + 1));
+      }
+    }
   }
+  throw lastErr instanceof Error ? lastErr : new Error(`Failed to load GLB: ${url}`);
+}
+
+async function fetchStudioManifestWithRetry(maxRetries = GLB_MAX_RETRIES): Promise<{
+  base: string;
+  files: Record<string, string>;
+}> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(STUDIO_MANIFEST_URL);
+      if (!res.ok) throw new Error(`Manifest HTTP ${res.status}`);
+      const manifest = (await res.json()) as {
+        base?: string;
+        files?: Record<string, string>;
+      };
+      return {
+        base: (manifest.base ?? '/assets/studio').replace(/\/$/, ''),
+        files: manifest.files ?? {},
+      };
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxRetries) {
+        await sleep(220 * (attempt + 1));
+      }
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error('Failed to fetch studio manifest');
+}
+
+function buildStudioSourceUrls(): { urls: Record<string, string>; needsManifest: boolean } {
+  const urls: Record<string, string> = {};
+  const catalogItems = getActiveCatalogItems();
+  let hasAnyRemoteUrl = false;
+  let hasMissingGlbUrl = false;
+
+  if (isCatalogHydrated()) {
+    for (const item of catalogItems) {
+      if (item.kind === 'TEXT' || item.kind === 'TURBOJET') continue;
+      if (typeof item.glbUrl === 'string' && item.glbUrl.trim()) {
+        urls[item.kind] = item.glbUrl.trim();
+        hasAnyRemoteUrl = true;
+      } else if (item.glbUrl === undefined) {
+        hasMissingGlbUrl = true;
+      }
+    }
+  }
+
+  const needsManifest = !isCatalogHydrated() || !hasAnyRemoteUrl || hasMissingGlbUrl;
+  if (needsManifest && cachedManifestFiles) {
+    for (const [kind, file] of Object.entries(cachedManifestFiles)) {
+      if (kind === 'TEXT' || kind === 'TURBOJET') continue;
+      if (!(kind in urls) && (!isCatalogHydrated() || getCatalogGlbUrl(kind) !== null)) {
+        urls[kind] = `${cachedManifestBase}/${file}`;
+      }
+    }
+  }
+
+  return { urls, needsManifest };
+}
+
+async function resolveStudioSourceUrls(): Promise<Record<string, string>> {
+  await hydrateCatalogFromBackend();
+  let { urls, needsManifest } = buildStudioSourceUrls();
+
+  if (needsManifest && !cachedManifestFiles) {
+    const manifest = await fetchStudioManifestWithRetry();
+    cachedManifestBase = manifest.base;
+    cachedManifestFiles = manifest.files;
+    ({ urls } = buildStudioSourceUrls());
+  }
+
+  studioSourceUrls = urls;
+  studioSourcesReady = true;
+  return urls;
+}
+
+subscribeCatalog(() => {
+  const { urls } = buildStudioSourceUrls();
+  let changed = false;
+
+  for (const [kind, nextUrl] of Object.entries(urls)) {
+    const prevLoaded = loadedStudioUrls.get(kind);
+    if (prevLoaded && prevLoaded !== nextUrl) {
+      studioGlbTemplates.delete(kind);
+      loadedStudioUrls.delete(kind);
+      changed = true;
+    }
+    if (!studioGlbTemplates.has(kind)) {
+      changed = true;
+    }
+  }
+
+  const nextTurbojetUrl = getCatalogGlbUrl('TURBOJET');
+  if (
+    nextTurbojetUrl &&
+    loadedTurbojetUrl &&
+    nextTurbojetUrl !== loadedTurbojetUrl &&
+    turbojetTemplate
+  ) {
+    turbojetTemplate = null;
+    loadedTurbojetUrl = null;
+    changed = true;
+  }
+
+  studioSourceUrls = urls;
+  if (isCatalogHydrated()) {
+    studioSourcesReady = true;
+  }
+  notifyAssetListeners();
+  if (changed) {
+    preloadAllAssets();
+  }
+});
+
+async function preloadStudioGlbs(): Promise<void> {
+  if (studioPreloadPromise) return studioPreloadPromise;
+
+  if (studioSourcesReady) {
+    const remaining = Object.entries(studioSourceUrls).filter(
+      ([kind]) => !studioGlbTemplates.has(kind),
+    );
+    if (remaining.length === 0) return;
+  }
+
+  studioPreloadPromise = (async () => {
+    try {
+      manifestFailed = false;
+      notifyAssetListeners();
+
+      const urls = await resolveStudioSourceUrls();
+      const pendingEntries = Object.entries(urls).filter(([kind]) => !studioGlbTemplates.has(kind));
+      if (pendingEntries.length === 0) {
+        studioFailedKinds.clear();
+        return;
+      }
+
+      for (const [kind] of pendingEntries) {
+        studioFailedKinds.delete(kind);
+        studioInflightKinds.add(kind);
+      }
+      notifyAssetListeners();
+
+      let cursor = 0;
+      const workerCount = Math.min(STUDIO_PRELOAD_CONCURRENCY, pendingEntries.length);
+      const workers = Array.from({ length: workerCount }, async () => {
+        while (cursor < pendingEntries.length) {
+          const idx = cursor++;
+          const [kind, url] = pendingEntries[idx];
+          try {
+            const scene = await loadGlbWithRetry(url);
+            scene.userData.fromGlb = true;
+            studioGlbTemplates.set(kind, scene);
+            loadedStudioUrls.set(kind, url);
+            studioFailedKinds.delete(kind);
+          } catch {
+            studioFailedKinds.add(kind);
+          } finally {
+            studioInflightKinds.delete(kind);
+            notifyAssetListeners();
+          }
+        }
+      });
+
+      await Promise.all(workers);
+    } catch {
+      manifestFailed = true;
+    } finally {
+      studioPreloadPromise = null;
+      notifyAssetListeners();
+    }
+  })();
+
+  return studioPreloadPromise;
 }
 
 async function preloadTurbojetGlb(): Promise<void> {
   if (turbojetTemplate) return;
-  try {
-    const loader = new GLTFLoader();
-    const gltf = await loader.loadAsync(TURBOJET_GLB_URL);
-    const scene = gltf.scene ?? gltf.scenes[0];
-    if (!scene) return;
-    scene.userData.fromGlb = true;
-    turbojetTemplate = scene;
-    notifyAssetListeners();
-  } catch {
-    // ignore missing turbojet glb
-  }
+  if (turbojetPreloadPromise) return turbojetPreloadPromise;
+
+  turbojetFailed = false;
+  notifyAssetListeners();
+
+  turbojetPreloadPromise = (async () => {
+    try {
+      await hydrateCatalogFromBackend();
+      const configuredUrl = getCatalogGlbUrl('TURBOJET');
+      if (isCatalogHydrated() && configuredUrl === null) {
+        turbojetFailed = false;
+        return;
+      }
+
+      const targetUrl = configuredUrl?.trim() || TURBOJET_GLB_URL;
+      let scene: THREE.Object3D;
+      try {
+        scene = await loadGlbWithRetry(targetUrl);
+        loadedTurbojetUrl = targetUrl;
+      } catch (err) {
+        if (targetUrl !== TURBOJET_GLB_URL) {
+          scene = await loadGlbWithRetry(TURBOJET_GLB_URL);
+          loadedTurbojetUrl = TURBOJET_GLB_URL;
+        } else {
+          throw err;
+        }
+      }
+      scene.userData.fromGlb = true;
+      turbojetTemplate = scene;
+      turbojetFailed = false;
+    } catch {
+      turbojetFailed = true;
+    } finally {
+      turbojetPreloadPromise = null;
+      notifyAssetListeners();
+    }
+  })();
+
+  return turbojetPreloadPromise;
 }
 
 export function preloadAllAssets(): void {
@@ -448,20 +722,24 @@ export function instantiateAssetObject(
     child.userData.tag = opts.tag;
     child.userData.pickable = true;
     if (child instanceof THREE.Mesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
-      if (
-        opts.colorHex &&
-        child.material instanceof THREE.MeshStandardMaterial &&
-        (child.material.name.startsWith('mat:paint') ||
-          child.material.name === 'mat:industrialBlue' ||
-          (!obj?.userData.fromGlb && kind !== 'TEXT' && kind !== 'FLOOR_SLAB' && kind !== 'BASE_PAD'))
-      ) {
-        child.material = child.material.clone();
-        child.material.color.set(opts.colorHex);
-      }
+      const matList = Array.isArray(child.material) ? child.material : [child.material];
+      const isPrintedOrGlass =
+        Boolean(child.userData?.zennerPrintedPanel) ||
+        matList.some(
+          (m) =>
+            m instanceof THREE.Material &&
+            (m.name.startsWith('mat:zennerTex') || m.name === 'mat:zennerGlass' || m.transparent),
+        );
+      child.castShadow = !isPrintedOrGlass;
+      child.receiveShadow = !matList.some(
+        (m) => m instanceof THREE.Material && (m.name === 'mat:zennerGlass' || m.transparent),
+      );
     }
   });
+
+  if (opts.colorHex && kind !== 'TEXT' && kind !== 'FLOOR_SLAB' && kind !== 'BASE_PAD') {
+    applyPaintColorToObject(obj, opts.colorHex);
+  }
 
   return obj;
 }

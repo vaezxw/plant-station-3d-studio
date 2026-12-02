@@ -1,0 +1,238 @@
+{
+  "id": "199",
+  "slug": "199-mechanical-temp-compensated-meter",
+  "category": {
+    "id": "base-meters",
+    "name": "基表系列"
+  },
+  "name": "机械式温度补偿燃气表",
+  "sourceUrl": "https://www.zenner-metering.com/jbxl/199.html",
+  "pageFormat": "image-2025",
+  "overview": "真兰机械式温度补偿燃气表是在普通膜式燃气表基础上加装温度补偿机构，当流经机芯的燃气温度变化时，通过触发补偿机构上热膨胀系数不同的合成双金属片，产生挠曲变形，达到调整皮膜行程，从而改变回转体积，以此抵消燃气热胀冷缩产生的体积差异，实现公平计量。机械式温度补偿功能的增加，使得膜式燃气表具有更广泛的环境适应能力，并大大提升了计量准确度。\n\n该产品符合标准: GB/T6968-2011《膜式燃气表》",
+  "models": [
+    "G1.6S-JT",
+    "G2.5S-JT",
+    "G4S-JT"
+  ],
+  "features": [
+    {
+      "title": "进口材料",
+      "detail": "采用进口温度双金属片材料，性能稳定可靠；"
+    },
+    {
+      "title": "防卡设计",
+      "detail": "采用防卡设计，杜绝卡死的缺陷；"
+    },
+    {
+      "title": "工艺精湛",
+      "detail": "采用超声波焊接工艺，稳定可靠；"
+    },
+    {
+      "title": "冗余设计",
+      "detail": "采用阀系冗余设计技术，实现燃气表的长期准确计量；"
+    },
+    {
+      "title": "防泄漏",
+      "detail": "采用无损伤滚边压封工艺，保证燃气表长期密封性；"
+    },
+    {
+      "title": "耐腐蚀",
+      "detail": "优质镀锌钢板外壳，防腐性能好；"
+    },
+    {
+      "title": "规格齐全",
+      "detail": "从民用G1.6到工商业G25的系列化生产；"
+    },
+    {
+      "title": "读数一致",
+      "detail": "采用机械温度补偿设计，实现电子与机械读数一致；"
+    }
+  ],
+  "technicalParameters": [
+    {
+      "tableTitle": "技术参数",
+      "headers": [
+        "产品型号",
+        "单位/条件",
+        "G1.6S-JT",
+        "G2.5S-JT",
+        "G4S-JT"
+      ],
+      "rows": [
+        [
+          "公称流量",
+          "m³/h",
+          "1.6",
+          "2.5",
+          "4"
+        ],
+        [
+          "最大流量",
+          "m³/h",
+          "2.5",
+          "4",
+          "6"
+        ],
+        [
+          "最小流量",
+          "m³/h",
+          "0.016",
+          "0.025",
+          "0.04"
+        ],
+        [
+          "最大工作压力",
+          "kPa",
+          "50",
+          "50",
+          "50"
+        ],
+        [
+          "中心温度",
+          "tsp",
+          "20℃",
+          "20℃",
+          "20℃"
+        ],
+        [
+          "工作温度范围",
+          "-",
+          "-10℃~+40℃",
+          "-10℃~+40℃",
+          "-10℃~+40℃"
+        ],
+        [
+          "示值误差 (tsp±5℃)",
+          "0.1Qmax≤Q≤Qmax",
+          "±2%",
+          "±2%",
+          "±2%"
+        ],
+        [
+          "示值误差 (范围内)",
+          "Qmin≤Q<0.1Qmax",
+          "±3.5%",
+          "±3.5%",
+          "±3.5%"
+        ],
+        [
+          "示值误差 (tsp±5℃ 范围外)",
+          "0.1Qmax≤Q≤Qmax",
+          "±2.5%",
+          "±2.5%",
+          "±2.5%"
+        ],
+        [
+          "示值误差 (范围外)",
+          "Qmin≤Q<0.1Qmax",
+          "±4%",
+          "±4%",
+          "±4%"
+        ],
+        [
+          "压力损失",
+          "Pa",
+          "≤200",
+          "≤200",
+          "≤200"
+        ],
+        [
+          "重量",
+          "kg",
+          "2",
+          "2",
+          "2"
+        ]
+      ]
+    }
+  ],
+  "dimensions": {
+    "unit": "mm",
+    "legend": {
+      "A": "顶部双气口中心距",
+      "B": "顶部气口外螺纹规格",
+      "C": "表体底面至接头顶部总高",
+      "width": "表体含腰部压封圈总宽（图纸标注 205）",
+      "depth_body": "壳体腰部前后深度（图纸标注 136）",
+      "depth_total": "含前突机械计数器总深度（图纸标注 165）"
+    },
+    "tables": [
+      {
+        "tableTitle": "外形尺寸",
+        "headers": [
+          "尺寸代号",
+          "G1.6S-JT / G2.5S-JT / G4S-JT"
+        ],
+        "rows": [
+          [
+            "A (mm) 接口中心距",
+            "130±0.5"
+          ],
+          [
+            "B (mm) 接口螺纹",
+            "M30×2"
+          ],
+          [
+            "C (mm) 总高",
+            "238.5"
+          ],
+          [
+            "总宽 (mm，图纸标注)",
+            "205"
+          ],
+          [
+            "壳体深 / 总深 (mm，图纸标注)",
+            "136 / 165"
+          ]
+        ]
+      }
+    ]
+  },
+  "modelingHints": {
+    "equipmentCategory": "temp-compensated-diaphragm-meter",
+    "casingMaterial": "镀锌钢板滚边压封壳体 + 不锈钢腰环 + 透明PC机械计数器罩",
+    "primaryColors": [
+      "#4B83C3（真兰蓝烤漆）",
+      "#D8DDE3（不锈钢腰环）",
+      "#1D4ED8（接口蓝帽）",
+      "#E53935（四颗红封帽）"
+    ],
+    "frontPanelFeatures": "与G4S钢壳基表外观基本一致但总高略增至238.5mm，正面矩形机械字轮计数窗四角带4颗红帽，内部集成双金属片温度补偿机构",
+    "portConfig": {
+      "count": 2,
+      "orientation": "top-vertical",
+      "centerDistanceMm": 130,
+      "threadSpec": "M30×2"
+    },
+    "overallDimensionsMm": {
+      "width": 205,
+      "height": 238.5,
+      "depth": 165,
+      "bodyDepth": 136,
+      "portCenterDistance": 130
+    },
+    "estimatedBoundingBoxMeters": {
+      "width": 0.205,
+      "height": 0.2385,
+      "depth": 0.165
+    }
+  },
+  "images": {
+    "product": [
+      "images/product-01.png"
+    ],
+    "features": [
+      "images/features-01.png"
+    ],
+    "params": [
+      "images/params-01.png"
+    ],
+    "dimensions": [
+      "images/dimensions-01.png"
+    ],
+    "extra": []
+  },
+  "needsVisionTranscription": false,
+  "collectedAt": "2026-11-27T01:11:44.790Z",
+  "finalizedAt": "2026-11-27T01:16:15.719Z"
+}

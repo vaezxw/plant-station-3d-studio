@@ -1,31 +1,39 @@
-# Plant Station 3D Studio — 纯前端重工业 SCADA 3D 工艺低代码搭建平台
+# Plant Station 3D Studio — 智孪 3D 工业数字孪生低代码平台（前端工程）
 
-面向**燃气表智能制造、燃气输配调压、报警监控、水务换热与综合能源站**的纯前端 3D 工艺流程搭建与数字孪生大屏展示平台（监视-only）。
+面向 **燃气表智能制造、燃气输配调压、报警监控、水务换热与综合能源站** 的 3D 工艺数字孪生低代码搭建与大屏监视平台。
 
-平台采用 **重工业 SCADA 视觉体系**（304 拉丝不锈钢、工业钴蓝、枪灰铸铁与混凝土基座），支持零外部建模软件依赖的资产离线批量生成、自由拖拉拽工艺组装、管网正交自动连线、可配置地坪与管道流场联动，并可直接切换为大屏编排与全屏汇报演示模式。
+本仓库为前端工程 **`plant-station-3d-studio`**，支持与同级后端工程 `plant-station-3d-server` 联调（`remote-api` 模式），也支持无后端状态下切换为本地模拟持久化（`local-mock` 模式）独立演示与离线建模调试。
 
 ---
 
 ## 一、核心功能体系
 
-### 1. 四态一体化工作流
-- **模板中心 (`templates`)**：内置 4 套工艺示范工程——「燃气表智能制造与标定车间」「燃气输配调压与报警监控站」「重工业换热输送与综合能源站」「空白 3D 工艺画布」，支持 IndexedDB 本地工程库持久化管理以及 `.json` 工程文件导入/导出。
-- **3D 搭建 (`studio`)**：左资产库/大纲、中 3D 交互画布、右上下文属性检查器三栏协同。
-  - **鼠标直接拖拽 + 智能轴向磁吸**：默认选择工具下按住设备即可在地面水平拖动，靠近其他设备轴线自动呈现辅助对齐引导线并吸附。
-  - **画布锁定模式**：一键锁定画布，禁用设备移动/连管/删除操作，仅保留缩放与旋转整体视角预览。
-  - **资产实时 3D 缩略图**：左侧 37 项资产均由离屏 WebGL 自动渲染缩略图，鼠标悬停卡片即可触发 3D 模型实时自转预览。
-  - **专业变换与整站导出**：支持 `TransformControls`（`Q/W/E/R`）、`±90°` 快捷旋转、50 步 `Ctrl+Z / Ctrl+Y` 撤销重做、`Ctrl+D` 复制、`F` 键聚焦、本地 `.glb` 导入以及一键将搭建好的厂站及管网导出为标准二进制 `.glb`。
-- **大屏编排 (`dashboard`)**：基于 12 列自由栅格（`react-grid-layout`）拖拽/缩放业务监控卡片（核心运行指标、压力流量双波形趋势、安全报警监控、生产合格率、工段统计、选中设备详情）；网格空白区域可鼠标穿透直达底层 3D 画布，支持 3 套预设大屏模板及「视角书签」录制巡检。
-- **全屏演示 (`present`)**：隐去全部编辑边框与辅助控件，提供纯净沉浸式 3D 数字孪生运行演示，按 `Esc` 一键返回。
+### 1. 企业级控制台与 RBAC 权限体系
+- **11 个控制台功能模块**（由 23 项权限码控制菜单、路由与操作按钮）：
+  - **工作台**：首页总览（`/console/home`）
+  - **项目与发布**：厂站项目管理（`/console/projects`）、已发布大屏中心（`/console/releases`）
+  - **资产与组件**：行业模板库（`/console/templates`）、3D 模型资产库（`/console/assets-3d`）、大屏卡片模板库（`/console/card-templates`）
+  - **数据集成**：数据源管理（`/console/datasources`）、SCADA 联调中心（`/console/integration`）
+  - **系统与权限**：用户管理、角色与权限矩阵、系统设置（`/console/system/*`）
 
-### 2. 重工业 SCADA 3D 资产与可配置扩展组件
-- **37 项工业资产目录**：覆盖 7 大工艺分类，其中 35 类工业设备/阀组/产线工位由脚本离线预编译为轻量 `.glb`（包含 `TK` 储罐、带冲孔网联轴护罩的离心泵、`HX-301` 板式换热器、双路调压撬、`SIGHT_GLASS` 管道流动视镜等），另有动态纹理驱动的立式双面 **`3D 工艺标牌 (TEXT)`** 与支持运转/爆炸/剖切/部件拾取的 **`涡喷透平总成 (TURBOJET)`**。
-- **可配置厂房地坪组件（始终保留工程网格地面）**：
-  - 支持项目级全局地坪配置：5 种质感切换（做旧工业混凝土地坪 / 深蓝灰环氧防静电地坪 / 冷峻深板岩地坪 / 防滑花纹工业钢板 / 纯净仅网格地面）、矩形/圆形边界、尺寸宽深调节、反光粗糙度与金属收口嵌边，且**网格地面独立铺设于上层，互不遮挡、随时可独立开关**。
-  - 支持拖拽或一键放置独立分区地坪块 **`FLOOR_SLAB`**，单独调整长/宽比例及局部表面材质。
-- **可配置管道流动组件 (`PipeFlowConfig`)**：
-  - 选中任意自动连线管段或独立管件（`PIPE`、`PIPE_ELBOW`、`SIGHT_GLASS`）可实时切换 3 种流动模式：**外挂箭头光带 (`uv-chevron`)**、**透明硼硅视镜内流 (`glass-stream`)**、**3D 立体箭标 (`3d-arrow`)** 及静态关闭态。
-  - 支持正向/反向一键反转、依据管道真实曲线弧长自适应定速、流向颜色/介质切换、DN50~DN250 口径调整及 **SCADA 测点联动驱动**（流量 `> 0` 按比例变速，为 `0` 或故障态自动停流）。
+### 2. 四态一体化工作台（`/editor/:projectId?`）
+- **模板中心 (`templates`)**：内置 4 套工艺示范工程——「燃气表智能制造与标定车间」「燃气输配调压与报警监控站」「重工业换热输送与综合能源站」「空白 3D 工艺画布」，支持 IndexedDB 草稿恢复、服务端工程库同步以及 `.json` 导入导出。
+- **3D 搭建 (`studio`)**：左资产库/大纲、中 3D 交互画布、右上下文属性检查器三栏协同：
+  - **鼠标直拖与智能磁吸**：默认选择工具下按住设备即可在地面水平拖动，靠近其他设备轴线自动触发对齐引导线并吸附。
+  - **离屏 3D 缩略图 & 悬停自转**：37 项资产由离屏 WebGL 自动渲染缩略图，悬停即可自转预览。
+  - **专业变换与整站导出**：支持 `TransformControls`（`Q/W/E/R/P/F`）、`±90°` 旋转、50 步 `Ctrl+Z / Ctrl+Y` 撤销重做、`Ctrl+D` 复制、画布锁定、自定义 `.glb` 导入以及整站二进制 `.glb` 导出。
+- **大屏编排 (`dashboard`)**：基于 **24 列自由栅格**（`react-grid-layout`，兼容旧版 12 列自动升级）拖拽编排卡片；网格空白区鼠标透传直达底层 3D 场景；卡片内部支持 12 列布局与 **9 类原子组件**（文本、图标、KPI、进度条、状态灯、折线图、柱状图、仪表盘、分割线），支持测点/设备槽位动态绑定、阈值闪烁告警及 6 类 3D 联动动作；支持视角书签录制。
+- **全屏演示 (`present`)**：隐藏所有编辑边框与控制条，按 `Esc` 一键返回。
+
+### 3. 独立运行态与 SCADA `iframe` 嵌入（`#/preview/:sceneId`）
+- 免登录公开访问路由（支持 `token` 校验、兼容 `?mode=preview&sceneId=...`），使用只读运行态加载不覆盖工作台草稿。
+- 嵌入外部 SCADA 系统时（`?embed=scada&dataMode=bridge`），自动启用 `PLANT_3D_BRIDGE v1.0` 双向 `postMessage` 通信协议接收实时遥测、告警与设备聚焦指令，并回传设备点击事件。
+
+### 4. 重工业 SCADA 3D 资产与可配置扩展组件
+- **37 项工业资产目录**：覆盖 7 大工艺分类，其中 35 类工业设备/阀组/产线工位由离线脚本预编译为轻量 `.glb`，另有动态纹理驱动的立式双面 **`3D 工艺标牌 (TEXT)`** 与支持运转/爆炸/剖切/部件拾取的 **`涡喷透平总成 (TURBOJET)`**；支持从后端 `/api/assets/catalog` 动态水合资产目录。
+- **可配置厂房地坪 (`GroundConfig` & `FLOOR_SLAB`)**：5 种材质质感（做旧工业混凝土、深蓝灰环氧地坪、冷峻深板岩、防滑花纹钢板、仅网格地面）、矩形/圆形边界、尺寸与粗糙度/金属度调节；工程网格独立铺设互不遮挡。
+- **可配置管道流动 (`PipeFlowConfig`)**：支持 `uv-chevron`（外挂箭头光带）、`glass-stream`（透明硼硅视镜内流）、`3d-arrow`（3D 立体箭标）及关闭态，支持正反转、弧长自适应定速及 SCADA 测点流量联动启停。
+- **多主题视觉体系**：内置「深空工业暗灰蓝」「燃气调度琥珀夜」「工程蓝图浅灰白」「液态玻璃 (`liquid-glass`)」4 套主题及自定义主题保存，同步驱动 2D UI Token 与 Three.js 场景光影雾效。
 
 ---
 
@@ -33,117 +41,138 @@
 
 ### 1. 技术选型清单
 
-| 层级 | 技术栈 | 版本约束 | 作用说明 |
+| 层级 | 技术栈 | 版本 | 作用说明 |
 | :--- | :--- | :--- | :--- |
-| **前端框架** | React + TypeScript | `18.3.x` / `~5.6.2` | 严格模式（`strict`、`noUnusedLocals`、`noUnusedParameters`）组件化工作台 |
-| **构建工具** | Vite | `5.4.x` | ESM 构建与热更新，独立拆分 `react` 与 `three` 产物 chunk |
-| **3D 渲染引擎** | Three.js（原生封装） | `0.170.x` | 命令式面向对象内核，隔离 React 调和开销，自带 `CSS2DRenderer` 与 `PMREMGenerator` |
-| **状态与存储** | Zustand + idb-keyval | `5.1.x` / `6.3.x` | 三库职责分离，Schema v2 与项目库自动落盘 IndexedDB |
-| **UI 与编排** | Tailwind CSS + react-grid-layout + Lucide | `3.4.x` / `2.3.x` / `1.79.x` | CSS Variable 换肤 Token + 12 列大屏自由网格编排 |
-| **离线资产管线** | Node.js + `THREE.GLTFExporter` | - | 无 Blender 环境纯代码生成高精工业 `.glb` 与 `manifest.json` |
+| **前端框架** | React + TypeScript | `18.3.1` / `~5.6.2` | 严格模式（`strict`、`noUnusedLocals`、`noUnusedParameters`）组件化开发 |
+| **构建与路由** | Vite + React Router DOM | `5.4.11` / `6.28.0` | `HashRouter` 路由；独立拆分 `react`/`three`/`echarts` chunk；本地 `/api`、`/uploads`、`/ws` 代理 |
+| **3D 渲染引擎** | Three.js（原生内核封装） | `0.170.0` | 命令式面向对象封装，集成 `OrbitControls`、`TransformControls`、`CSS2DRenderer`、`PMREMGenerator` |
+| **状态与存储** | Zustand + idb-keyval | `5.1.0` / `6.3.0` | 7 个独立 Store 分离关注点；草稿与本地发布库持久化至 IndexedDB |
+| **大屏与可视化** | react-grid-layout + ECharts + @dnd-kit | `2.3.0` / `6.1.0` / `6.3.1` | 24 列透传自由网格、按需注册 ECharts（Line/Bar/Gauge）、卡片元素拖拽排序 |
+| **UI 与主题** | Tailwind CSS + Lucide React | `3.4.17` / `1.79.0` | CSS Variable 换肤 Token + 工业图标库 |
+| **离线资产管线** | Node.js + `THREE.GLTFExporter` | - | 无 Blender 环境纯代码批量生成 35 个 `.glb` 与 `manifest.json` |
 
-### 2. 系统分层与数据流向
+### 2. 前端分层架构与数据流向
 
 ```mermaid
 flowchart TD
-    UI["UI 工作台层 (src/ui: Studio / Dashboard / Templates)"]
-    STORE["状态驱动层 (src/store: Project / Editor / Telemetry)"]
-    BRIDGE["桥接视口 (SceneViewport.tsx)"]
-    ENGINE["原生 3D 引擎层 (src/engine: SceneCore / PipeSystem / MaterialLibrary / AssetManager)"]
-    DOMAIN["领域契约层 (src/domain: schema / catalog / presets / themes)"]
-    ASSETS["静态模型与仿真源 (public/assets/studio + turbojet, src/data)"]
+    ROUTER["路由与守卫层 (App.tsx / AuthGuard.tsx)"]
+    UI["UI 视图层 (console / studio / dashboard / templates / pages / components)"]
+    STORE["Zustand 状态层 (Auth / Rbac / Project / Editor / Publish / CardTemplate / Telemetry)"]
+    BRIDGE["桥接视口与运行壳 (SceneViewport.tsx / PreviewRuntimeShell.tsx)"]
+    ENGINE["原生 3D 与协议引擎层 (SceneCore / PipeSystem / MaterialLibrary / AssetManager / DataSourceManager / ScadaBridge)"]
+    API["API 适配器层 (backendApi / authClient / catalogClient / scenePublishClient)"]
+    DOMAIN["领域契约层 (schema / catalog / presets / themes / navigation / authSchema / runtimeUrl)"]
+    ASSETS["静态模型与仿真基线 (public/assets/studio + turbojet, src/data)"]
 
-    UI -->|用户编辑操作| STORE
-    STORE -->|订阅状态变更| BRIDGE
-    BRIDGE -->|命令式同步/回调回写| ENGINE
-    ENGINE -->|加载增强材质与模型| ASSETS
-    STORE -.->|读取数据结构/预设| DOMAIN
-    ENGINE -.->|读取端口与主题规范| DOMAIN
+    ROUTER --> UI
+    UI -->|交互操作| STORE
+    STORE -->|订阅状态| BRIDGE
+    BRIDGE -->|命令式同步/提交回写| ENGINE
+    STORE <-->|remote-api / local-mock| API
+    ENGINE -->|加载模型与材质| ASSETS
+    ENGINE -->|遥测注入/事件联动| STORE
+    STORE -.->|结构与预设| DOMAIN
+    ENGINE -.->|端口/主题/契约| DOMAIN
 ```
 
 ### 3. 核心源码目录结构
 
 ```text
 plant-station-3d-studio/
+├── vite.config.ts                    # Vite 构建拆包与本地后端代理 (/api, /uploads, /ws -> 127.0.0.1:3001)
 ├── scripts/
-│   └── generate-studio-assets.mjs    # 离线重工业 3D 模型生成器（产出 35 个 .glb 与清单）
+│   └── generate-studio-assets.mjs    # 离线重工业 3D 模型生成器（产出 35 个 .glb + manifest.json）
+├── blender/                          # Blender 辅助建模工程、脚本与尺寸审计
+├── docs/                             # 后端设计草案与 SCADA 集成契约文档
 ├── public/assets/
-│   ├── studio/                       # Studio 主力重工业资产库（35 个 .glb + manifest.json，Git LFS 跟踪）
-│   └── turbojet/                     # 精密涡喷透平演示总成（turbojet.glb + part-mapping）
+│   ├── studio/                       # Studio 主力重工业资产库（35 个 .glb + manifest.json，Git LFS）
+│   └── turbojet/                     # 精密涡喷透平演示总成（turbojet.glb + part-mapping.json）
 └── src/
-    ├── domain/                       # 领域建模层（纯 TS 数据契约）
-    │   ├── schema.ts                 #   ProjectSchema v2 / SceneNode / PipeEdge / GroundConfig / PipeFlowConfig
-    │   ├── catalog.ts                #   37 项资产目录定义、分类、Tag 前缀与默认高度
+    ├── main.tsx                      # React 启动入口
+    ├── App.tsx                       # HashRouter、控制台路由、WorkbenchShell 与 PreviewRouteBridge
+    ├── api/                          # 后端 REST 客户端与双模适配器
+    │   ├── authClient.ts             #   LocalMockAuthAdapter / RemoteApiAuthAdapter
+    │   ├── backendApi.ts             #   projects / card-templates / assets / rbac REST 封装
+    │   ├── catalogClient.ts          #   /api/assets/catalog 动态目录拉取
+    │   └── scenePublishClient.ts     #   LocalMockPublishAdapter / RemoteApiPublishAdapter
+    ├── domain/                       # 领域建模层（纯 TS 契约）
+    │   ├── authSchema.ts             #   23 项权限码、内置角色与用户档案类型
+    │   ├── catalog.ts                #   37 项资产目录定义与动态水合订阅
+    │   ├── navigation.ts             #   11 项控制台侧边导航注册表
     │   ├── presets.ts                #   4 套开箱即用的工艺场景预设
-    │   └── themes.ts                 #   内置主题与 CSS Token / 3D 氛围映射
-    ├── store/                        # Zustand 状态库
-    │   ├── useProjectStore.ts        #   节点/管线/地坪/大屏 CRUD、50 步历史栈与 IndexedDB 持久化
-    │   ├── useEditorStore.ts         #   模式切换、工具选择、画布锁定、选中态与相机控制指令
-    │   └── useTelemetryStore.ts      #   22 路标准测点实时模拟步进、趋势历史与报警队列
-    ├── engine/                       # 纯原生 Three.js 渲染与建模内核（脱离 React）
+    │   ├── runtimeUrl.ts             #   独立预览与 SCADA 嵌入 URL 解析/生成
+    │   ├── schema.ts                 #   ProjectSchema v2 / SceneNode / PipeEdge / GroundConfig / 24 列大屏控件
+    │   └── themes.ts                 #   4 套内置主题与 CSS Token / 3D 氛围映射
+    ├── store/                        # 7 个 Zustand 状态库
+    │   ├── useAuthStore.ts           #   登录会话、JWT 持久化与账号切换清理
+    │   ├── useRbacStore.ts           #   用户/角色/系统配置缓存与后端同步
+    │   ├── useProjectStore.ts        #   工程 CRUD、50 步历史栈、IndexedDB 与云端库同步
+    │   ├── useEditorStore.ts         #   模式/工具切换、画布锁定、选中态、相机指令与主题
+    │   ├── usePublishStore.ts        #   场景发布状态、版本列表与存储适配器调度
+    │   ├── useCardTemplateStore.ts   #   内置 4 套与自定义 2D 组态卡片模板管理
+    │   └── useTelemetryStore.ts      #   实时测点 valueMap、pointHistory、告警队列与桥接状态
+    ├── engine/                       # 纯原生 Three.js 渲染与数据内核（脱离 React）
     │   ├── SceneCore.ts              #   渲染器、工业灯带 HDR 环境、射线直拖/磁吸、60fps Tick 主循环
-    │   ├── AssetManager.ts           #   多源模型调度（Studio GLB / TURBOJET / TEXT 立牌 / 本地导入）
-    │   ├── MaterialLibrary.ts        #   程序化 Canvas PBR 贴图（拉丝、冲孔网、叠片、地坪与管道流向纹理）
-    │   ├── PipeSystem.ts             #   正交倒角布管、地面管道支架、三种可配置流动引擎与测点驱动
-    │   ├── ThumbnailGenerator.ts     #   离屏缩略图中心（复用主场景同等工业灯带环境渲染）
+    │   ├── AssetManager.ts           #   多源模型调度（Studio GLB / TURBOJET / TEXT 立牌 / 本地与远程 GLB）
+    │   ├── MaterialLibrary.ts        #   程序化 Canvas PBR 贴图（拉丝、冲孔网、叠片、地坪与流向纹理）
+    │   ├── PipeSystem.ts             #   正交倒角布管、管道支架、3 种流动模式与测点联动
+    │   ├── DataSourceManager.ts      #   http-rest / websocket / static-json 多源聚合管理器
+    │   ├── ScadaBridge.ts            #   PLANT_3D_BRIDGE v1.0 双向 postMessage 通信协议
+    │   ├── ThumbnailGenerator.ts     #   离屏缩略图中心
+    │   ├── CompositeThumbnail.ts     #   3D 画面 + 大屏 ECharts 卡片复合封面快照生成
     │   ├── SceneExporter.ts          #   整站二进制 .glb 导出器
     │   └── turbojet/                 #   涡喷透平 Rig（运转/爆炸/剖切控制器）
     ├── data/                         # 标准工业测点字典、M1 拓扑定义、快照源与校验脚本
-    └── ui/                           # React 视图界面（components / studio / dashboard / templates）
+    └── ui/                           # React 视图（components / console / dashboard / pages / studio / templates）
 ```
 
 ---
 
-## 三、架构核心优势
+## 三、架构核心设计
 
 1. **命令式 Three.js 内核与 React 状态解耦（高帧率、低耦合）**
-   - 所有 3D 高频操作（鼠标地面直拖、轴向磁吸对齐、`OrbitControls` / `TransformControls`、`CSS2D` 标签坐标追踪、管道流动帧动画）均封闭在 [SceneCore.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/engine/SceneCore.ts) 内部独立运行，拖拽结束再向 `useProjectStore` 提交一次增量更新并压入撤销栈，彻底避免高频状态触发 React 重渲染导致卡顿。
-   - 通过 `sig` 签名比对机制实现模型异步下载后的**无感热替换**与局部属性最小化重建。
-2. **轻量化几何与运行时材质注入体系（无需安装 Blender 即可协同迭代）**
-   - 离线脚本生成的 `.glb` 不内嵌大尺寸纹理图片，单模型体积多控制在 `10 KB ~ 640 KB`；所有金属拉丝、冲孔护网、板换波纹叠片、做旧混凝土及工业天棚灯带反射均由 [MaterialLibrary.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/engine/MaterialLibrary.ts) 在浏览器端一次性生成确定性 `CanvasTexture` 并复用缓存，兼顾极快首屏加载与统一视觉质感。
-3. **全配置化 Schema v2 序列化体系**
-   - 画布所有设备坐标、旋转缩放、涂装、地坪规格、管路流向参数、测点绑定关系以及大屏 12 列卡片布局均描述在纯 JSON 友好的 `ProjectSchema` 中，天然具备**零代码导出分享、跨端复现与云端存储无缝迁移**能力。
+   - 所有 3D 高频操作（地面直拖、轴向磁吸、`OrbitControls` / `TransformControls`、`CSS2D` 标签坐标追踪、管道流动动画）均封闭在 [SceneCore.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/engine/SceneCore.ts) 内部独立运行；拖拽结束才向 `useProjectStore` 提交一次变换并压入撤销栈。
+   - 通过 `sig` 签名比对机制实现模型异步加载完成后的无感热替换与最小化重建。
+2. **轻量化几何与运行时材质注入体系**
+   - 离线脚本生成的 `.glb` 不内嵌大尺寸纹理图片；金属拉丝、冲孔护网、板换波纹叠片、做旧混凝土及工业天棚灯带反射均由 [MaterialLibrary.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/engine/MaterialLibrary.ts) 在浏览器端生成确定性 `CanvasTexture` 并缓存复用。
+3. **双模接口适配与账号隔离**
+   - 认证（[authClient.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/api/authClient.ts)）与场景发布（[scenePublishClient.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/api/scenePublishClient.ts)）均默认采用 `remote-api`，同时兼容标准包裹 `{ code, data, msg }` 与 Furion `{ succeeded, data, errors }` 格式；切换登录账号时自动执行 `resetActiveProjectForAccount` 防止本地 IndexedDB 草稿跨账号串联。
+4. **全配置化 `ProjectSchema v2`**
+   - 3D 节点、正交管网、地坪规格、24 列大屏卡片及其内部元素绑定与联动动作、外接数据源和相机书签均描述在纯 JSON 的 `ProjectSchema` 中，直接支持云端存储、导出分享与只读发布运行。
 
 ---
 
-## 四、后续对接与扩展兼容指南
+## 四、后端联调与扩展兼容指南
 
-### 1. 对接真实后端 SCADA / IoT 实时数据（WebSocket / MQTT / HTTP）
-当前遥测数据由 [useTelemetryStore.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/store/useTelemetryStore.ts) 定时步进模拟。对接真实产线时仅需：
-- 在该 Store 中关闭模拟定时器，接入 WebSocket / MQTT 消息监听；
-- 按现有 `PointValue` 结构（`{ id, value, quality: 'GOOD' | 'UNCERTAIN' | 'BAD' | 'NODATA', ts }`）更新 `valueMap` 与 `alarms`；
-- 3D 管道流动引擎与大屏卡片（`widgets.tsx`）会直接读取更新后的 `valueMap` 自动响应流向启停、变速及质量态告警。
+### 1. 与后端 `plant-station-3d-server` 联调
+- [vite.config.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/vite.config.ts) 已内置反向代理，将 `/api`、`/uploads` 与 `/ws` 转发至 `http://127.0.0.1:3001`（WebSocket 代理自动开启 `ws: true`）。
+- 确保同级后端服务监听端口为 `3001` 后即可直接同源联调；如需直连其他域名，可通过环境变量 `VITE_AUTH_API_BASE`、`VITE_SCENE_API_BASE` 或控制台「系统设置 / SCADA 联调中心」覆盖配置。
 
-### 2. 兼容 Blender / CAD 导出的高精度 `.glb` 模型
-平台完全兼容标准 glTF 2.0 二进制模型（`.glb`），既可在界面左下角**直接导入本地 `.glb`**，也可替换 `public/assets/studio/` 下的默认模型。为保证外部模型直接享受平台光影、调色与自动连管能力，建议遵循以下约定：
-- **坐标系与比例**：`1 unit = 1m`，`+Y` 朝上；设备主体底部贴齐 `Y = 0` 原点平面。
-- **材质命名契约**（在 Blender 材质名称设为以下槽位即可自动接入运行时 PBR 纹理与自定义着色）：
-  - `mat:stainless`：自动注入 304 拉丝不锈钢凹凸/粗糙度与强金属高光反射；
-  - `mat:industrialBlue` / `mat:paint*`：支持在右侧属性面板实时「涂装色彩」改色；
-  - `mat:castIron` / `mat:steelSlate`：自动注入砂铸金属质感；
-  - `mat:concretePlinth`：自动注入混凝土水泥台微粗糙斑驳纹理；
-  - `mat:perforatedMetal`：自动应用不锈钢冲孔网格镂空贴图。
-- **自动连管端口锚点**：在 Blender 中添加空物体（Empty）命名为 `Port_in`、`Port_out`（多口换热器等可增加 `Port_cold_in` / `Port_cold_out`），并在自定义属性写入 `portId` 与 `normal: [nx, ny, nz]`；若外部模型未设置 `Port_*`，[AssetManager.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/engine/AssetManager.ts) 中的 `extractObjectPorts` 也会自动按模型包围盒左右边缘推导兜底端口。
+### 2. 对接真实遥测数据源
+- **直连模式 (`direct`)**：在控制台「数据源管理」或工程弹窗中配置 `http-rest`、`websocket` 或 `static-json` 数据源，[DataSourceManager.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/engine/DataSourceManager.ts) 会按 `DataSourceParserConfig` 解析后注入 [useTelemetryStore.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/store/useTelemetryStore.ts)。
+- **SCADA `iframe` 桥接 (`bridge`)**：通过 `#/preview/{sceneId}?token=...&embed=scada&dataMode=bridge` 嵌入 SCADA 宿主，详见 [SCADA_INTEGRATION_CONTRACT.md](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/docs/SCADA_INTEGRATION_CONTRACT.md)。
 
-### 3. 工程持久化对接云端接口
-目前 [useProjectStore.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/store/useProjectStore.ts) 通过 `idb-keyval` 将当前工程与本地工程库保存在浏览器 IndexedDB 中。如需接入服务端多租户项目管理：
-- 仅需将 `hydrateFromStorage`、`saveCurrentToLibrary`、`loadFromLibrary`、`deleteFromLibrary` 与 `refreshLibrary` 五个异步方法对接为后端 REST API，请求体直接传输完整 `ProjectSchema` JSON 即可，无需修改 3D 引擎或 UI 代码。
+### 3. 兼容外部 Blender / CAD `.glb` 模型
+支持界面直接上传 `.glb` 或扩展资产目录。建议遵循以下契约以自动享受 PBR 增强与自动布管：
+- **坐标系与比例**：`1 unit = 1m`，`+Y` 朝上，设备底部贴齐 `Y = 0`。
+- **材质槽位命名**：`mat:stainless`（304 拉丝不锈钢）、`mat:industrialBlue` / `mat:paint*`（支持面板实时涂装改色）、`mat:castIron` / `mat:steelSlate`（砂铸金属）、`mat:concretePlinth`（混凝土基座）、`mat:perforatedMetal`（冲孔网镂空）。
+- **连管端口锚点**：添加空物体 `Port_in`、`Port_out`（多口设备可加 `Port_cold_in` 等），未配置时由 [AssetManager.ts](file:///e:/antigravity-projects/%E4%B8%AA%E4%BA%BA%E9%A1%B9%E7%9B%AE/plant-station-3d-studio/src/engine/AssetManager.ts) 中的 `extractObjectPorts` 自动按包围盒推导。
 
-### 4. 新增设备资产或大屏卡片扩展路径
-- **新增 3D 设备**：`src/domain/catalog.ts` 注册类型与条目 -> `scripts/generate-studio-assets.mjs` 编写模型或放入外部 `.glb` 到 `public/assets/studio/` -> 运行 `node scripts/generate-studio-assets.mjs` 更新 `manifest.json`。
-- **新增大屏业务卡片**：`src/domain/schema.ts` 扩展 `DashboardWidgetType` -> `src/ui/dashboard/widgets.tsx` 添加卡片渲染组件即可立即参与 12 列自由拖放编排。
+### 4. 新增资产与卡片元素扩展路径
+- **新增 3D 设备**：`src/domain/catalog.ts` 注册类型与条目 -> `scripts/generate-studio-assets.mjs` 编写模型或放入外部 `.glb` 到 `public/assets/studio/` -> 重新运行脚本更新 `manifest.json`。
+- **新增大屏低代码元素**：`src/domain/schema.ts` 扩展 `CardElementType` 与默认工厂 -> `src/ui/dashboard/ElementRenderer.tsx` / `EChartElement.tsx` 实现渲染 -> `src/ui/dashboard/DashboardInspector.tsx` 补充属性配置。
 
 ---
 
 ## 五、本地开发与构建指令
 
-> 注意：仓库中的 `.glb` 大体积模型资产由 **Git LFS** 管理，克隆代码前请确保已安装并启用 `git lfs install`。
+> 注意：仓库中的 `.glb` 模型资产由 **Git LFS** 管理，克隆代码前请先执行 `git lfs install` 与 `git lfs pull`。
 
 ```bash
 # 1. 安装依赖
 npm install
 
-# 2. 启动 Vite 本地开发服务器
+# 2. 启动 Vite 本地开发服务器（自动代理 /api, /uploads, /ws -> 127.0.0.1:3001）
 npm run dev
 
 # 3. 离线重新生成重工业 Studio GLB 资产库（输出至 public/assets/studio/，共 35 个模型）

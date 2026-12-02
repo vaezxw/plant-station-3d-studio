@@ -7,13 +7,14 @@ import {
   Download,
   FileOutput,
   FolderKanban,
+  HelpCircle,
   LayoutDashboard,
+  Loader2,
   Lock,
   Magnet,
   Maximize2,
   MousePointer,
   Move,
-  Palette,
   Redo2,
   Rocket,
   RotateCw,
@@ -24,12 +25,15 @@ import {
   Upload,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { ProjectSchema, StudioMode, TransformTool } from '../../domain/schema';
-import { BUILTIN_THEMES } from '../../domain/themes';
+import type { PipeEdge, ProjectSchema, StudioMode, TransformTool } from '../../domain/schema';
 import { captureProjectCompositeSnapshot } from '../../engine/CompositeThumbnail';
 import { useEditorStore } from '../../store/useEditorStore';
+import { confirmDialog, toast } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { useHasPerm } from './AuthGuard';
+import BrandLogoMark from './BrandLogoMark';
+import { GlassSelect } from './GlassSelect';
+import ThemeSwitcher from './ThemeSwitcher';
 
 const MODE_ITEMS: { id: StudioMode; label: string; icon: typeof Box }[] = [
   { id: 'templates', label: '模板中心', icon: FolderKanban },
@@ -54,6 +58,9 @@ const TopNav: FC = () => {
   const canDs = useHasPerm('datasource:manage');
 
   const project = useProjectStore((s) => s.project);
+  const isDirty = useProjectStore((s) => s.isDirty);
+  const saving = useProjectStore((s) => s.saving);
+  const lastSavedAt = useProjectStore((s) => s.lastSavedAt);
   const pastCount = useProjectStore((s) => s.past.length);
   const futureCount = useProjectStore((s) => s.future.length);
   const updateProjectMeta = useProjectStore((s) => s.updateProjectMeta);
@@ -67,31 +74,58 @@ const TopNav: FC = () => {
   const pipeMedium = useEditorStore((s) => s.pipeMedium);
   const snapEnabled = useEditorStore((s) => s.snapEnabled);
   const canvasLocked = useEditorStore((s) => s.canvasLocked);
-  const themeId = useEditorStore((s) => s.themeId);
-  const customThemes = useEditorStore((s) => s.customThemes);
 
   const setMode = useEditorStore((s) => s.setMode);
   const setTool = useEditorStore((s) => s.setTool);
   const setPipeMedium = useEditorStore((s) => s.setPipeMedium);
   const toggleSnap = useEditorStore((s) => s.toggleSnap);
   const toggleCanvasLock = useEditorStore((s) => s.toggleCanvasLock);
-  const setThemeId = useEditorStore((s) => s.setThemeId);
-  const setThemeModalOpen = useEditorStore((s) => s.setThemeModalOpen);
   const setDataSourceModalOpen = useEditorStore((s) => s.setDataSourceModalOpen);
   const setPublishModalOpen = useEditorStore((s) => s.setPublishModalOpen);
+  const setShortcutsModalOpen = useEditorStore((s) => s.setShortcutsModalOpen);
 
   if (mode === 'present') return null;
 
-  const allThemes = [...BUILTIN_THEMES, ...customThemes];
+  const handleSaveProject = async () => {
+    if (saving) return;
+    try {
+      await saveCurrentToLibrary();
+      toast.success(`工程「${project.name || '未命名工程'}」已保存到工程库`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '保存工程失败，请检查网络连接');
+    }
+  };
+
+  const handleBackToConsole = async () => {
+    if (isDirty) {
+      const confirmed = await confirmDialog({
+        title: '离开当前工作台',
+        message: '当前工程存在尚未同步到工程库的更改。确定直接返回控制台吗？',
+        confirmText: '仍然返回',
+        cancelText: '继续编辑',
+        danger: true,
+      });
+      if (!confirmed) return;
+    }
+    try {
+      const shot = await captureProjectCompositeSnapshot(project);
+      if (shot) updateProjectMeta({ thumbnailDataUrl: shot });
+    } catch {
+      // ignore thumbnail capture errors on navigation
+    }
+    navigate('/console/home');
+  };
 
   const handleExportJson = () => {
+    const fileName = `${project.name || 'plant-project'}.json`;
     const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${project.name || 'plant-project'}.json`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
+    toast.success(`已导出工程文件「${fileName}」`);
   };
 
   const handleImportJson = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -103,9 +137,15 @@ const TopNav: FC = () => {
       const parsed = JSON.parse(text) as ProjectSchema;
       importProject(parsed);
       setMode('studio');
+      toast.success(`已导入工程「${parsed.name || file.name}」`);
     } catch {
-      window.alert('JSON 工程文件格式无效');
+      toast.error('JSON 工程文件格式无效，请检查文件内容');
     }
+  };
+
+  const handleExportGlb = () => {
+    window.dispatchEvent(new CustomEvent('studio:export-glb'));
+    toast.info(`正在导出「${project.name || 'plant-station'}.glb」三维模型...`);
   };
 
   return (
@@ -114,21 +154,14 @@ const TopNav: FC = () => {
       <div className="flex items-center gap-1.5 min-w-0 shrink-0">
         <button
           type="button"
-          onClick={() => {
-            void captureProjectCompositeSnapshot(project).then((shot) => {
-              if (shot) updateProjectMeta({ thumbnailDataUrl: shot });
-              navigate('/console/home');
-            });
-          }}
+          onClick={() => void handleBackToConsole()}
           title="返回平台首页控制台"
           className="h-7 px-2 rounded border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-[11px] text-text-secondary hover:text-text-primary flex items-center gap-1 shrink-0 transition"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-accent" />
           <span className="hidden lg:inline">控制台</span>
         </button>
-        <div className="w-7 h-7 rounded-md bg-accent-soft border border-border-strong flex items-center justify-center text-accent font-mono font-bold text-xs shrink-0">
-          3D
-        </div>
+        <BrandLogoMark size="sm" />
         <input
           value={project.name}
           onChange={(e) => updateProjectMeta({ name: e.target.value })}
@@ -149,7 +182,7 @@ const TopNav: FC = () => {
               onClick={() => setMode(item.id)}
               className={`px-1.5 xl:px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1 whitespace-nowrap shrink-0 transition ${
                 active
-                  ? 'bg-accent text-slate-950 shadow-sm'
+                  ? 'bg-accent text-accent-fg shadow-sm'
                   : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
               }`}
             >
@@ -228,16 +261,18 @@ const TopNav: FC = () => {
           {tool === 'pipe' ? (
             <>
               <div className="w-px h-4 bg-border-subtle mx-0.5" />
-              <select
+              <GlassSelect<PipeEdge['medium']>
+                size="sm"
+                className="w-[92px]"
                 value={pipeMedium}
-                onChange={(e) => setPipeMedium(e.target.value as 'gas' | 'water' | 'air')}
-                className="h-6 px-1.5 rounded bg-bg-canvas border border-border-strong text-[11px] text-accent focus:outline-none"
-                title="管道输送介质"
-              >
-                <option value="gas">燃气</option>
-                <option value="water">水务</option>
-                <option value="air">气源</option>
-              </select>
+                onChange={setPipeMedium}
+                options={[
+                  { value: 'gas', label: '燃气' },
+                  { value: 'hose', label: '波纹软管' },
+                  { value: 'water', label: '水务' },
+                  { value: 'air', label: '气源' },
+                ]}
+              />
             </>
           ) : null}
         </div>
@@ -250,57 +285,59 @@ const TopNav: FC = () => {
             type="button"
             onClick={() => setPublishModalOpen(true)}
             title="发布 3D 大屏并生成 SCADA 嵌入预览链接"
-            className="h-7 px-2.5 rounded border border-border-strong bg-accent hover:brightness-110 text-slate-950 text-xs font-semibold flex items-center gap-1 shadow-sm transition shrink-0"
+            className="h-7 px-2.5 rounded border border-border-strong bg-accent hover:brightness-110 text-accent-fg text-xs font-semibold flex items-center gap-1 shadow-sm transition shrink-0"
           >
             <Rocket className="w-3.5 h-3.5" />
             <span>发布预览</span>
           </button>
         ) : null}
 
-        <select
-          value={themeId}
-          onChange={(e) => setThemeId(e.target.value)}
-          className="hidden xl:block h-7 max-w-[136px] px-1.5 rounded bg-bg-canvas border border-border-subtle text-xs text-text-secondary focus:outline-none focus:border-border-strong truncate"
-          title="切换主题风格"
-        >
-          {allThemes.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
+        <ThemeSwitcher variant="compact" />
 
         {canDs ? (
           <button
             type="button"
             onClick={() => setDataSourceModalOpen(true)}
             title="SCADA 数据源接入配置"
-            className="h-7 px-2 rounded border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 transition shrink-0"
+            className="h-7 px-2 rounded border border-border-subtle bg-bg-canvas hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 transition shrink-0"
           >
             <Database className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden xl:inline">数据源</span>
           </button>
         ) : null}
 
-        <button
-          type="button"
-          onClick={() => setThemeModalOpen(true)}
-          title="自定义设计主题风格"
-          className="h-7 px-2 rounded border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 transition shrink-0"
-        >
-          <Palette className="w-3.5 h-3.5 text-accent" />
-          <span className="hidden xl:inline">自定义主题</span>
-        </button>
-
         {canEdit ? (
           <button
             type="button"
-            onClick={() => void saveCurrentToLibrary()}
-            title="保存到本地工程库"
-            className="h-7 px-2 rounded border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center gap-1 transition shrink-0"
+            disabled={saving}
+            onClick={() => void handleSaveProject()}
+            title={
+              saving
+                ? '正在保存工程...'
+                : isDirty
+                  ? '有未保存更改 · 点击或按 Ctrl+S 保存工程到工程库'
+                  : lastSavedAt
+                    ? `已保存 (${new Date(lastSavedAt).toLocaleTimeString()}) · Ctrl+S`
+                    : '保存工程到工程库 (Ctrl+S)'
+            }
+            className={`relative h-7 px-2 rounded border bg-bg-canvas/70 hover:bg-bg-hover text-xs flex items-center gap-1 transition shrink-0 disabled:opacity-50 ${
+              isDirty
+                ? 'border-amber-400/60 text-text-primary'
+                : 'border-border-subtle text-text-secondary hover:text-text-primary'
+            }`}
           >
-            <Save className="w-3.5 h-3.5" />
-            <span className="hidden 2xl:inline">保存</span>
+            {saving ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
+            ) : (
+              <Save className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden 2xl:inline">{saving ? '保存中...' : '保存'}</span>
+            {isDirty && !saving ? (
+              <span
+                aria-label="有未保存更改"
+                className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+              />
+            ) : null}
           </button>
         ) : null}
 
@@ -331,12 +368,22 @@ const TopNav: FC = () => {
 
         <button
           type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent('studio:export-glb'))}
+          onClick={handleExportGlb}
           title="将整套搭建好的 3D 厂站导出为 .glb 模型"
           className="h-7 px-2 rounded border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center gap-1"
         >
           <FileOutput className="w-3.5 h-3.5 text-accent" />
           <span className="hidden xl:inline">导出 GLB</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShortcutsModalOpen(true)}
+          title="快捷键速查 (?)"
+          aria-label="快捷键速查"
+          className="h-7 w-7 rounded border border-border-subtle bg-bg-canvas/70 hover:bg-bg-hover text-xs text-text-secondary hover:text-text-primary flex items-center justify-center shrink-0 transition"
+        >
+          <HelpCircle className="w-3.5 h-3.5" />
         </button>
       </div>
     </header>
