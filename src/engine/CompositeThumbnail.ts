@@ -1,4 +1,6 @@
+import * as THREE from 'three';
 import {
+  createDefaultGroundConfig,
   createWidgetsForTemplate,
   normalizeWidgetsTo24Cols,
   type DashboardWidgetConfig,
@@ -6,6 +8,16 @@ import {
 } from '../domain/schema';
 import { getEffectiveTheme } from '../store/useEditorStore';
 import { useTelemetryStore } from '../store/useTelemetryStore';
+import {
+  disposeAssetObject,
+  getAssetLoadStatus,
+  instantiateAssetObject,
+  isAssetReady,
+  preloadAllAssets,
+  subscribeAssets,
+} from './AssetManager';
+import { applyGroundStyleToMaterial, createIndustrialEnvTexture } from './MaterialLibrary';
+import { buildPipeMesh, disposeBuiltPipe, type BuiltPipe } from './PipeSystem';
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -325,4 +337,233 @@ export async function captureProjectCompositeSnapshot(
     return await composeDashboardThumbnail(project.thumbnailDataUrl, project);
   }
   return await composeDashboardThumbnail(base3d, project);
+}
+
+const inflightCompositeThumbnails = new Map<string, Promise<string | undefined>>();
+
+function areVisibleProjectAssetsReady(project: ProjectSchema): boolean {
+  for (const n of project.nodes) {
+    if (!n.visible) continue;
+    if (isAssetReady(n.kind, n.customGlbId, n.customGlbUrl)) continue;
+    if (getAssetLoadStatus(n.kind, n.customGlbId, n.customGlbUrl) === 'failed') continue;
+    return false;
+  }
+  return true;
+}
+
+function waitForProjectAssetsReady(project: ProjectSchema, timeoutMs = 4000): Promise<void> {
+  preloadAllAssets();
+  if (areVisibleProjectAssetsReady(project)) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    let unsub = () => {};
+    let timer = 0;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      unsub();
+      resolve();
+    };
+    unsub = subscribeAssets(() => {
+      if (areVisibleProjectAssetsReady(project)) {
+        done();
+      }
+    });
+    timer = window.setTimeout(done, timeoutMs);
+  });
+}
+
+/** 在无 3D 视口挂载时（如控制台首页），单帧离屏渲染项目 3D 场景快照并立即释放 WebGL 上下文 */
+export function renderOffscreen3dSnapshot(
+  project: ProjectSchema,
+  width = 640,
+  height = 360,
+): string | undefined {
+  if (typeof document === 'undefined') return undefined;
+
+  let renderer: THREE.WebGLRenderer | null = null;
+  let pmrem: THREE.PMREMGenerator | null = null;
+  let envRT: THREE.WebGLRenderTarget | null = null;
+  const spawnedObjects: THREE.Object3D[] = [];
+  const builtPipes: BuiltPipe[] = [];
+  const disposables: Array<{ dispose: () => void }> = [];
+
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'low-power',
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const theme = getEffectiveTheme();
+    const s3d = theme.scene3d;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(s3d.background);
+    scene.fog = new THREE.FogExp2(s3d.fogColor, s3d.fogDensity);
+    scene.environmentIntensity = Math.max(s3d.envIntensity, 1.1);
+
+    pmrem = new THREE.PMREMGenerator(renderer);
+    envRT = createIndustrialEnvTexture(renderer, pmrem);
+    scene.environment = envRT.texture;
+
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x162030, 0.55);
+    const key = new THREE.DirectionalLight(0xf8fafc, 2.05);
+    key.position.set(8.5, 15, 9.5);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 0.92);
+    rim.position.set(-10, 7, -9);
+    const fill = new THREE.DirectionalLight(0x93c5fd, 0.42);
+    fill.position.set(-8, 3.2, 10);
+    scene.add(hemi, key, rim, fill);
+
+    const groundCfg = project.ground ?? createDefaultGroundConfig();
+    if (groundCfg.enabled && groundCfg.style !== 'grid-only') {
+      const gw = Math.max(8, groundCfg.width);
+      const gd = Math.max(8, groundCfg.depth);
+      const gGeo =
+        groundCfg.shape === 'circle'
+          ? new THREE.CircleGeometry(gw * 0.5, 48)
+          : new THREE.PlaneGeometry(gw, gd);
+      const gMat = new THREE.MeshStandardMaterial({
+        color: s3d.groundColor,
+        roughness: groundCfg.roughness,
+        metalness: groundCfg.metalness,
+      });
+      const repX = Math.max(2, Math.round(gw / 4));
+      const repZ = Math.max(2, Math.round((groundCfg.shape === 'circle' ? gw : gd) / 4));
+      applyGroundStyleToMaterial(
+        gMat,
+        groundCfg.style,
+        repX,
+        repZ,
+        groundCfg.roughness,
+        groundCfg.metalness,
+      );
+      const gMesh = new THREE.Mesh(gGeo, gMat);
+      gMesh.rotation.x = -Math.PI / 2;
+      gMesh.position.y = -0.004;
+      scene.add(gMesh);
+      disposables.push(gGeo, gMat);
+    }
+
+    const maxSpan = Math.max(32, groundCfg.width + 6, groundCfg.depth + 6);
+    const gridSize = Math.ceil(maxSpan / 4) * 4;
+    const gridMinor = new THREE.GridHelper(gridSize, gridSize * 2, s3d.gridSecondary, s3d.gridSecondary);
+    gridMinor.position.y = 0.002;
+    (gridMinor.material as THREE.Material).transparent = true;
+    (gridMinor.material as THREE.Material).opacity = 0.42;
+    const gridMajor = new THREE.GridHelper(
+      gridSize,
+      Math.round(gridSize / 2),
+      s3d.gridPrimary,
+      s3d.gridPrimary,
+    );
+    gridMajor.position.y = 0.004;
+    (gridMajor.material as THREE.Material).transparent = true;
+    (gridMajor.material as THREE.Material).opacity = 0.68;
+    scene.add(gridMinor, gridMajor);
+    disposables.push(gridMinor, gridMajor);
+
+    const nodesGroup = new THREE.Group();
+    const objMap = new Map<string, THREE.Object3D>();
+    for (const node of project.nodes) {
+      if (!node.visible) continue;
+      const obj = instantiateAssetObject(node.kind, {
+        nodeId: node.id,
+        tag: node.tag,
+        labelText: node.labelText ?? node.tag,
+        section: node.section,
+        customGlbId: node.customGlbId,
+        customGlbUrl: node.customGlbUrl,
+        colorHex: node.color,
+        floorStyle: node.floorStyle,
+        scale: node.scale,
+      });
+      obj.position.set(...node.position);
+      obj.rotation.set(...node.rotation);
+      obj.scale.set(...node.scale);
+      nodesGroup.add(obj);
+      objMap.set(node.id, obj);
+      spawnedObjects.push(obj);
+    }
+    scene.add(nodesGroup);
+
+    for (const edge of project.pipes) {
+      const fromObj = objMap.get(edge.fromNodeId);
+      const toObj = objMap.get(edge.toNodeId);
+      if (!fromObj || !toObj) continue;
+      const bp = buildPipeMesh(edge, fromObj, toObj);
+      if (bp) {
+        scene.add(bp.group);
+        builtPipes.push(bp);
+      }
+    }
+
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 180);
+    const box = new THREE.Box3().setFromObject(nodesGroup);
+    if (!box.isEmpty()) {
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+      const dist = Math.max(3.6, size.length() * 1.15);
+      const dir = new THREE.Vector3(0.74, 0.56, 0.80).normalize();
+      camera.position.copy(center).addScaledVector(dir, dist);
+      camera.lookAt(center);
+    } else {
+      camera.position.set(7.5, 6.8, 8.5);
+      camera.lookAt(0.5, 0.5, 0);
+    }
+    camera.updateProjectionMatrix();
+
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/jpeg', 0.86);
+  } catch {
+    return undefined;
+  } finally {
+    for (const bp of builtPipes) disposeBuiltPipe(bp);
+    for (const obj of spawnedObjects) disposeAssetObject(obj);
+    for (const d of disposables) d.dispose();
+    envRT?.dispose();
+    pmrem?.dispose();
+    if (renderer) {
+      renderer.dispose();
+      try {
+        renderer.forceContextLoss();
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+/** 离屏渲染 3D 场景并与 24 列大屏卡片合成为 16:9 缩略图（按工程/时间/主题去重并发） */
+export async function renderProjectCompositeThumbnail(
+  project: ProjectSchema,
+  maxWidth = 640,
+): Promise<string | undefined> {
+  const themeId = getEffectiveTheme().id;
+  const key = `${project.id}:${project.updatedAt}:${themeId}:${maxWidth}`;
+  const existing = inflightCompositeThumbnails.get(key);
+  if (existing) return existing;
+
+  const task = (async () => {
+    await waitForProjectAssetsReady(project);
+    const height = Math.round((maxWidth * 9) / 16);
+    const base3d = renderOffscreen3dSnapshot(project, maxWidth, height);
+    return await composeDashboardThumbnail(base3d, project, maxWidth);
+  })().finally(() => {
+    inflightCompositeThumbnails.delete(key);
+  });
+
+  inflightCompositeThumbnails.set(key, task);
+  return task;
 }

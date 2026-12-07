@@ -26,9 +26,12 @@ import { buildPreviewUrls } from '../../domain/runtimeUrl';
 import {
   createDefaultCardElement,
   createDefaultGroundConfig,
+  createWidgetsForTemplate,
+  normalizeWidgetsTo24Cols,
   type CardTemplateSchema,
   type ProjectSchema,
 } from '../../domain/schema';
+import { renderProjectCompositeThumbnail } from '../../engine/CompositeThumbnail';
 import { useCardTemplateStore } from '../../store/useCardTemplateStore';
 import { getEffectiveTheme, useEditorStore } from '../../store/useEditorStore';
 import { confirmDialog, promptDialog, toast } from '../../store/useFeedbackStore';
@@ -93,6 +96,24 @@ export const ConsoleProjectsPage: FC = () => {
   const resolveThumb = (sceneId?: string, thumb?: string) =>
     thumb ?? (sceneId ? publishedList.find((p) => p.sceneId === sceneId)?.thumbnailDataUrl : undefined);
 
+  const activeThumb = resolveThumb(activeProject.publishedSceneId, activeProject.thumbnailDataUrl);
+
+  useEffect(() => {
+    if (!hydrated || activeThumb) return;
+    if (!activeProject.nodes.some((n) => n.visible)) return;
+    let cancelled = false;
+    void renderProjectCompositeThumbnail(activeProject).then((shot) => {
+      if (cancelled || !shot) return;
+      const latest = useProjectStore.getState().project;
+      if (latest.id === activeProject.id && !latest.thumbnailDataUrl) {
+        updateProjectMeta({ thumbnailDataUrl: shot });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, activeProject, activeThumb, updateProjectMeta]);
+
   const merged = [
     ...(savedProjects.some((p) => p.id === activeProject.id)
       ? []
@@ -102,10 +123,13 @@ export const ConsoleProjectsPage: FC = () => {
             name: activeProject.name,
             industry: activeProject.industry,
             nodeCount: activeProject.nodes.length,
-            widgetCount: (activeProject.dashboardWidgets ?? []).filter((w) => w.visible).length,
+            widgetCount: normalizeWidgetsTo24Cols(
+              activeProject.dashboardWidgets ??
+                createWidgetsForTemplate(activeProject.dashboardTemplate),
+            ).filter((w) => w.visible).length,
             stationCode: activeProject.stationCode,
             publishedSceneId: activeProject.publishedSceneId,
-            thumbnailDataUrl: resolveThumb(activeProject.publishedSceneId, activeProject.thumbnailDataUrl),
+            thumbnailDataUrl: activeThumb,
             updatedAt: activeProject.updatedAt,
             isActiveOnly: true,
           },

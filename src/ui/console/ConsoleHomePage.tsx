@@ -32,6 +32,7 @@ import { toast } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { usePublishStore } from '../../store/usePublishStore';
 import { useRbacStore } from '../../store/useRbacStore';
+import { renderProjectCompositeThumbnail } from '../../engine/CompositeThumbnail';
 import { AuthGuard, useHasPerm } from '../components/AuthGuard';
 
 const ConsoleHomePage: FC = () => {
@@ -44,10 +45,12 @@ const ConsoleHomePage: FC = () => {
   const canCreate = useHasPerm('project:create');
 
   const activeProject = useProjectStore((s) => s.project);
+  const hydrated = useProjectStore((s) => s.hydrated);
   const savedProjects = useProjectStore((s) => s.savedProjects);
   const loadPreset = useProjectStore((s) => s.loadPreset);
   const loadFromLibrary = useProjectStore((s) => s.loadFromLibrary);
   const importProject = useProjectStore((s) => s.importProject);
+  const updateProjectMeta = useProjectStore((s) => s.updateProjectMeta);
 
   const setMode = useEditorStore((s) => s.setMode);
   const setSelectedNodeId = useEditorStore((s) => s.setSelectedNodeId);
@@ -134,6 +137,24 @@ const ConsoleHomePage: FC = () => {
   const resolveThumb = (sceneId?: string, thumb?: string) =>
     thumb ?? (sceneId ? publishedList.find((p) => p.sceneId === sceneId)?.thumbnailDataUrl : undefined);
 
+  const activeThumb = resolveThumb(activeProject.publishedSceneId, activeProject.thumbnailDataUrl);
+
+  useEffect(() => {
+    if (!hydrated || activeThumb) return;
+    if (!activeProject.nodes.some((n) => n.visible)) return;
+    let cancelled = false;
+    void renderProjectCompositeThumbnail(activeProject).then((shot) => {
+      if (cancelled || !shot) return;
+      const latest = useProjectStore.getState().project;
+      if (latest.id === activeProject.id && !latest.thumbnailDataUrl) {
+        updateProjectMeta({ thumbnailDataUrl: shot });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, activeProject, activeThumb, updateProjectMeta]);
+
   const recentCards = [
     ...(savedProjects.some((p) => p.id === activeProject.id)
       ? []
@@ -143,10 +164,13 @@ const ConsoleHomePage: FC = () => {
             name: activeProject.name,
             industry: activeProject.industry,
             nodeCount: activeProject.nodes.length,
-            widgetCount: (activeProject.dashboardWidgets ?? []).filter((w) => w.visible).length,
+            widgetCount: normalizeWidgetsTo24Cols(
+              activeProject.dashboardWidgets ??
+                createWidgetsForTemplate(activeProject.dashboardTemplate),
+            ).filter((w) => w.visible).length,
             stationCode: activeProject.stationCode,
             publishedSceneId: activeProject.publishedSceneId,
-            thumbnailDataUrl: resolveThumb(activeProject.publishedSceneId, activeProject.thumbnailDataUrl),
+            thumbnailDataUrl: activeThumb,
             updatedAt: activeProject.updatedAt,
             isActiveDraft: true,
           },
