@@ -10,6 +10,7 @@ import {
   Layers,
   Plus,
   RotateCcw,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { getCatalogItem } from '../../domain/catalog';
@@ -200,6 +201,7 @@ const PipeFlowConfigurator: FC<{
 
 const GROUND_STYLE_OPTIONS: { id: GroundStyle; label: string; desc: string }[] = [
   { id: 'weathered-concrete', label: '做旧工业混凝土地坪', desc: '水磨斑驳微反光质感' },
+  { id: 'wet-asphalt-industrial', label: '雨夜湿沥青油膜地坪', desc: '水洼微镜面反光与伸缩缝' },
   { id: 'epoxy-dark', label: '深蓝灰环氧防静电地坪', desc: '洁净泵房高光泽地坪' },
   { id: 'slate-matte', label: '冷峻深板岩地坪', desc: '低反光重工业水泥' },
   { id: 'steel-grid-floor', label: '防滑花纹工业钢板', desc: '金属凸点拼装平台地' },
@@ -782,6 +784,136 @@ const InspectorPanel: FC = () => {
               ))}
             </div>
           </div>
+
+          {!isFloorComponent && node.kind !== 'TEXT' ? (
+            <div className="border-t border-border-subtle pt-3 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-accent uppercase tracking-wider flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5" /> 物理质感与告警演练
+                </span>
+                {node.visualFx ? (
+                  <button
+                    type="button"
+                    onClick={() => updateNode(node.id, { visualFx: undefined }, true)}
+                    className="text-[10px] text-text-muted hover:text-text-primary flex items-center gap-0.5"
+                  >
+                    <RotateCcw className="w-3 h-3" /> 重置
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between text-[11px] text-text-muted">
+                  <span>服役磨损 / 锈蚀度</span>
+                  <span className="font-mono text-text-primary">
+                    {Math.round((node.visualFx?.wearLevel ?? 0) * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={node.visualFx?.wearLevel ?? 0}
+                  onChange={(e) =>
+                    updateNode(
+                      node.id,
+                      { visualFx: { ...node.visualFx, wearLevel: Number(e.target.value) } },
+                      false,
+                    )
+                  }
+                  className="w-full accent-amber-400"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between text-[11px] text-text-muted">
+                  <span>高温回火氧化色</span>
+                  <span className="font-mono text-text-primary">
+                    {Math.round((node.visualFx?.heatLevel ?? 0) * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={node.visualFx?.heatLevel ?? 0}
+                  onChange={(e) =>
+                    updateNode(
+                      node.id,
+                      { visualFx: { ...node.visualFx, heatLevel: Number(e.target.value) } },
+                      false,
+                    )
+                  }
+                  className="w-full accent-orange-400"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateNode(
+                      node.id,
+                      { visualFx: { ...node.visualFx, alertFence: !node.visualFx?.alertFence } },
+                      true,
+                    )
+                  }
+                  className={`h-7 rounded border text-[11px] transition ${
+                    node.visualFx?.alertFence
+                      ? 'bg-amber-500/15 border-amber-500/50 text-amber-300 font-medium'
+                      : 'bg-bg-elevated border-border-subtle text-text-muted hover:text-text-primary'
+                  }`}
+                >
+                  {node.visualFx?.alertFence ? '围栏已开启' : '六边电子围栏'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateNode(
+                      node.id,
+                      { visualFx: { ...node.visualFx, leakActive: !node.visualFx?.leakActive } },
+                      true,
+                    )
+                  }
+                  className={`h-7 rounded border text-[11px] transition ${
+                    node.visualFx?.leakActive
+                      ? 'bg-red-500/15 border-red-500/50 text-red-300 font-medium'
+                      : 'bg-bg-elevated border-border-subtle text-text-muted hover:text-text-primary'
+                  }`}
+                >
+                  {node.visualFx?.leakActive ? '泄漏演练中' : '泄漏风场演练'}
+                </button>
+              </div>
+
+              {node.visualFx?.leakActive ? (
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px] text-text-muted">
+                    <span>环境风向角度</span>
+                    <span className="font-mono text-text-primary">
+                      {Math.round(node.visualFx?.windAngleDeg ?? 35)}°
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={360}
+                    step={5}
+                    value={node.visualFx?.windAngleDeg ?? 35}
+                    onChange={(e) =>
+                      updateNode(
+                        node.id,
+                        { visualFx: { ...node.visualFx, windAngleDeg: Number(e.target.value) } },
+                        false,
+                      )
+                    }
+                    className="w-full accent-sky-400"
+                  />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {/* 关联测点绑定 */}
           <div className="border-t border-border-subtle pt-3 space-y-2">

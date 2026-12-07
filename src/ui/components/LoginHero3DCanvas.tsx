@@ -8,6 +8,7 @@ import {
   subscribeAssets,
 } from '../../engine/AssetManager';
 import { createIndustrialEnvTexture } from '../../engine/MaterialLibrary';
+import { createHexPulseGround, type HexPulseGroundHandle } from '../../engine/shaders/HexPulseGroundShader';
 import { useEffectiveTheme } from '../../store/useEditorStore';
 
 type SceneThemeHandles = {
@@ -19,6 +20,7 @@ type SceneThemeHandles = {
   innerRingMat: THREE.MeshBasicMaterial;
   pMat: THREE.PointsMaterial;
   gridRef: { current: THREE.GridHelper | null };
+  hexGround: HexPulseGroundHandle;
 };
 
 /** 登录页全屏底层 3D 数字孪生全景动画场景（随全局主题实时换色） */
@@ -81,16 +83,25 @@ const LoginHero3DCanvas: FC = () => {
     warmLight.position.set(0, 3.5, 0);
     scene.add(warmLight);
 
-    // 科技透视网格地面
+    // 科技透视网格地面 + 六边形电路脉冲底座 (源自 glsl-studies vfx_animated/07)
     const initialGrid = new THREE.GridHelper(
       34,
       34,
       new THREE.Color(initT.scene3d.gridPrimary),
       new THREE.Color(initT.scene3d.gridSecondary),
     );
-    initialGrid.position.y = -0.02;
+    initialGrid.position.y = -0.025;
+    (initialGrid.material as THREE.Material).transparent = true;
+    (initialGrid.material as THREE.Material).opacity = 0.25;
     scene.add(initialGrid);
     const gridRef = { current: initialGrid as THREE.GridHelper | null };
+
+    const hexGround = createHexPulseGround(
+      initT.tokens.accent,
+      initT.mode === 'light',
+      18,
+    );
+    scene.add(hexGround.mesh);
 
     const ringGeo = new THREE.RingGeometry(4.4, 4.46, 72);
     const ringMat = new THREE.MeshBasicMaterial({
@@ -144,6 +155,7 @@ const LoginHero3DCanvas: FC = () => {
       innerRingMat,
       pMat,
       gridRef,
+      hexGround,
     };
 
     // 核心微缩工艺厂站设备组
@@ -198,6 +210,7 @@ const LoginHero3DCanvas: FC = () => {
       camera.lookAt(1.6, 0.85, 0);
       particles.rotation.y = t * 0.03;
       outerRing.rotation.z = t * 0.12;
+      hexGround.update(t);
       renderer.render(scene, camera);
       raf = requestAnimationFrame(animate);
     };
@@ -215,6 +228,7 @@ const LoginHero3DCanvas: FC = () => {
         disposeAssetObject(ch);
       }
       gridRef.current?.dispose();
+      hexGround.dispose();
       ringGeo.dispose();
       ringMat.dispose();
       innerRingGeo.dispose();
@@ -265,9 +279,12 @@ const LoginHero3DCanvas: FC = () => {
       new THREE.Color(activeTheme.scene3d.gridPrimary),
       new THREE.Color(activeTheme.scene3d.gridSecondary),
     );
-    nextGrid.position.y = -0.02;
+    nextGrid.position.y = -0.025;
+    (nextGrid.material as THREE.Material).transparent = true;
+    (nextGrid.material as THREE.Material).opacity = 0.25;
     h.scene.add(nextGrid);
     h.gridRef.current = nextGrid;
+    h.hexGround.setTheme(activeTheme.tokens.accent, activeTheme.mode === 'light');
   }, [activeTheme]);
 
   return <div ref={hostRef} className="fixed inset-0 pointer-events-none z-0" />;

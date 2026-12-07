@@ -8,6 +8,7 @@ import {
 } from '../domain/schema';
 import { extractObjectPorts } from './AssetManager';
 import { createPipeFlowTexture, enhanceIndustrialMaterials } from './MaterialLibrary';
+import { createPipeStreamShaderMaterial } from './shaders/PipeFlowShader';
 
 const MEDIUM_MATERIAL_STYLE: Record<
   PipeEdge['medium'],
@@ -205,7 +206,7 @@ export type BuiltPipe = {
   length: number;
   tubeMat: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial;
   flowTex: THREE.CanvasTexture | null;
-  flowMat: THREE.MeshStandardMaterial | null;
+  flowMat: THREE.MeshStandardMaterial | THREE.ShaderMaterial | null;
   arrows: THREE.Object3D[];
   phase: number;
   flowColorHex: number;
@@ -213,8 +214,8 @@ export type BuiltPipe = {
 
 export type NodePipeFlowHandle = {
   flow: PipeFlowConfig;
-  flowTex: THREE.CanvasTexture;
-  flowMat: THREE.MeshStandardMaterial;
+  flowTex: THREE.CanvasTexture | null;
+  flowMat: THREE.MeshStandardMaterial | THREE.ShaderMaterial;
   overlayGroup: THREE.Group;
   phase: number;
   length: number;
@@ -342,7 +343,7 @@ export function buildPipeMesh(
 
   let tubeMat: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial;
   let flowTex: THREE.CanvasTexture | null = null;
-  let flowMat: THREE.MeshStandardMaterial | null = null;
+  let flowMat: THREE.MeshStandardMaterial | THREE.ShaderMaterial | null = null;
   const arrows: THREE.Object3D[] = [];
 
   if (isHose) {
@@ -404,18 +405,8 @@ export function buildPipeMesh(
     group.add(outerMesh);
 
     const repeatU = Math.max(2, length / 0.42);
-    flowTex = createPipeFlowTexture(flowColorHex, 'glass-stream', repeatU, flow.direction === 'reverse');
-    flowMat = new THREE.MeshStandardMaterial({
-      map: flowTex,
-      emissiveMap: flowTex,
-      emissive: flowColorHex,
-      emissiveIntensity: 0.72,
-      transparent: true,
-      opacity: 0.92,
-      roughness: 0.15,
-      depthWrite: false,
-    });
-    const coreMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius * 0.68, 14, false), flowMat);
+    flowMat = createPipeStreamShaderMaterial(flowColorHex, repeatU);
+    const coreMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius * 0.68, 16, false), flowMat);
     coreMesh.userData.pipeId = edge.id;
     group.add(coreMesh);
   } else {
@@ -562,7 +553,12 @@ export function tickBuiltPipeFlow(
   const dirSign = bp.flow.direction === 'reverse' ? -1 : 1;
 
   if (bp.flowMat) {
-    bp.flowMat.opacity = factor <= 0 ? 0.16 : 0.94;
+    if (bp.flowMat instanceof THREE.ShaderMaterial) {
+      bp.flowMat.uniforms.uTime.value = (bp.flowMat.uniforms.uTime.value as number) + dt;
+      bp.flowMat.uniforms.uFlowFactor.value = factor;
+    } else {
+      bp.flowMat.opacity = factor <= 0 ? 0.16 : 0.94;
+    }
   }
   for (const a of bp.arrows) {
     a.visible = factor > 0;
@@ -570,6 +566,11 @@ export function tickBuiltPipeFlow(
   if (factor <= 0) return;
 
   const worldSpeed = Math.max(0.15, bp.flow.speed) * 0.85 * factor;
+
+  if (bp.flowMat instanceof THREE.ShaderMaterial) {
+    bp.flowMat.uniforms.uPhase.value =
+      (bp.flowMat.uniforms.uPhase.value as number) + dirSign * (worldSpeed * dt) / 0.42;
+  }
 
   if (bp.flowTex) {
     // 贴图箭头随 offset 减小沿 +U 前进；当 reverse 时 tex.repeat.x 为负，同样需要对应符号使物理方向逆转
@@ -624,32 +625,42 @@ export function attachNodePipeFlow(
 
   if (node.kind === 'SIGHT_GLASS') {
     const length = 0.56;
-    const flowTex = createPipeFlowTexture(
-      flowColorHex,
-      flow.mode === 'uv-chevron' ? 'uv-chevron' : 'glass-stream',
-      2.2,
-      flow.direction === 'reverse',
-    );
-    const flowMat = new THREE.MeshStandardMaterial({
-      map: flowTex,
-      emissiveMap: flowTex,
-      emissive: flowColorHex,
-      emissiveIntensity: 0.95,
-      transparent: true,
-      opacity: 0.92,
-      roughness: 0.16,
-      depthWrite: false,
-    });
     const curve = new THREE.LineCurve3(
       new THREE.Vector3(-0.28, 0.4, 0),
       new THREE.Vector3(0.28, 0.4, 0),
     );
-    const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.068, 16, false), flowMat);
+    if (flow.mode === 'uv-chevron') {
+      const flowTex = createPipeFlowTexture(
+        flowColorHex,
+        'uv-chevron',
+        2.2,
+        flow.direction === 'reverse',
+      );
+      const flowMat = new THREE.MeshStandardMaterial({
+        map: flowTex,
+        emissiveMap: flowTex,
+        emissive: flowColorHex,
+        emissiveIntensity: 0.95,
+        transparent: true,
+        opacity: 0.92,
+        roughness: 0.16,
+        depthWrite: false,
+      });
+      const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.068, 16, false), flowMat);
+      core.userData.nodeId = node.id;
+      core.userData.pickable = true;
+      overlayGroup.add(core);
+      root.add(overlayGroup);
+      return { flow, flowTex, flowMat, overlayGroup, phase: 0, length };
+    }
+
+    const flowMat = createPipeStreamShaderMaterial(flowColorHex, 2.4);
+    const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.068, 18, false), flowMat);
     core.userData.nodeId = node.id;
     core.userData.pickable = true;
     overlayGroup.add(core);
     root.add(overlayGroup);
-    return { flow, flowTex, flowMat, overlayGroup, phase: 0, length };
+    return { flow, flowTex: null, flowMat, overlayGroup, phase: 0, length };
   }
 
   // PIPE / PIPE_ELBOW 外壁紧贴流向带
@@ -692,16 +703,29 @@ export function tickNodePipeFlow(
   telemetryMap: Record<string, PointValue>,
 ) {
   const factor = resolveTelemetryFlowFactor(handle.flow, telemetryMap);
+  if (handle.flowMat instanceof THREE.ShaderMaterial) {
+    handle.flowMat.uniforms.uTime.value = (handle.flowMat.uniforms.uTime.value as number) + dt;
+    handle.flowMat.uniforms.uFlowFactor.value = factor;
+    if (factor <= 0) return;
+    const dirSign = handle.flow.direction === 'reverse' ? -1 : 1;
+    const worldSpeed = Math.max(0.15, handle.flow.speed) * 0.85 * factor;
+    handle.flowMat.uniforms.uPhase.value =
+      (handle.flowMat.uniforms.uPhase.value as number) + dirSign * (worldSpeed * dt) / 0.36;
+    return;
+  }
+
   handle.flowMat.opacity = factor <= 0 ? 0.16 : 0.92;
   if (factor <= 0) return;
 
   const dirSign = handle.flow.direction === 'reverse' ? -1 : 1;
   const worldSpeed = Math.max(0.15, handle.flow.speed) * 0.85 * factor;
-  handle.flowTex.offset.x = (handle.flowTex.offset.x - dirSign * (worldSpeed * dt) / 0.36) % 1;
+  if (handle.flowTex) {
+    handle.flowTex.offset.x = (handle.flowTex.offset.x - dirSign * (worldSpeed * dt) / 0.36) % 1;
+  }
 }
 
 export function disposeNodePipeFlow(handle: NodePipeFlowHandle) {
-  handle.flowTex.dispose();
+  handle.flowTex?.dispose();
   handle.flowMat.dispose();
   handle.overlayGroup.traverse((o) => {
     if (o instanceof THREE.Mesh) {

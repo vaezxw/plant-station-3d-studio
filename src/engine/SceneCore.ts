@@ -39,6 +39,26 @@ import {
   getTurbojetMapping,
   type TurbojetRig,
 } from './turbojet/createTurbojetViewer';
+import {
+  createGroundPulseRing,
+  createHexFenceBarrier,
+  type GroundPulseHandle,
+  type HexFenceHandle,
+} from './shaders/AlertPulseShader';
+import { attachIndustrialWearModifier, type IndustrialWearHandle } from './shaders/IndustrialWearModifier';
+import { createVolumetricLeakPlume, type VolumetricPlumeHandle } from './shaders/VolumetricPlumeShader';
+import { createElectricalArcFx, type ElectricalArcHandle } from './shaders/ElectricalArcShader';
+
+type NodeFxBundle = {
+  anchor: THREE.Group;
+  pulseRing: GroundPulseHandle;
+  hexFence: HexFenceHandle;
+  wear: IndustrialWearHandle;
+  plume: VolumetricPlumeHandle;
+  arc: ElectricalArcHandle;
+  footprintR: number;
+  height: number;
+};
 
 type NodeEntry = {
   node: SceneNode;
@@ -48,6 +68,7 @@ type NodeEntry = {
   labelEl: HTMLDivElement;
   nodeFlow: NodePipeFlowHandle | null;
   rig: TurbojetRig | null;
+  fx: NodeFxBundle;
 };
 
 export type DragFeedback = {
@@ -137,7 +158,9 @@ export class SceneCore {
   private portsOverlayGroup = new THREE.Group();
   private portSnapGroup = new THREE.Group();
   private alignGroup = new THREE.Group();
+  private fxGroup = new THREE.Group();
   private labelsGroup = new THREE.Group();
+  private fxElapsed = 0;
 
   private entries = new Map<string, NodeEntry>();
   private pipeList: PipeEdge[] = [];
@@ -292,6 +315,7 @@ export class SceneCore {
     this.scene.add(this.portsOverlayGroup);
     this.scene.add(this.portSnapGroup);
     this.scene.add(this.alignGroup);
+    this.scene.add(this.fxGroup);
     this.scene.add(this.labelsGroup);
 
     this.orbit = new OrbitControls(this.camera, this.renderer.domElement);
@@ -376,6 +400,10 @@ export class SceneCore {
         }
       }
       if (this.selectionBox) this.selectionBox.update();
+      if (this.selectedId) {
+        const sel = this.entries.get(this.selectedId);
+        if (sel) this.syncFxAnchorTransform(sel);
+      }
       this.refreshAllPipes();
     });
 
@@ -752,6 +780,7 @@ export class SceneCore {
     }
 
     this.positionLabel(entry.label, entry.object);
+    this.syncFxAnchorTransform(entry);
     if (this.selectionBox) this.selectionBox.setFromObject(entry.object);
     this.refreshAllPipes();
 
@@ -1123,6 +1152,7 @@ export class SceneCore {
     for (const [id, entry] of this.entries) {
       entry.labelEl.dataset.selected = id === nodeId ? 'true' : 'false';
       this.refreshLabelVisual(entry);
+      this.refreshNodeFx(entry);
     }
     if (nodeId) {
       const entry = this.entries.get(nodeId);
@@ -1195,6 +1225,7 @@ export class SceneCore {
     this.telemetryMap = map;
     for (const entry of this.entries.values()) {
       this.refreshLabelVisual(entry);
+      this.refreshNodeFx(entry);
     }
   }
 
@@ -1230,6 +1261,8 @@ export class SceneCore {
         this.nodesGroup.remove(entry.object);
         this.labelsGroup.remove(entry.label);
         if (entry.nodeFlow) disposeNodePipeFlow(entry.nodeFlow);
+        entry.rig?.dispose?.();
+        this.disposeNodeFx(entry.fx);
         disposeAssetObject(entry.object);
         this.entries.delete(id);
       }
@@ -1257,6 +1290,8 @@ export class SceneCore {
         existing.labelEl.textContent = node.tag;
         existing.label.visible = this.labelsVisible && node.visible;
         this.positionLabel(existing.label, existing.object);
+        this.syncFxAnchorTransform(existing);
+        this.refreshNodeFx(existing);
         continue;
       }
 
@@ -1265,6 +1300,8 @@ export class SceneCore {
         this.nodesGroup.remove(existing.object);
         this.labelsGroup.remove(existing.label);
         if (existing.nodeFlow) disposeNodePipeFlow(existing.nodeFlow);
+        existing.rig?.dispose?.();
+        this.disposeNodeFx(existing.fx);
         disposeAssetObject(existing.object);
       }
 
@@ -1322,7 +1359,9 @@ export class SceneCore {
       this.labelsGroup.add(label);
       this.positionLabel(label, object);
 
-      this.entries.set(node.id, {
+      const fx = this.createNodeFxBundle(object);
+
+      const nextEntry: NodeEntry = {
         node,
         sig,
         object,
@@ -1330,7 +1369,11 @@ export class SceneCore {
         labelEl,
         nodeFlow,
         rig,
-      });
+        fx,
+      };
+      this.entries.set(node.id, nextEntry);
+      this.syncFxAnchorTransform(nextEntry);
+      this.refreshNodeFx(nextEntry);
     }
 
     if (this.selectionBox && this.selectedId) {
@@ -1416,6 +1459,131 @@ export class SceneCore {
         }
       });
     }
+  }
+
+  private createNodeFxBundle(object: THREE.Object3D): NodeFxBundle {
+    const anchor = new THREE.Group();
+    this.fxGroup.add(anchor);
+    const wear = attachIndustrialWearModifier(object);
+    return {
+      anchor,
+      pulseRing: createGroundPulseRing(),
+      hexFence: createHexFenceBarrier(),
+      wear,
+      plume: createVolumetricLeakPlume(),
+      arc: createElectricalArcFx(),
+      footprintR: 0.9,
+      height: 1.5,
+    };
+  }
+
+  private syncFxAnchorTransform(entry: NodeEntry) {
+    entry.object.updateMatrixWorld(true);
+    entry.fx.wear.syncTransform();
+    const box = new THREE.Box3().setFromObject(entry.object);
+    if (box.isEmpty()) {
+      entry.fx.anchor.position.set(entry.object.position.x, 0.015, entry.object.position.z);
+      entry.fx.footprintR = 0.85;
+      entry.fx.height = 1.4;
+      return;
+    }
+    const center = new THREE.Vector3();
+    const size = new THREE.Vector3();
+    box.getCenter(center);
+    box.getSize(size);
+    entry.fx.anchor.position.set(center.x, Math.max(0.015, box.min.y + 0.015), center.z);
+    entry.fx.footprintR = Math.max(0.65, Math.hypot(size.x, size.z) * 0.56);
+    entry.fx.height = Math.max(1.0, size.y * 1.15);
+  }
+
+  private refreshNodeFx(entry: NodeEntry) {
+    const { node, fx } = entry;
+    fx.anchor.visible = node.visible;
+    if (!node.visible) return;
+
+    const vfx = node.visualFx;
+    fx.wear.setState(vfx?.wearLevel ?? 0, vfx?.heatLevel ?? 0);
+
+    const pointKeys = [...node.pointIds, ...(node.customPoints?.map((c) => c.key) ?? [])];
+    const hasBad = pointKeys.some((pid) => this.telemetryMap[pid]?.quality === 'BAD');
+    const isSel = node.id === this.selectedId;
+    const isFloor = node.kind === 'FLOOR_SLAB' || node.kind === 'BASE_PAD';
+
+    // 1. 地面脉冲光环（告警红橙脉冲 / 选中青蓝科技环）
+    const showAlertRing = !isFloor && (hasBad || Boolean(vfx?.alertFence) || Boolean(vfx?.leakActive));
+    const showSelectRing = !isFloor && isSel;
+    if (showAlertRing || showSelectRing) {
+      if (!fx.pulseRing.mesh.parent) fx.anchor.add(fx.pulseRing.mesh);
+      fx.pulseRing.mesh.visible = true;
+      fx.pulseRing.setState(
+        fx.footprintR * (showAlertRing ? 1.38 : 1.22),
+        showAlertRing ? 0xef4444 : 0x38bdf8,
+        showAlertRing,
+      );
+    } else {
+      fx.pulseRing.mesh.visible = false;
+    }
+
+    // 2. 六边形安全电子围栏
+    const showFence = !isFloor && (hasBad || Boolean(vfx?.alertFence));
+    if (showFence) {
+      if (!fx.hexFence.mesh.parent) fx.anchor.add(fx.hexFence.mesh);
+      fx.hexFence.mesh.visible = true;
+      fx.hexFence.setDimensions(
+        fx.footprintR * 1.16,
+        fx.height * 1.12,
+        hasBad ? 0xef4444 : 0xf59e0b,
+      );
+    } else {
+      fx.hexFence.mesh.visible = false;
+    }
+
+    // 3. 气体/蒸汽泄漏体积烟羽 + 共享阵风场
+    const isGasKind =
+      node.kind === 'GAS_DETECTOR' ||
+      node.kind === 'TANK' ||
+      node.kind === 'HENG_GUANG_SKID' ||
+      node.kind === 'FS';
+    const isSteamKind = node.kind === 'HEAT_EXCHANGER' || node.kind === 'DOSING_TANK';
+    const showLeak = Boolean(vfx?.leakActive) || (hasBad && (isGasKind || isSteamKind));
+    if (showLeak) {
+      if (!fx.plume.mesh.parent) fx.anchor.add(fx.plume.mesh);
+      fx.plume.setConfig({
+        active: true,
+        windAngleDeg: vfx?.windAngleDeg ?? 35,
+        colorHex: isSteamKind ? 0xe0f2fe : 0xfde68a,
+        scaleXZ: Math.max(1.4, fx.footprintR * 1.9),
+        height: Math.max(1.8, fx.height * 1.45),
+        originY: Math.max(0.25, fx.height * 0.52),
+      });
+    } else {
+      fx.plume.mesh.visible = false;
+    }
+
+    // 4. 高压电弧/电晕告警 & 工艺焊接火花
+    const isHVKind =
+      node.kind === 'TRANSFORMER' || node.kind === 'PCS' || node.kind === 'DIST_ROOM';
+    const showWeld = node.kind === 'ROBOT_STATION' && (hasBad || (vfx?.heatLevel ?? 0) > 0.25);
+    const showCorona = isHVKind && hasBad;
+    if (showWeld || showCorona) {
+      if (!fx.arc.group.parent) fx.anchor.add(fx.arc.group);
+      fx.arc.setState(
+        true,
+        showWeld ? 'weld' : 'corona',
+        Math.max(0.65, fx.footprintR * 0.9),
+        fx.height * (showWeld ? 0.55 : 0.78),
+      );
+    } else {
+      fx.arc.group.visible = false;
+    }
+  }
+
+  private disposeNodeFx(fx: NodeFxBundle) {
+    this.fxGroup.remove(fx.anchor);
+    fx.pulseRing.dispose();
+    fx.hexFence.dispose();
+    fx.plume.dispose();
+    fx.arc.dispose();
   }
 
   private positionLabel(label: CSS2DObject, obj: THREE.Object3D) {
@@ -1745,11 +1913,19 @@ export class SceneCore {
 
     this.orbit.update();
 
+    this.fxElapsed += dt;
     for (const entry of this.entries.values()) {
       if (entry.rig) entry.rig.tick(dt);
       if (entry.nodeFlow) tickNodePipeFlow(entry.nodeFlow, dt, this.telemetryMap);
       if (this.transform.dragging && this.transform.object === entry.object) {
         this.positionLabel(entry.label, entry.object);
+        this.syncFxAnchorTransform(entry);
+      }
+      if (entry.fx.anchor.visible) {
+        if (entry.fx.pulseRing.mesh.visible) entry.fx.pulseRing.update(this.fxElapsed);
+        if (entry.fx.hexFence.mesh.visible) entry.fx.hexFence.update(this.fxElapsed);
+        if (entry.fx.plume.mesh.visible) entry.fx.plume.update(this.fxElapsed);
+        if (entry.fx.arc.group.visible) entry.fx.arc.update(this.fxElapsed);
       }
     }
 
@@ -1827,6 +2003,8 @@ export class SceneCore {
     this.builtPipes.clear();
     for (const entry of this.entries.values()) {
       if (entry.nodeFlow) disposeNodePipeFlow(entry.nodeFlow);
+      entry.rig?.dispose?.();
+      this.disposeNodeFx(entry.fx);
       disposeAssetObject(entry.object);
     }
     this.entries.clear();

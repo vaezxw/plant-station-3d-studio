@@ -196,6 +196,7 @@ export type GroundStyle =
   | 'epoxy-dark'
   | 'slate-matte'
   | 'steel-grid-floor'
+  | 'wet-asphalt-industrial'
   | 'grid-only';
 
 export type GroundConfig = {
@@ -249,6 +250,19 @@ export type CustomNodePointRef = {
   dataSourceId?: string;
 };
 
+export type NodeVisualFx = {
+  /** 表面锈蚀/老化程度 0..1（源自 glsl-studies wear/12_rust_spread） */
+  wearLevel?: number;
+  /** 高温热回火变色强度 0..1（源自 glsl-studies thermal/02_steel_heat_tempering_oxide_band） */
+  heatLevel?: number;
+  /** 启用六边形安全电子围栏罩（源自 glsl-studies vfx_palette/02） */
+  alertFence?: boolean;
+  /** 启用气体/蒸汽泄漏扩散体积羽流演练（源自 glsl-studies volumes/02 + common/wind） */
+  leakActive?: boolean;
+  /** 泄漏风向角（度 0..360，默认 35°）与风速倍率 */
+  windAngleDeg?: number;
+};
+
 export type SceneNode = {
   id: string;
   tag: string;
@@ -264,6 +278,7 @@ export type SceneNode = {
   color?: string;
   floorStyle?: GroundStyle;
   pipeFlow?: PipeFlowConfig;
+  visualFx?: NodeVisualFx;
   visible: boolean;
   locked: boolean;
   pointIds: string[];

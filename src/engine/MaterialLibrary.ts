@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GroundStyle } from '../domain/schema';
+import { getBakedIndustrialTextures } from './ProceduralTextureBaker';
 
 let brushedBumpTex: THREE.CanvasTexture | null = null;
 let brushedRoughTex: THREE.CanvasTexture | null = null;
@@ -9,7 +10,7 @@ let hxPlateMaps: { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } | null 
 let concretePlinthMaps: { map: THREE.CanvasTexture; bump: THREE.CanvasTexture; rough: THREE.CanvasTexture } | null = null;
 const groundTextureCache = new Map<
   GroundStyle,
-  { map: THREE.CanvasTexture; bump: THREE.CanvasTexture; rough: THREE.CanvasTexture }
+  { map: THREE.Texture; bump: THREE.Texture; rough: THREE.Texture }
 >();
 
 let diamondPlateTex: THREE.CanvasTexture | null = null;
@@ -27,9 +28,13 @@ function makePrng(seed: number): () => number {
   };
 }
 
-function getBrushedMetalMaps(): { bump: THREE.CanvasTexture; rough: THREE.CanvasTexture } {
+function getBrushedMetalMaps(): { bump: THREE.Texture; rough: THREE.Texture } {
   if (brushedBumpTex && brushedRoughTex) {
     return { bump: brushedBumpTex, rough: brushedRoughTex };
+  }
+  const baked = getBakedIndustrialTextures();
+  if (baked) {
+    return baked.brushedMetal;
   }
   const rand = makePrng(104729);
   const bumpCanvas = document.createElement('canvas');
@@ -80,8 +85,12 @@ function getBrushedMetalMaps(): { bump: THREE.CanvasTexture; rough: THREE.Canvas
   return { bump, rough };
 }
 
-function getCastIronBumpMap(): THREE.CanvasTexture {
+function getCastIronBumpMap(): THREE.Texture {
   if (castIronBumpTex) return castIronBumpTex;
+  const baked = getBakedIndustrialTextures();
+  if (baked) {
+    return baked.castIron.bump;
+  }
   const rand = makePrng(40993);
   const canvas = document.createElement('canvas');
   canvas.width = 128;
@@ -275,12 +284,20 @@ function getConcretePlinthMaps(): {
 }
 
 export function getGroundStyleMaps(style: GroundStyle): {
-  map: THREE.CanvasTexture;
-  bump: THREE.CanvasTexture;
-  rough: THREE.CanvasTexture;
+  map: THREE.Texture;
+  bump: THREE.Texture;
+  rough: THREE.Texture;
 } {
   const cached = groundTextureCache.get(style);
   if (cached) return cached;
+
+  if (style === 'wet-asphalt-industrial') {
+    const baked = getBakedIndustrialTextures();
+    if (baked) {
+      groundTextureCache.set(style, baked.wetAsphalt);
+      return baked.wetAsphalt;
+    }
+  }
 
   const size = 512;
   const rand = makePrng(style === 'weathered-concrete' ? 9127 : style === 'epoxy-dark' ? 3391 : 5519);
@@ -476,6 +493,11 @@ export function applyGroundStyleToMaterial(
     mat.metalness = metalnessOverride ?? 0.06;
     mat.bumpScale = 0.008;
     mat.envMapIntensity = 0.65;
+  } else if (style === 'wet-asphalt-industrial') {
+    mat.roughness = roughnessOverride ?? 0.36;
+    mat.metalness = metalnessOverride ?? 0.22;
+    mat.bumpScale = 0.011;
+    mat.envMapIntensity = 1.45;
   } else {
     // weathered-concrete
     mat.roughness = roughnessOverride ?? 0.52;
@@ -643,6 +665,15 @@ function getScreenTexture(): THREE.CanvasTexture {
     else ctx.lineTo(x, y);
   }
   ctx.stroke();
+
+  // OLED PenTile 微像素网格调制 (源自 glsl-studies electronics/lib/01_rgb_oled_pentile_subpixel_matrix)
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let x = 0; x < 256; x += 4) {
+    ctx.fillRect(x, 0, 1, 160);
+  }
+  for (let y = 0; y < 160; y += 4) {
+    ctx.fillRect(0, y, 256, 1);
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -898,6 +929,7 @@ export function enhanceIndustrialMaterials(
 ): void {
   const { bump: brushedBump, rough: brushedRough } = getBrushedMetalMaps();
   const castIronBump = getCastIronBumpMap();
+  const baked = getBakedIndustrialTextures();
   const perfMaps = getPerforatedMetalMaps();
   const hxMaps = getHxPlateMaps();
   const plinthMaps = getConcretePlinthMaps();
@@ -928,12 +960,38 @@ export function enhanceIndustrialMaterials(
         m.roughnessMap = brushedRough;
         m.envMapIntensity = 1.15;
         m.needsUpdate = true;
-      } else if (m.name === 'mat:darkSteel' || m.name === 'mat:steelSlate' || m.name === 'mat:castIron') {
+      } else if (m.name === 'mat:steelSlate') {
+        if (baked) {
+          m.bumpMap = baked.galvanizedSpangle.bump;
+          m.bumpScale = 0.0042;
+          m.roughnessMap = baked.galvanizedSpangle.rough;
+        } else {
+          m.bumpMap = castIronBump;
+          m.bumpScale = 0.005;
+        }
+        m.envMapIntensity = 1.12;
+        m.needsUpdate = true;
+      } else if (m.name === 'mat:darkSteel' || m.name === 'mat:castIron') {
         m.bumpMap = castIronBump;
         m.bumpScale = 0.005;
+        if (baked) {
+          m.roughnessMap = baked.castIron.rough;
+        }
         m.envMapIntensity = 1.05;
         m.needsUpdate = true;
-      } else if (m.name === 'mat:industrialBlue' || m.name === 'mat:paintBlue') {
+      } else if (
+        m.name === 'mat:industrialBlue' ||
+        m.name === 'mat:paintBlue' ||
+        m.name === 'mat:zennerAbsWhite' ||
+        m.name === 'mat:zennerGreyWhite' ||
+        m.name === 'mat:zennerOrange' ||
+        m.name === 'mat:zennerYellow'
+      ) {
+        if (baked) {
+          m.bumpMap = baked.powderCoat.bump;
+          m.bumpScale = 0.0024;
+          m.roughnessMap = baked.powderCoat.rough;
+        }
         m.envMapIntensity = 1.2;
         m.needsUpdate = true;
       } else if (m.name === 'mat:perforatedMetal') {

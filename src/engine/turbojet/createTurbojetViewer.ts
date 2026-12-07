@@ -3,6 +3,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+  attachHeatTemperingToMaterials,
+  createAfterburnerPlume,
+  type AfterburnerPlumeHandle,
+  type HeatTemperingHandle,
+} from '../shaders/AfterburnerPlumeShader';
+import {
   TURBOJET_GLB_URL,
   TURBOJET_MAP_URL,
   type TurbojetMapping,
@@ -42,6 +48,7 @@ export type TurbojetRig = {
   clearPick: () => void;
   getState: () => { spin: boolean; explode: boolean; cutaway: boolean };
   selected: () => TurbojetPick | null;
+  dispose?: () => void;
 };
 
 const FALLBACK_MAPPING: TurbojetMapping = {
@@ -173,6 +180,7 @@ export function attachTurbojetRig(
   let cutaway = false;
   let selected: PartHandle | null = null;
   const origEmissive = new Map<THREE.MeshStandardMaterial, THREE.Color>();
+  const thermalRig = createTurbojetThermalRig(root, parts);
 
   const applyCutaway = (on: boolean) => {
     cutaway = on;
@@ -221,6 +229,7 @@ export function attachTurbojetRig(
       applyCutaway(false);
       selected = null;
       applyHighlight(null);
+      thermalRig.reset();
       for (const p of parts) p.object.position.copy(p.restLocal);
       for (const n of rotorNodes) n.rotation.set(0, 0, 0);
     },
@@ -230,6 +239,7 @@ export function attachTurbojetRig(
         const omega = 7.5 * dt;
         for (const n of rotorNodes) n.rotateOnAxis(spinAxis, omega);
       }
+      thermalRig.tick(dt, spin);
       const target = explode ? 1 : 0;
       explodeT += (target - explodeT) * Math.min(1, dt * 6);
       if (Math.abs(target - explodeT) < 0.002) explodeT = target;
@@ -253,6 +263,112 @@ export function attachTurbojetRig(
     },
     getState: () => ({ spin, explode, cutaway }),
     selected: () => toPick(selected),
+    dispose: () => thermalRig.dispose(),
+  };
+}
+
+const HOT_PART_IDS = new Set([
+  'nozzle',
+  'exhaust-cone',
+  'combustor-outer',
+  'combustor-inner',
+  'turb-rotor-1',
+  'turb-rotor-2',
+  'ngv-1',
+  'ngv-2',
+  'aft-casing',
+]);
+
+function createTurbojetThermalRig(
+  root: THREE.Object3D,
+  parts: PartHandle[],
+): {
+  tick: (dt: number, active: boolean) => void;
+  reset: () => void;
+  dispose: () => void;
+} {
+  root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+
+  const nozzlePart = parts.find((p) => p.partId === 'nozzle') ?? parts.find((p) => p.partId === 'exhaust-cone');
+  const hotTarget = nozzlePart?.object ?? root;
+  const localBox = new THREE.Box3();
+  const tmpBox = new THREE.Box3();
+  hotTarget.traverse((ch) => {
+    if (ch instanceof THREE.Mesh && ch.geometry) {
+      if (!ch.geometry.boundingBox) ch.geometry.computeBoundingBox();
+      if (ch.geometry.boundingBox) {
+        tmpBox.copy(ch.geometry.boundingBox).applyMatrix4(ch.matrixWorld).applyMatrix4(invRoot);
+        localBox.union(tmpBox);
+      }
+    }
+  });
+
+  const fullBox = new THREE.Box3();
+  root.traverse((ch) => {
+    if (ch instanceof THREE.Mesh && ch.geometry) {
+      if (!ch.geometry.boundingBox) ch.geometry.computeBoundingBox();
+      if (ch.geometry.boundingBox) {
+        tmpBox.copy(ch.geometry.boundingBox).applyMatrix4(ch.matrixWorld).applyMatrix4(invRoot);
+        fullBox.union(tmpBox);
+      }
+    }
+  });
+
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  if (localBox.isEmpty()) localBox.copy(fullBox);
+  localBox.getSize(size);
+  localBox.getCenter(center);
+
+  const nozzleRadius = Math.max(0.06, Math.max(size.x, size.y) * 0.48);
+  const fullLen = fullBox.isEmpty() ? 0.6 : Math.max(0.3, fullBox.max.z - fullBox.min.z);
+  const plumeLen = fullLen * 1.35;
+
+  const plume: AfterburnerPlumeHandle = createAfterburnerPlume(nozzleRadius * 1.15, plumeLen);
+  // 喷口端位于局部 min.z，向 -Z 方向喷出
+  plume.mesh.position.set(center.x, center.y, localBox.min.z + 0.015);
+  plume.mesh.rotation.y = Math.PI;
+  root.add(plume.mesh);
+
+  const hotMaterials: THREE.MeshStandardMaterial[] = [];
+  for (const p of parts) {
+    if (HOT_PART_IDS.has(p.partId)) {
+      hotMaterials.push(...p.materials);
+    }
+  }
+  const zMin = fullBox.isEmpty() ? -0.3 : fullBox.min.z;
+  const zMax = fullBox.isEmpty() ? 0.3 : fullBox.min.z + fullLen * 0.55;
+  const tempering: HeatTemperingHandle = attachHeatTemperingToMaterials(root, hotMaterials, zMin, zMax);
+
+  let elapsed = 0;
+  let throttle = 0;
+  let heat = 0;
+
+  return {
+    tick: (dt: number, active: boolean) => {
+      elapsed += dt;
+      const targetThrottle = active ? 1.0 : 0.0;
+      const targetHeat = active ? 1.0 : 0.0;
+      throttle += (targetThrottle - throttle) * Math.min(1, dt * (active ? 3.2 : 5.5));
+      heat += (targetHeat - heat) * Math.min(1, dt * (active ? 0.9 : 0.45));
+      if (Math.abs(targetThrottle - throttle) < 0.002) throttle = targetThrottle;
+      if (Math.abs(targetHeat - heat) < 0.002) heat = targetHeat;
+
+      tempering.syncRootTransform();
+      tempering.setHeat(heat);
+      plume.update(elapsed, throttle);
+    },
+    reset: () => {
+      throttle = 0;
+      heat = 0;
+      tempering.setHeat(0);
+      plume.update(0, 0);
+    },
+    dispose: () => {
+      root.remove(plume.mesh);
+      plume.dispose();
+    },
   };
 }
 
@@ -494,6 +610,7 @@ export async function createTurbojetViewer(
   let explodeT = 0;
   let selected: PartHandle | null = null;
   const origEmissive = new Map<THREE.MeshStandardMaterial, THREE.Color>();
+  const thermalRig = createTurbojetThermalRig(gltfScene, parts);
 
   const applyCutaway = (on: boolean) => {
     const groups = new Set(mapping.clip.groups ?? ['casing']);
@@ -606,6 +723,7 @@ export async function createTurbojetViewer(
       const omega = 7.5 * dt;
       for (const n of rotorNodes) n.rotateOnAxis(spinAxis, omega);
     }
+    thermalRig.tick(dt, spin);
     const target = explode ? 1 : 0;
     explodeT += (target - explodeT) * Math.min(1, dt * 6);
     if (Math.abs(target - explodeT) < 0.002) explodeT = target;
@@ -634,6 +752,7 @@ export async function createTurbojetViewer(
       disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      thermalRig.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       controls.dispose();
       pmrem.dispose();
@@ -656,6 +775,7 @@ export async function createTurbojetViewer(
       explodeT = 0;
       applyCutaway(false);
       emitSelect(null);
+      thermalRig.reset();
       for (const p of parts) p.object.position.copy(p.restLocal);
       for (const n of rotorNodes) n.rotation.set(0, 0, 0);
       camera.position.copy(homePos);
