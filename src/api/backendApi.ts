@@ -137,6 +137,7 @@ export type SystemSettingsExtraDto = {
   watermarkOpacity?: number;
   previewOrbitLocked?: boolean;
   showPreviewBrandBadge?: boolean;
+  requireLoginCaptcha?: boolean;
 };
 
 export type RemoteSystemSettingsDto = {

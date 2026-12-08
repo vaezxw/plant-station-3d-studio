@@ -24,6 +24,7 @@ import {
   Server,
   Settings,
   Shield,
+  ShieldCheck,
   Sliders,
   Sparkles,
   Trash2,
@@ -69,7 +70,7 @@ const SECTIONS: {
   { id: 'brand', label: '品牌与白标', desc: 'Logo、标题、页脚与默认外观', icon: Palette },
   { id: 'render', label: '3D 渲染画质', desc: '画质预设、阴影、曝光与 FPS 监控', icon: Cpu },
   { id: 'editor', label: '编辑器偏好', desc: '自动保存、网格吸附与历史上限', icon: Sliders },
-  { id: 'security', label: '发布与安全', desc: '大屏防泄露水印、令牌与认证源', icon: Shield },
+  { id: 'security', label: '发布与安全', desc: '登录安全、统一认证与大屏发布水印', icon: Shield },
   { id: 'storage', label: '存储与备份', desc: '本地缓存清理与配置导入导出', icon: HardDrive },
   { id: 'about', label: '系统状态', desc: '后端健康探针、版本与快捷键', icon: Activity },
 ];
@@ -929,9 +930,105 @@ export const ConsoleSettingsPage: FC = () => {
             </div>
           ) : null}
 
-          {/* 4. 发布安全与大屏水印 */}
+          {/* 4. 登录安全、统一认证与发布水印 */}
           {section === 'security' ? (
             <div className="space-y-4">
+              <div className="settings-surface p-6 rounded-2xl border border-border-subtle bg-bg-panel space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-8 h-8 rounded-xl bg-accent-soft border border-border-strong/50 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-4 h-4 text-accent" />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-text-primary">登录安全与统一认证</h2>
+                      <p className="text-[11px] text-text-muted mt-0.5">
+                        配置登录页人机滑块验证、演示快捷体验开关、认证模式及后端接口连通性
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void probeHealth()}
+                    className="h-8 px-3.5 rounded-xl border border-border-strong bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg flex items-center gap-1.5 font-medium transition shrink-0"
+                  >
+                    <Wifi className="w-3.5 h-3.5" />
+                    {healthInfo.loading ? '探测中...' : '测试后端连通性'}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <SwitchRow
+                    label="登录页启用滑块拼图安全验证"
+                    desc="开启后账号密码登录需先完成后端滑块拼图校验，防自动化暴力破解"
+                    checked={draftSys.requireLoginCaptcha}
+                    disabled={!canWrite}
+                    onChange={(v) => setDraftSys({ ...draftSys, requireLoginCaptcha: v })}
+                  />
+                  <SwitchRow
+                    label="登录页展示「演示角色快捷体验」"
+                    desc="允许通过底部演示角色入口免密直登（独立接口，受后端开关保护）"
+                    checked={draftSys.allowDemoQuickLogin}
+                    disabled={!canWrite}
+                    onChange={(v) => setDraftSys({ ...draftSys, allowDemoQuickLogin: v })}
+                  />
+                </div>
+
+                <div className="pt-4 border-t border-border-subtle space-y-4">
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] text-text-secondary font-medium block">统一认证模式</span>
+                    <div className="studio-segmented inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-border-subtle bg-bg-canvas">
+                      <button
+                        type="button"
+                        disabled={!canWrite}
+                        data-active={authSettings.authMode === 'local-mock'}
+                        onClick={() => updateAuthSettings({ authMode: 'local-mock' })}
+                        className={`studio-segmented-item h-8 px-3.5 rounded-lg border transition ${
+                          authSettings.authMode === 'local-mock'
+                            ? 'bg-accent text-accent-fg border-transparent font-semibold shadow-sm'
+                            : 'border-transparent text-text-secondary hover:text-text-primary'
+                        }`}
+                      >
+                        本地演示 RBAC 认证 (local-mock)
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canWrite}
+                        data-active={authSettings.authMode === 'remote-api'}
+                        onClick={() => updateAuthSettings({ authMode: 'remote-api' })}
+                        className={`studio-segmented-item h-8 px-3.5 rounded-lg border transition ${
+                          authSettings.authMode === 'remote-api'
+                            ? 'bg-accent text-accent-fg border-transparent font-semibold shadow-sm'
+                            : 'border-transparent text-text-secondary hover:text-text-primary'
+                        }`}
+                      >
+                        远程后端 JWT 接口 (remote-api)
+                      </button>
+                    </div>
+                  </div>
+
+                  <label className="block space-y-1.5">
+                    <span className="text-[11px] text-text-secondary font-medium block">远程认证网关 Base URL</span>
+                    <input
+                      disabled={!canWrite}
+                      value={authSettings.apiBaseUrl}
+                      onChange={(e) => updateAuthSettings({ apiBaseUrl: e.target.value })}
+                      className="w-full h-9 px-3 rounded-xl bg-bg-canvas border border-border-subtle font-mono text-text-primary focus:outline-none focus:border-border-strong transition"
+                    />
+                  </label>
+
+                  {healthInfo.ok && healthInfo.data ? (
+                    <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] flex items-center justify-between">
+                      <span>后端服务在线（存储模式：{healthInfo.data.storageMode}）</span>
+                      <span className="font-mono font-semibold">{healthInfo.latencyMs} ms</span>
+                    </div>
+                  ) : healthInfo.error ? (
+                    <div className="px-3.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-[11px]">
+                      后端探测异常：{healthInfo.error}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
               <div className="settings-surface p-6 rounded-2xl border border-border-subtle bg-bg-panel space-y-5">
                 <div className="flex items-center justify-between gap-3 border-b border-border-subtle pb-4">
                   <div className="flex items-center gap-3 min-w-0">
@@ -1019,91 +1116,21 @@ export const ConsoleSettingsPage: FC = () => {
                     }
                   />
                   <SwitchRow
-                    label="独立预览默认锁定 3D 自由视角"
-                    desc="防止外部只读大屏访客误触拖拽打乱视角"
-                    checked={draftSys.previewOrbitLocked}
-                    disabled={!canWrite}
-                    onChange={(v) => setDraftSys({ ...draftSys, previewOrbitLocked: v })}
-                  />
-                  <SwitchRow
                     label="独立预览右下角显示品牌角标"
                     checked={draftSys.showPreviewBrandBadge}
                     disabled={!canWrite}
                     onChange={(v) => setDraftSys({ ...draftSys, showPreviewBrandBadge: v })}
                   />
-                  <SwitchRow
-                    label="登录页展示「演示角色快捷体验」"
-                    checked={draftSys.allowDemoQuickLogin}
-                    disabled={!canWrite}
-                    onChange={(v) => setDraftSys({ ...draftSys, allowDemoQuickLogin: v })}
-                  />
-                </div>
-              </div>
-
-              <div className="settings-surface p-6 rounded-2xl border border-border-subtle bg-bg-panel space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="font-semibold text-sm text-text-primary flex items-center gap-2">
-                    <Wifi className="w-4 h-4 text-accent" /> 统一认证模式与后端连通性
+                  <div className="sm:col-span-2">
+                    <SwitchRow
+                      label="独立预览默认锁定 3D 自由视角"
+                      desc="防止外部只读大屏访客误触拖拽打乱视角"
+                      checked={draftSys.previewOrbitLocked}
+                      disabled={!canWrite}
+                      onChange={(v) => setDraftSys({ ...draftSys, previewOrbitLocked: v })}
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void probeHealth()}
-                    className="h-8 px-3.5 rounded-xl border border-border-strong bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg flex items-center gap-1.5 font-medium transition"
-                  >
-                    <Wifi className="w-3.5 h-3.5" />
-                    {healthInfo.loading ? '探测中...' : '测试后端连通性'}
-                  </button>
                 </div>
-
-                <div className="studio-segmented inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border border-border-subtle bg-bg-canvas">
-                  <button
-                    type="button"
-                    disabled={!canWrite}
-                    data-active={authSettings.authMode === 'local-mock'}
-                    onClick={() => updateAuthSettings({ authMode: 'local-mock' })}
-                    className={`studio-segmented-item h-8 px-3.5 rounded-lg border transition ${
-                      authSettings.authMode === 'local-mock'
-                        ? 'bg-accent text-accent-fg border-transparent font-semibold shadow-sm'
-                        : 'border-transparent text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    本地演示 RBAC 认证 (local-mock)
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!canWrite}
-                    data-active={authSettings.authMode === 'remote-api'}
-                    onClick={() => updateAuthSettings({ authMode: 'remote-api' })}
-                    className={`studio-segmented-item h-8 px-3.5 rounded-lg border transition ${
-                      authSettings.authMode === 'remote-api'
-                        ? 'bg-accent text-accent-fg border-transparent font-semibold shadow-sm'
-                        : 'border-transparent text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    远程后端 JWT 接口 (remote-api)
-                  </button>
-                </div>
-
-                <label className="block space-y-1.5">
-                  <span className="text-[11px] text-text-secondary font-medium block">远程认证网关 Base URL</span>
-                  <input
-                    disabled={!canWrite}
-                    value={authSettings.apiBaseUrl}
-                    onChange={(e) => updateAuthSettings({ apiBaseUrl: e.target.value })}
-                    className="w-full h-9 px-3 rounded-xl bg-bg-canvas border border-border-subtle font-mono text-text-primary focus:outline-none focus:border-border-strong transition"
-                  />
-                </label>
-
-                {healthInfo.ok && healthInfo.data ? (
-                  <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] flex items-center justify-between">
-                    <span>后端服务在线（存储模式：{healthInfo.data.storageMode}）</span>
-                    <span className="font-mono font-semibold">{healthInfo.latencyMs} ms</span>
-                  </div>
-                ) : healthInfo.error ? (
-                  <div className="px-3.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-[11px]">
-                    后端探测异常：{healthInfo.error}
-                  </div>
-                ) : null}
               </div>
             </div>
           ) : null}

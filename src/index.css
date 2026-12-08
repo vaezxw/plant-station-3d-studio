@@ -721,6 +721,28 @@ html[data-theme-id='liquid-glass'] input[type='range']::-moz-range-thumb {
   }
 }
 
+@keyframes studio-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.studio-shake {
+  animation: studio-shake 320ms ease-in-out;
+}
+
 .studio-popover,
 .theme-switcher-popover {
   animation: studio-popover-in 140ms cubic-bezier(0.16, 1, 0.3, 1) both;

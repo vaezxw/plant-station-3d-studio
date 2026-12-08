@@ -19,6 +19,7 @@ import { useEffectiveTheme } from '../../store/useEditorStore';
 import { useRbacStore } from '../../store/useRbacStore';
 import BrandLogoMark from '../components/BrandLogoMark';
 import LoginHero3DCanvas from '../components/LoginHero3DCanvas';
+import SliderCaptchaModal from '../components/SliderCaptchaModal';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 
 const ROLE_BADGE_DARK: Record<RoleId, string> = {
@@ -54,6 +55,7 @@ const LoginPage: FC = () => {
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('123456');
   const [showPwd, setShowPwd] = useState(false);
+  const [captchaOpen, setCaptchaOpen] = useState(false);
 
   const search = new URLSearchParams(location.search);
   const redirectPath = search.get('redirect') || '/console/home';
@@ -75,27 +77,39 @@ const LoginPage: FC = () => {
     }
   }, [session, ssoToken, redirectPath, navigate, loginBySsoToken]);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const executeLogin = async (captchaToken?: string) => {
     try {
-      await login({ username, password });
+      await login({ username, password, captchaToken });
       navigate(redirectPath.startsWith('/') ? redirectPath : '/console/home', { replace: true });
     } catch {
       // handled by store error
     }
   };
 
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    clearError();
+    if (!username.trim() || !password) return;
+    if (systemConfig.requireLoginCaptcha) {
+      setCaptchaOpen(true);
+      return;
+    }
+    await executeLogin();
+  };
+
+  const handleCaptchaVerified = (captchaToken: string) => {
+    setCaptchaOpen(false);
+    void executeLogin(captchaToken);
+  };
+
   const handleQuickRole = async (roleId: RoleId) => {
     try {
-      if (settings.authMode === 'remote-api') {
-        const acc = DEMO_ACCOUNTS.find((a) => a.roleId === roleId);
-        if (!acc) return;
+      const acc = DEMO_ACCOUNTS.find((a) => a.roleId === roleId);
+      if (acc) {
         setUsername(acc.username);
         setPassword(acc.password);
-        await login({ username: acc.username, password: acc.password });
-      } else {
-        await loginAsRole(roleId);
       }
+      await loginAsRole(roleId);
       navigate(redirectPath.startsWith('/') ? redirectPath : '/console/home', { replace: true });
     } catch {
       // handled by store error
@@ -270,6 +284,13 @@ const LoginPage: FC = () => {
                 {loading ? '正在验证身份...' : '登录进入平台首页'}
                 <ArrowRight className="w-4 h-4" />
               </button>
+
+              {systemConfig.requireLoginCaptcha ? (
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-muted pt-0.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <span>已启用后端滑块拼图安全校验</span>
+                </div>
+              ) : null}
             </form>
 
             {/* 演示角色快捷体验区 */}
@@ -314,6 +335,12 @@ const LoginPage: FC = () => {
           {systemConfig.copyrightText}
         </div>
       ) : null}
+
+      <SliderCaptchaModal
+        open={captchaOpen}
+        onClose={() => setCaptchaOpen(false)}
+        onVerified={handleCaptchaVerified}
+      />
     </div>
   );
 };

@@ -17,7 +17,6 @@ import {
   Send,
   Server,
   Trash2,
-  X,
 } from 'lucide-react';
 import { buildPreviewUrls } from '../../domain/runtimeUrl';
 import {

@@ -155,10 +155,12 @@ const ConsoleHomePage: FC = () => {
     };
   }, [hydrated, activeProject, activeThumb, updateProjectMeta]);
 
+  const hasUnsavedActiveDraft = !savedProjects.some((p) => p.id === activeProject.id);
+  const totalProjectCount = savedProjects.length + (hasUnsavedActiveDraft ? 1 : 0);
+
   const recentCards = [
-    ...(savedProjects.some((p) => p.id === activeProject.id)
-      ? []
-      : [
+    ...(hasUnsavedActiveDraft
+      ? [
           {
             id: activeProject.id,
             name: activeProject.name,
@@ -174,7 +176,8 @@ const ConsoleHomePage: FC = () => {
             updatedAt: activeProject.updatedAt,
             isActiveDraft: true,
           },
-        ]),
+        ]
+      : []),
     ...savedProjects.map((s) => ({
       ...s,
       thumbnailDataUrl: resolveThumb(s.publishedSceneId, s.thumbnailDataUrl),
@@ -265,11 +268,11 @@ const ConsoleHomePage: FC = () => {
             <FolderKanban className="w-4 h-4 text-accent" />
           </div>
           <div className="text-2xl font-mono font-bold text-text-primary">
-            {Math.max(1, savedProjects.length)}
+            {totalProjectCount}
             <span className="text-xs font-normal text-text-muted ml-1.5">个项目</span>
           </div>
           <div className="text-[11px] text-text-muted">
-            含当前活动草稿 · 点击管理全部工程
+            {hasUnsavedActiveDraft ? '含当前活动草稿 · 点击管理全部工程' : '全部已存入工程库 · 点击管理全部工程'}
           </div>
         </button>
 

@@ -1,10 +1,12 @@
 import { del, get, keys, set } from 'idb-keyval';
-import type {
-  DataFeedMode,
-  ProjectSchema,
-  PublishEndpointSettings,
-  PublishedSceneRecord,
-  PublishedSceneSummary,
+import {
+  createWidgetsForTemplate,
+  normalizeWidgetsTo24Cols,
+  type DataFeedMode,
+  type ProjectSchema,
+  type PublishEndpointSettings,
+  type PublishedSceneRecord,
+  type PublishedSceneSummary,
 } from '../domain/schema';
 import { loadStoredSession } from './authClient';
 
@@ -133,7 +135,9 @@ class LocalMockPublishAdapter implements ScenePublishAdapter {
       requireToken: input.requireToken,
       embedDefaultDataMode: input.embedDefaultDataMode,
       nodeCount: nextSchema.nodes.length,
-      widgetCount: (nextSchema.dashboardWidgets ?? []).filter((w) => w.visible).length,
+      widgetCount: normalizeWidgetsTo24Cols(
+        nextSchema.dashboardWidgets ?? createWidgetsForTemplate(nextSchema.dashboardTemplate),
+      ).filter((w) => w.visible).length,
       thumbnailDataUrl: input.thumbnailDataUrl ?? existing?.thumbnailDataUrl,
       publishedAt: existing?.publishedAt ?? nowTs,
       updatedAt: nowTs,

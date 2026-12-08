@@ -3,7 +3,12 @@ import { ArrowRight, Check, FolderOpen, LayoutDashboard, Search, X } from 'lucid
 import { useNavigate } from 'react-router-dom';
 import { isRemoteBackendEnabled, projectsApi } from '../../api/backendApi';
 import { getCatalogItem } from '../../domain/catalog';
-import type { CardTemplateSchema, SceneNode } from '../../domain/schema';
+import {
+  createWidgetsForTemplate,
+  normalizeWidgetsTo24Cols,
+  type CardTemplateSchema,
+  type SceneNode,
+} from '../../domain/schema';
 import { useEditorStore } from '../../store/useEditorStore';
 import { useFeedbackStore } from '../../store/useFeedbackStore';
 import { useProjectStore } from '../../store/useProjectStore';
@@ -57,7 +62,10 @@ const ApplyTemplateProjectModal: FC<Props> = ({ template, onClose }) => {
             name: activeProject.name,
             industry: activeProject.industry,
             nodeCount: activeProject.nodes.length,
-            widgetCount: (activeProject.dashboardWidgets ?? []).filter((w) => w.visible).length,
+            widgetCount: normalizeWidgetsTo24Cols(
+              activeProject.dashboardWidgets ??
+                createWidgetsForTemplate(activeProject.dashboardTemplate),
+            ).filter((w) => w.visible).length,
             stationCode: activeProject.stationCode,
             publishedSceneId: activeProject.publishedSceneId,
             thumbnailDataUrl: activeProject.thumbnailDataUrl,

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   resolve: {
     preserveSymlinks: true,
   },
@@ -24,6 +24,7 @@ export default defineConfig({
   },
   plugins: [react()],
   build: {
+    sourcemap: mode === 'test',
     rollupOptions: {
       output: {
         manualChunks: {
@@ -34,4 +35,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

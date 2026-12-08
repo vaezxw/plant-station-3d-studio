@@ -43,6 +43,7 @@ export type SystemBrandSettings = {
   watermarkOpacity: number;
   previewOrbitLocked: boolean;
   showPreviewBrandBadge: boolean;
+  requireLoginCaptcha: boolean;
 };
 
 const USERS_KEY = 'plant-studio:rbac-users:v1';
@@ -82,6 +83,7 @@ export function defaultSystemConfig(): SystemBrandSettings {
     watermarkOpacity: 0.1,
     previewOrbitLocked: false,
     showPreviewBrandBadge: true,
+    requireLoginCaptcha: true,
   };
 }
 
@@ -107,6 +109,8 @@ function mergeSystemConfig(
       extra?.previewOrbitLocked ?? base?.previewOrbitLocked ?? def.previewOrbitLocked,
     showPreviewBrandBadge:
       extra?.showPreviewBrandBadge ?? base?.showPreviewBrandBadge ?? def.showPreviewBrandBadge,
+    requireLoginCaptcha:
+      extra?.requireLoginCaptcha ?? base?.requireLoginCaptcha ?? def.requireLoginCaptcha,
   };
 }
 
@@ -126,6 +130,7 @@ function toRemotePayload(cfg: SystemBrandSettings) {
       watermarkOpacity: cfg.watermarkOpacity,
       previewOrbitLocked: cfg.previewOrbitLocked,
       showPreviewBrandBadge: cfg.showPreviewBrandBadge,
+      requireLoginCaptcha: cfg.requireLoginCaptcha,
     },
   };
 }
